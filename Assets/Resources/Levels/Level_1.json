@@ -17,8 +17,8 @@
                 "x": 2,
                 "y": 4
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -27,8 +27,8 @@
                 "x": 3,
                 "y": 4
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -37,8 +37,8 @@
                 "x": 4,
                 "y": 4
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -77,8 +77,8 @@
                 "x": 3,
                 "y": 8
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -87,8 +87,8 @@
                 "x": 4,
                 "y": 8
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -97,8 +97,8 @@
                 "x": 5,
                 "y": 8
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -107,8 +107,8 @@
                 "x": 6,
                 "y": 8
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -127,8 +127,8 @@
                 "x": 1,
                 "y": 8
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -161,7 +161,7 @@
                 "y": 1
             },
             "element": 25,
-            "scale": 0.0,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -170,8 +170,8 @@
                 "x": 2,
                 "y": 1
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 28,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -190,8 +190,8 @@
                 "x": 4,
                 "y": 1
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -220,8 +220,8 @@
                 "x": 7,
                 "y": 1
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -240,8 +240,8 @@
                 "x": 9,
                 "y": 1
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -260,8 +260,8 @@
                 "x": 8,
                 "y": 2
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -270,8 +270,8 @@
                 "x": 7,
                 "y": 2
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 28,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -300,8 +300,8 @@
                 "x": 4,
                 "y": 2
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 28,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -320,8 +320,8 @@
                 "x": 2,
                 "y": 2
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 28,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -330,8 +330,8 @@
                 "x": 1,
                 "y": 2
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 28,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -340,8 +340,8 @@
                 "x": 1,
                 "y": 3
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 28,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -350,8 +350,8 @@
                 "x": 2,
                 "y": 3
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 28,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -360,8 +360,8 @@
                 "x": 3,
                 "y": 3
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 28,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -380,8 +380,8 @@
                 "x": 5,
                 "y": 3
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -390,8 +390,8 @@
                 "x": 6,
                 "y": 3
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -399,6 +399,36 @@
             "cell": {
                 "x": 7,
                 "y": 3
+            },
+            "element": 26,
+            "scale": 1.0,
+            "hasBakedOccupancy": false,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 8,
+                "y": 3
+            },
+            "element": 26,
+            "scale": 1.0,
+            "hasBakedOccupancy": false,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 3
+            },
+            "element": 26,
+            "scale": 1.0,
+            "hasBakedOccupancy": false,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 4
             },
             "element": 25,
             "scale": 0.0,
@@ -408,36 +438,6 @@
         {
             "cell": {
                 "x": 8,
-                "y": 3
-            },
-            "element": 25,
-            "scale": 0.0,
-            "hasBakedOccupancy": false,
-            "occupiedCells": []
-        },
-        {
-            "cell": {
-                "x": 9,
-                "y": 3
-            },
-            "element": 25,
-            "scale": 0.0,
-            "hasBakedOccupancy": false,
-            "occupiedCells": []
-        },
-        {
-            "cell": {
-                "x": 9,
-                "y": 4
-            },
-            "element": 25,
-            "scale": 0.0,
-            "hasBakedOccupancy": false,
-            "occupiedCells": []
-        },
-        {
-            "cell": {
-                "x": 8,
                 "y": 4
             },
             "element": 25,
@@ -450,8 +450,8 @@
                 "x": 7,
                 "y": 4
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -460,8 +460,8 @@
                 "x": 6,
                 "y": 4
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -480,8 +480,8 @@
                 "x": 5,
                 "y": 5
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -500,8 +500,8 @@
                 "x": 7,
                 "y": 5
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 28,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -520,8 +520,8 @@
                 "x": 9,
                 "y": 5
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -530,8 +530,8 @@
                 "x": 9,
                 "y": 6
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -560,8 +560,8 @@
                 "x": 3,
                 "y": 5
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -570,8 +570,8 @@
                 "x": 2,
                 "y": 5
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 28,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -590,8 +590,8 @@
                 "x": 2,
                 "y": 6
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -600,8 +600,8 @@
                 "x": 4,
                 "y": 6
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -610,8 +610,8 @@
                 "x": 5,
                 "y": 6
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -620,8 +620,8 @@
                 "x": 6,
                 "y": 6
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -630,8 +630,8 @@
                 "x": 7,
                 "y": 6
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -660,8 +660,8 @@
                 "x": 7,
                 "y": 7
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 28,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -670,8 +670,8 @@
                 "x": 6,
                 "y": 7
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -680,8 +680,8 @@
                 "x": 5,
                 "y": 7
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 28,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -690,8 +690,8 @@
                 "x": 4,
                 "y": 7
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -710,8 +710,8 @@
                 "x": 2,
                 "y": 7
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -770,8 +770,8 @@
                 "x": 7,
                 "y": 9
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -780,8 +780,8 @@
                 "x": 6,
                 "y": 9
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -790,8 +790,8 @@
                 "x": 5,
                 "y": 9
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -800,8 +800,8 @@
                 "x": 4,
                 "y": 9
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 28,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -810,8 +810,8 @@
                 "x": 3,
                 "y": 9
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -820,8 +820,8 @@
                 "x": 2,
                 "y": 9
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 28,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -830,8 +830,8 @@
                 "x": 1,
                 "y": 9
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 28,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -841,7 +841,7 @@
                 "y": 10
             },
             "element": 25,
-            "scale": 0.0,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -850,8 +850,8 @@
                 "x": 2,
                 "y": 10
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 27,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -860,8 +860,8 @@
                 "x": 3,
                 "y": 10
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -871,7 +871,7 @@
                 "y": 10
             },
             "element": 25,
-            "scale": 0.0,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -880,8 +880,8 @@
                 "x": 5,
                 "y": 10
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -900,8 +900,8 @@
                 "x": 7,
                 "y": 10
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -920,8 +920,8 @@
                 "x": 9,
                 "y": 10
             },
-            "element": 25,
-            "scale": 0.0,
+            "element": 26,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -2214,6 +2214,45 @@
             "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 7,
+                "y": 9
+            },
+            "element": 42,
+            "scale": 3.4785499572753908,
+            "hasBakedOccupancy": true,
+            "occupiedCells": [
+                {
+                    "x": -1,
+                    "y": -1
+                },
+                {
+                    "x": 0,
+                    "y": -1
+                },
+                {
+                    "x": 1,
+                    "y": -1
+                },
+                {
+                    "x": -1,
+                    "y": 0
+                },
+                {
+                    "x": 0,
+                    "y": 0
+                },
+                {
+                    "x": 1,
+                    "y": 0
+                },
+                {
+                    "x": 0,
+                    "y": 1
+                }
+            ]
         }
     ],
     "manualOccupancy": [
@@ -2261,6 +2300,54 @@
             "cell": {
                 "x": 4,
                 "y": 1
+            },
+            "blocked": false,
+            "blocksSight": false
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 8
+            },
+            "blocked": false,
+            "blocksSight": false
+        },
+        {
+            "cell": {
+                "x": 7,
+                "y": 8
+            },
+            "blocked": false,
+            "blocksSight": false
+        },
+        {
+            "cell": {
+                "x": 8,
+                "y": 8
+            },
+            "blocked": false,
+            "blocksSight": false
+        },
+        {
+            "cell": {
+                "x": 8,
+                "y": 9
+            },
+            "blocked": false,
+            "blocksSight": false
+        },
+        {
+            "cell": {
+                "x": 7,
+                "y": 9
+            },
+            "blocked": false,
+            "blocksSight": false
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 9
             },
             "blocked": false,
             "blocksSight": false
