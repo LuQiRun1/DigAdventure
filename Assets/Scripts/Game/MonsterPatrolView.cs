@@ -22,13 +22,24 @@ public abstract class MonsterPatrolView : MonoBehaviour
     private readonly Queue<Vector2Int> wave = new Queue<Vector2Int>();
     private readonly HashSet<Vector2Int> visited = new HashSet<Vector2Int>();
     private Animator animator;
-    private Vector2Int cell;
-    private Vector2Int target;
-    private Vector2Int facing = Vector2Int.down;
+    protected Vector2Int cell;
+    protected Vector2Int target;
+    protected Vector2Int facing = Vector2Int.down;
     private Vector2Int lastPatrolDirection;
     private Vector2Int? lastDetectedCell;
+    protected Vector2Int? DetectedCell => lastDetectedCell;
     private float cellSize = 1f;
-    private bool chasing;
+    protected bool chasing;
+    protected virtual bool PerceptionEnabled => true;
+    protected bool CanEnterDuringChase(Vector2Int next) => level.CanMonsterEnter(next, chaseAllowsPassableElements);
+    protected bool HasPassage(Vector2Int from, Vector2Int to) => level.HasPassage(from, to);
+    protected void EndChase()
+    {
+        chasing = false;
+        followingScent = false;
+        lastDetectedCell = null;
+        directDetection = false;
+    }
     private bool directDetection;
     private bool followingScent;
     private string animatedAction;
@@ -71,7 +82,7 @@ public abstract class MonsterPatrolView : MonoBehaviour
 
     protected void Update()
     {
-        UpdatePerception();
+        if (PerceptionEnabled) UpdatePerception();
 
         float remainingMovement = (chasing ? ChaseSpeed : 1f)
             * cellSize * Time.deltaTime;
@@ -180,7 +191,7 @@ public abstract class MonsterPatrolView : MonoBehaviour
         return false;
     }
 
-    private bool ChooseTarget()
+    protected virtual bool ChooseTarget()
     {
         if (!directDetection && TryFollowScent()) return target != cell;
         if (followingScent)
@@ -239,7 +250,7 @@ public abstract class MonsterPatrolView : MonoBehaviour
             Vector2Int next = trail[entrance + 1].cell;
             var delta = next - cell;
             if (Mathf.Abs(delta.x) + Mathf.Abs(delta.y) != 1 || level.BlocksSmell(next) ||
-                !level.CanMonsterEnter(next, chaseAllowsPassableElements)) return false;
+                !HasPassage(cell, next) || !level.CanMonsterEnter(next, chaseAllowsPassableElements)) return false;
             target = next;
         }
         // 远处虽有气味，脚边没有连续足迹时不能穿过无气味的空格追击。
@@ -256,7 +267,7 @@ public abstract class MonsterPatrolView : MonoBehaviour
         foreach (Vector2Int direction in Directions)
         {
             Vector2Int next = cell + direction;
-            if (direction == -lastPatrolDirection || !level.CanMonsterEnter(next, patrolAllowsPassableElements))
+            if (direction == -lastPatrolDirection || !HasPassage(cell, next) || !level.CanMonsterEnter(next, patrolAllowsPassableElements))
                 continue;
 
             if (Random.Range(0, ++choices) == 0)
@@ -267,7 +278,7 @@ public abstract class MonsterPatrolView : MonoBehaviour
             return true;
 
         Vector2Int back = cell - lastPatrolDirection;
-        if (back == cell || !level.CanMonsterEnter(back, patrolAllowsPassableElements))
+        if (back == cell || !HasPassage(cell, back) || !level.CanMonsterEnter(back, patrolAllowsPassableElements))
             return false;
 
         target = back;
@@ -290,7 +301,7 @@ public abstract class MonsterPatrolView : MonoBehaviour
             foreach (Vector2Int direction in Directions)
             {
                 Vector2Int next = current + direction;
-                if (parent.ContainsKey(next) ||
+                if (parent.ContainsKey(next) || !HasPassage(current, next) ||
                     !level.CanMonsterEnter(next, chaseAllowsPassableElements))
                     continue;
 
@@ -310,7 +321,7 @@ public abstract class MonsterPatrolView : MonoBehaviour
         return true;
     }
 
-    private void PlayAnimation(string action, Vector2Int direction)
+    protected virtual void PlayAnimation(string action, Vector2Int direction)
     {
         if (AnimationPrefix == "Slime")
         {

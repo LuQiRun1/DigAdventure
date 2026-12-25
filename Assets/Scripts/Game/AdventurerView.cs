@@ -20,9 +20,10 @@ public class AdventurerView : MonoBehaviour
     private bool continueAutomaticDig;
     private bool manualSwingCompletesLayer;
     private int queuedManualSwings;
+    private int digAnimationCycle;
     private float actionEndsAt;
     private readonly List<RaycastResult> pointerHits = new List<RaycastResult>();
-    public bool HasShovel => shovelProgress != null && isActiveAndEnabled;
+    public bool HasShovel => shovel != null && shovelProgress != null && isActiveAndEnabled;
     public ChestCatalog.Shovel EquippedShovel => shovel;
     public bool UsesManualDig => HasShovel && shovel.Mode == ChestCatalog.DigMode.Manual;
     public float ScanSecondsRemaining => !HasShovel ? 0f : scanning ? ActionSecondsRemaining : shovel.ScanSeconds;
@@ -52,6 +53,40 @@ public class AdventurerView : MonoBehaviour
     private Vector2Int stepCell;
     private float cellSize = 1f;
     private bool movingToStep;
+    public Vector2Int CurrentCell => WorldToCell(transform.position);
+    public int DigRevision { get; private set; }
+    public Vector3 LastDigPosition { get; private set; }
+    private Vector2Int lastDigCell;
+    public int? NearestChestFromLastDig(bool includeDepth) =>
+        HasShovel ? shovelProgress.NearestBuriedChestDistance(lastDigCell, includeDepth, shovel) : null;
+    public Vector2 CurrentCellTopOnScreen => inputCamera.WorldToScreenPoint(
+        CellCenter(CurrentCell) + Vector3.up * (cellSize * 0.5f));
+    private float bonusSpeed, boostEndsAt;
+
+    public bool UseConsumable(ChestCatalog.Consumable item)
+    {
+        if (item is ChestCatalog.SpeedBoost potion)
+        {
+            bonusSpeed = potion.BonusSpeed;
+            boostEndsAt = Time.time + potion.Duration;
+            return true;
+        }
+        return board && board.PlantGrass(CurrentCell);
+    }
+
+    public bool DropItem(ChestCatalog.Item item, string label)
+    {
+        if (!board || !board.DropItem(item, label, CurrentCell)) return false;
+        if (item == shovel)
+        {
+            CancelShovelAction();
+            shovel = null;
+            latestScan = null;
+        }
+        return true;
+    }
+
+    public bool IsOnCell(Vector3 position) => WorldToCell(position) == CurrentCell;
     public bool IsMoving => movingToStep;
     public struct ScentMark
     {
@@ -161,9 +196,9 @@ public class AdventurerView : MonoBehaviour
 
     public bool TryEquipShovel(string id) => catalog && TryEquipShovel(catalog.GetShovel(id));
 
-    private bool TryEquipShovel(ChestCatalog.Shovel item)
+    internal bool TryEquipShovel(ChestCatalog.Shovel item)
     {
-        if (item == null || !HasShovel) return false;
+        if (item == null || shovelProgress == null || !isActiveAndEnabled) return false;
         if (ReferenceEquals(shovel, item)) return true;
 
         CancelShovelAction();
@@ -292,6 +327,12 @@ public class AdventurerView : MonoBehaviour
 
             if (hasDigAnimation && swingFinished && !state.loop)
                 PlayAnimation("Dig");
+            else if (hasDigAnimation && state.fullPathHash == animatedState && state.loop &&
+                Mathf.FloorToInt(state.normalizedTime) > digAnimationCycle)
+            {
+                digAnimationCycle = Mathf.FloorToInt(state.normalizedTime);
+                NotifyDigAction();
+            }
             return;
         }
 
@@ -301,6 +342,8 @@ public class AdventurerView : MonoBehaviour
     private void CompleteDigLayer()
     {
         LastDugChest = shovelProgress.DigLayer(cell);
+        if (LastDugChest.HasValue) latestScan = null;
+        if (board) board.ShowDigDepth(cell, shovelProgress.GetDepth(cell));
         if (LastDugChest.HasValue && board)
             board.RevealChest(cell, LastDugChest.Value);
     }
@@ -435,7 +478,7 @@ public class AdventurerView : MonoBehaviour
             for (int i = 0; i < Directions.Length; i++)
             {
                 Vector2Int next = current + Directions[i];
-                if (parent.ContainsKey(next) || !level.IsCellWalkable(next))
+                if (parent.ContainsKey(next) || !level.HasPassage(current, next) || !level.IsCellWalkable(next))
                     continue;
 
                 parent[next] = current;
@@ -456,7 +499,7 @@ public class AdventurerView : MonoBehaviour
 
     private void MoveAlongPath()
     {
-        float remainingMovement = moveSpeed * cellSize * Time.deltaTime;
+        float remainingMovement = (moveSpeed + (Time.time < boostEndsAt ? bonusSpeed : 0f)) * cellSize * Time.deltaTime;
         while (remainingMovement > 0f)
         {
             if (!movingToStep)
@@ -489,6 +532,11 @@ public class AdventurerView : MonoBehaviour
 
         animatedFacing = facing;
         animatedAction = action;
+        if (action == "Dig")
+        {
+            digAnimationCycle = 0;
+            NotifyDigAction();
+        }
 
         string direction;
         if (facing.x < 0) direction = "L";
@@ -499,6 +547,13 @@ public class AdventurerView : MonoBehaviour
 
         animatedState = Animator.StringToHash($"Base Layer.Adventurer{action}-{direction}");
         animator.Play(animatedState, 0, 0f);
+    }
+
+    private void NotifyDigAction()
+    {
+        lastDigCell = cell;
+        LastDigPosition = CellCenter(cell);
+        DigRevision++;
     }
 
     private Vector2Int WorldToCell(Vector3 position)

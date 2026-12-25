@@ -73,6 +73,8 @@ public sealed class DesignInfoEditor : EditorWindow
             string label = GameDataConfig.IsTree((int)element)
                 ? element.ToString().ToLowerInvariant()
                 : ObjectNames.NicifyVariableName(element.ToString());
+            if (element >= GameDataConfig.SceneElement.Dig1 && element <= GameDataConfig.SceneElement.Dig5)
+                label = "挖掘坑 · 深度 " + ((int)element - (int)GameDataConfig.SceneElement.Dig1 + 1);
             AddEntry("场景元素", element.ToString(), label, sprite);
         }
         foreach (GameDataConfig.GeologyElement element in Enum.GetValues(typeof(GameDataConfig.GeologyElement)))
@@ -81,12 +83,14 @@ public sealed class DesignInfoEditor : EditorWindow
             sprites.TryGetValue((int)element, out Sprite sprite);
             string label = element == GameDataConfig.GeologyElement.DoorHorizontal ? "横向门" :
                 element == GameDataConfig.GeologyElement.DoorVertical ? "纵向门" : ObjectNames.NicifyVariableName(element.ToString());
-            AddEntry("地质", element.ToString(), label, sprite);
+            AddEntry(GameDataConfig.IsDoor((int)element) ? "场景元素" : "地质", element.ToString(), label, sprite);
         }
         AddEntry("物品", nameof(GameDataConfig.ItemType.Key), "钥匙", null);
         AddEntry("物品", nameof(GameDataConfig.ItemType.Coin), "金币", null);
         AddEntry("物品", nameof(GameDataConfig.ItemType.TreasureChest), "宝箱", null);
         AddEntry("物品", nameof(GameDataConfig.ItemType.Shovel), "铲子", null);
+        AddEntry("物品", nameof(GameDataConfig.ItemType.SpeedPotion), "急速药水", null);
+        AddEntry("物品", nameof(GameDataConfig.ItemType.FastGrowthGrassSeed), "急速生长草丛种子", null);
         foreach (string guid in AssetDatabase.FindAssets("t:MonsterData", new[] { "Assets" }))
         {
             var monster = AssetDatabase.LoadAssetAtPath<MonsterData>(AssetDatabase.GUIDToAssetPath(guid));
@@ -110,7 +114,18 @@ public sealed class DesignInfoEditor : EditorWindow
         previews[key] = sprite;
     }
 
-    private static string NotePath(string name) => Path.Combine(Folder, name + ".txt");
+    private static string NotePath(string name)
+    {
+        string path = Path.Combine(Folder, name + ".txt");
+        if (!File.Exists(path) && Path.GetDirectoryName(name) == "场景元素" &&
+            Enum.TryParse(Path.GetFileName(name), out GameDataConfig.GeologyElement element) &&
+            GameDataConfig.IsDoor((int)element))
+        {
+            string previous = Path.Combine(Folder, "地质", element + ".txt");
+            if (File.Exists(previous)) return previous;
+        }
+        return path;
+    }
 
     private void Select(string name)
     {
@@ -277,6 +292,9 @@ public sealed class DesignInfoEditor : EditorWindow
                 }
                 bool hasPreviewEntry = previews.TryGetValue(selected, out Sprite preview);
                 if (selectedShovel != null) preview = selectedShovel.PreviewSprite;
+                else if (parent == "物品" && selected != ChestKey && selected != ShovelKey && chestCatalog &&
+                    Enum.TryParse(Path.GetFileName(selected), out GameDataConfig.ItemType previewType))
+                    preview = chestCatalog.GetItem(previewType)?.PreviewSprite;
                 if (selectedShovel != null || hasPreviewEntry)
                 {
                     if (preview != null)
@@ -367,13 +385,7 @@ public sealed class DesignInfoEditor : EditorWindow
             DrawDepthWeights(tier.FindPropertyRelative("depthWeights"), Mathf.Max(1, minDepth.intValue),
                 maxDepth.intValue);
 
-            var capacity = tier.FindPropertyRelative("capacity");
-            Vector2Int size = capacity.vector2IntValue;
-            EditorGUILayout.LabelField("宝箱内部容量", EditorStyles.boldLabel);
-            size.x = Mathf.Max(1, EditorGUILayout.DelayedIntField("列数", size.x));
-            size.y = Mathf.Max(1, EditorGUILayout.DelayedIntField("行数", size.y));
-            capacity.vector2IntValue = size;
-            DrawCapacityPreview(size);
+            EditorGUILayout.HelpBox("宝箱内部空间与背包占格使用相同的形状。", MessageType.None);
 
             EditorGUILayout.LabelField("掉落品质（权重 / 实际概率）", EditorStyles.boldLabel);
             var weights = tier.FindPropertyRelative("weights");
@@ -487,7 +499,14 @@ public sealed class DesignInfoEditor : EditorWindow
         if (!chestCatalog) return;
         using (var data = new SerializedObject(chestCatalog))
         {
-            DrawItemSettings(data.FindProperty(type.ToString().ToLowerInvariant()), null);
+            string name = type.ToString();
+            var item = data.FindProperty(char.ToLowerInvariant(name[0]) + name.Substring(1));
+            DrawItemSettings(item, null);
+            if (type == GameDataConfig.ItemType.SpeedPotion)
+            {
+                EditorGUILayout.PropertyField(item.FindPropertyRelative("bonusSpeed"), new GUIContent("额外移速（格/秒）"));
+                EditorGUILayout.PropertyField(item.FindPropertyRelative("duration"), new GUIContent("持续时间（秒）"));
+            }
             if (data.ApplyModifiedProperties()) AssetDatabase.SaveAssetIfDirty(chestCatalog);
         }
         EditorGUILayout.LabelField("设计笔记", EditorStyles.boldLabel);
@@ -537,7 +556,20 @@ public sealed class DesignInfoEditor : EditorWindow
 
     private static void DrawItemSettings(SerializedProperty item, GameDataConfig.ItemQuality? fixedQuality)
     {
-        EditorGUILayout.PropertyField(item.FindPropertyRelative("previewSprite"), new GUIContent("物品图标"));
+        EditorGUILayout.PropertyField(item.FindPropertyRelative("previewSprite"), new GUIContent("UI 图标"));
+        EditorGUILayout.PropertyField(item.FindPropertyRelative("worldPrefab"), new GUIContent("场景掉落预制体"));
+        EditorGUILayout.PropertyField(item.FindPropertyRelative("price"), new GUIContent("购买价格"));
+        EditorGUILayout.PropertyField(item.FindPropertyRelative("sellPrice"), new GUIContent("出售价格"));
+        EditorGUILayout.LabelField("同格交互选项", EditorStyles.boldLabel);
+        EditorGUILayout.PropertyField(item.FindPropertyRelative("allowPickup"), new GUIContent("拾起"));
+        if (fixedQuality.HasValue)
+        {
+            EditorGUILayout.PropertyField(item.FindPropertyRelative("allowOpen"), new GUIContent("打开"));
+            EditorGUILayout.LabelField("开箱后可用操作", "销毁、查看");
+        }
+        EditorGUILayout.PropertyField(item.FindPropertyRelative("allowDestroy"), new GUIContent("销毁"));
+        EditorGUILayout.PropertyField(item.FindPropertyRelative("allowInteraction"),
+            new GUIContent("特殊交互", "点击后触发场景预制体上 WorldPickup 的 Interaction 事件。"));
         var quality = item.FindPropertyRelative("quality");
         if (fixedQuality.HasValue)
             EditorGUILayout.LabelField("物品品质", QualityNames[(int)fixedQuality.Value]);
@@ -546,7 +578,7 @@ public sealed class DesignInfoEditor : EditorWindow
         var description = item.FindPropertyRelative("description");
         EditorGUILayout.PropertyField(description, new GUIContent("物品描述"));
         var shape = item.FindPropertyRelative("shape");
-        EditorGUILayout.LabelField("背包占格（点击切换）", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField(fixedQuality.HasValue ? "宝箱占格及内部空间（点击切换）" : "背包占格（点击切换）", EditorStyles.boldLabel);
         for (int y = 0; y < ChestCatalog.ShapeSize; y++)
         {
             using (new EditorGUILayout.HorizontalScope())
@@ -572,20 +604,6 @@ public sealed class DesignInfoEditor : EditorWindow
         else EditorGUILayout.LabelField($"单件占用 {cells} 格");
     }
 
-    private static void DrawCapacityPreview(Vector2Int size)
-    {
-        float step = Mathf.Min(18f, 180f / size.x, 120f / size.y);
-        Rect rect = GUILayoutUtility.GetRect(size.x * step, size.y * step, GUILayout.ExpandWidth(false));
-        if (Event.current.type != EventType.Repaint) return;
-        EditorGUI.DrawRect(rect, new Color(0.3f, 0.5f, 0.65f));
-        // 格线密于一个像素时只绘制底色，避免超大容量拖慢窗口。
-        if (step < 1f) return;
-        for (int x = 0; x <= size.x; x++)
-            EditorGUI.DrawRect(new Rect(rect.x + x * step, rect.y, 1, rect.height), Color.gray);
-        for (int y = 0; y <= size.y; y++)
-            EditorGUI.DrawRect(new Rect(rect.x, rect.y + y * step, rect.width, 1), Color.gray);
-    }
-
     private static void DrawElementRules(GameDataConfig.SceneElement element)
     {
         var rules = SceneElementRules.Shared;
@@ -609,6 +627,9 @@ public sealed class DesignInfoEditor : EditorWindow
         Toggle("阻挡视觉", SceneElementRules.Traits.BlocksSight);
         Toggle("阻挡嗅觉", SceneElementRules.Traits.BlocksSmell);
         Toggle("阻挡听觉", SceneElementRules.Traits.BlocksHearing);
+        bool showInEditor = EditorGUILayout.Toggle("在关卡编辑器中显示",
+            (previous & SceneElementRules.Traits.HideInLevelEditor) == 0);
+        if (!showInEditor) updated |= SceneElementRules.Traits.HideInLevelEditor;
         if (updated == previous) return;
         Undo.RecordObject(rules, "修改场景元素参数");
         rules.Set(element, updated);
@@ -620,6 +641,11 @@ public sealed class DesignInfoEditor : EditorWindow
     {
         using (var data = new SerializedObject(monster))
         {
+            if (monster is BoarView)
+            {
+                EditorGUILayout.PropertyField(data.FindProperty("lockSeconds"), new GUIContent("冲撞锁定时间（秒）"));
+                EditorGUILayout.PropertyField(data.FindProperty("chargeSpeed"), new GUIContent("冲撞速度（格/秒）"));
+            }
             EditorGUILayout.PropertyField(data.FindProperty("visionRange"), new GUIContent("视觉距离（格）", "按曼哈顿距离检查前方及左右两侧，背后不可见。视线可被遮挡，0 表示关闭。"));
             EditorGUILayout.PropertyField(data.FindProperty("hearingRange"), new GUIContent("听觉距离（格）", "只能听到正在移动的冒险者。0 表示关闭。"));
             EditorGUILayout.PropertyField(data.FindProperty("smellRange"), new GUIContent("嗅觉距离（格）", "搜索冒险者最近 3 秒留下的气味，仅靠嗅觉时沿有气味的格子追踪。0 表示关闭。"));

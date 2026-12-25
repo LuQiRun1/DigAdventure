@@ -14,6 +14,21 @@ public sealed class BackpackPiece : MonoBehaviour, IPointerClickHandler, IBeginD
     private Vector2 grab;
     private readonly List<Image> iconBackplates = new List<Image>();
     private bool dragging;
+    private Text stackLabel;
+    internal int AddToStack(int requested)
+    {
+        int added = Mathf.Min(requested, Mathf.Max(0, Item.StackLimit - Quantity));
+        Quantity += added;
+        if (stackLabel) stackLabel.text = Quantity > 1 ? Quantity.ToString() : "";
+        return added;
+    }
+
+    internal int Take(int quantity)
+    {
+        Quantity -= quantity;
+        if (stackLabel) stackLabel.text = Quantity > 1 ? Quantity.ToString() : "";
+        return Quantity;
+    }
 
     internal void Build(BackpackPanel owner, List<Vector2Int> shape, Vector2Int anchor, string label, ChestCatalog.Item item, int quantity)
     {
@@ -45,7 +60,7 @@ public sealed class BackpackPiece : MonoBehaviour, IPointerClickHandler, IBeginD
             text.raycastTarget = false;
         }
         if (sprite) AddIcon(sprite);
-        if (quantity > 1)
+        if (item.StackLimit > 1)
         {
             var count = new GameObject("堆叠数量", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
             count.transform.SetParent(transform, false);
@@ -54,7 +69,8 @@ public sealed class BackpackPiece : MonoBehaviour, IPointerClickHandler, IBeginD
             count.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             count.fontSize = 20;
             count.alignment = TextAnchor.LowerRight;
-            count.text = quantity.ToString();
+            stackLabel = count;
+            count.text = quantity > 1 ? quantity.ToString() : "";
             count.raycastTarget = false;
         }
     }
@@ -94,13 +110,15 @@ public sealed class BackpackPiece : MonoBehaviour, IPointerClickHandler, IBeginD
 
     public void OnPointerClick(PointerEventData e)
     {
-        if (e.button == PointerEventData.InputButton.Left && !e.dragging)
-            panel.ShowDetails(this);
+        if (e.button != PointerEventData.InputButton.Left || e.dragging) return;
+        panel.ShowDetails(this);
+        if (panel.IsChest && e.clickCount == 2)
+            panel.BringSelected();
     }
 
     public void OnBeginDrag(PointerEventData e)
     {
-        if (e.button != PointerEventData.InputButton.Left || dragging) return;
+        if (panel.IsChest || e.button != PointerEventData.InputButton.Left || dragging) return;
         panel.Pointer(e.pressPosition, e.pressEventCamera, out Vector2 point);
         grab = point - (Vector2)transform.localPosition;
         transform.SetAsLastSibling();

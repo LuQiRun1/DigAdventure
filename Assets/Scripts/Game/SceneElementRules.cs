@@ -4,7 +4,9 @@ using UnityEngine;
 public sealed class SceneElementRules : ScriptableObject
 {
     [Flags]
-    public enum Traits { None = 0, Passable = 1, BlocksSight = 2, BlocksSmell = 4, BlocksHearing = 8 }
+    public enum Traits { None = 0, Passable = 1, BlocksSight = 2, BlocksSmell = 4, BlocksHearing = 8, HideInLevelEditor = 16 }
+
+    public bool ShowInLevelEditor(GameDataConfig.SceneElement element) => (Get(element) & Traits.HideInLevelEditor) == 0;
 
     [SerializeField] private Traits[] byElement = Array.Empty<Traits>();
     private static SceneElementRules shared;
@@ -13,7 +15,9 @@ public sealed class SceneElementRules : ScriptableObject
     public Traits Get(GameDataConfig.SceneElement element)
     {
         int index = (int)element;
-        return index >= 0 && index < byElement.Length ? byElement[index] : Traits.None;
+        if (index >= 0 && index < byElement.Length) return byElement[index];
+        return element >= GameDataConfig.SceneElement.Dig1 && element <= GameDataConfig.SceneElement.Dig5
+            ? Traits.Passable | Traits.HideInLevelEditor : Traits.None;
     }
 
 #if UNITY_EDITOR

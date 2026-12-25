@@ -37,8 +37,18 @@ public sealed class ChestCatalog : ScriptableObject
     [Serializable]
     public class Item
     {
+        [SerializeField] private GameObject worldPrefab;
+        public GameObject WorldPrefab => worldPrefab;
         [SerializeField] private Sprite previewSprite;
         public Sprite PreviewSprite => previewSprite;
+        [SerializeField, Min(0)] private int price, sellPrice;
+        public int Price => price;
+        public int SellPrice => sellPrice;
+        [SerializeField] private bool allowPickup = true, allowDestroy = true, allowOpen = true, allowInteraction;
+        public bool AllowPickup => allowPickup;
+        public bool AllowDestroy => allowDestroy;
+        public bool AllowOpen => allowOpen;
+        public bool AllowInteraction => allowInteraction;
         [SerializeField] private int shape = 1;
         [SerializeField] private float singleCellCost = 1f;
         [SerializeField] private GameDataConfig.ItemQuality quality;
@@ -68,7 +78,17 @@ public sealed class ChestCatalog : ScriptableObject
     [Serializable]
     public sealed class Chest : Item
     {
-        [SerializeField] private Vector2Int capacity = Vector2Int.one;
+        [NonSerialized] internal IReadOnlyList<Loot> carriedLoot;
+        [NonSerialized] internal IReadOnlyList<Vector2Int> carriedCells;
+        [NonSerialized] internal Vector2Int carriedCapacity;
+        internal Chest WithContents(IReadOnlyList<Loot> loot, IReadOnlyList<Vector2Int> cells, Vector2Int capacity)
+        {
+            var copy = (Chest)MemberwiseClone();
+            copy.carriedLoot = loot;
+            copy.carriedCells = cells;
+            copy.carriedCapacity = capacity;
+            return copy;
+        }
         [SerializeField] private int[] weights;
         [SerializeField, Min(1)] private int minDepth = 1;
         [SerializeField, Min(0)] private int maxDepth; // 0 表示不限深度。
@@ -137,18 +157,60 @@ public sealed class ChestCatalog : ScriptableObject
         }
 #endif
 
-        public Vector2Int Capacity => capacity;
+        public List<Vector2Int> CapacityCells
+        {
+            get
+            {
+                var cells = new List<Vector2Int>();
+                var min = new Vector2Int(ShapeSize, ShapeSize);
+                for (int y = 0; y < ShapeSize; y++)
+                for (int x = 0; x < ShapeSize; x++)
+                    if (Occupies(x, y))
+                    {
+                        var cell = new Vector2Int(x, y);
+                        cells.Add(cell);
+                        min = Vector2Int.Min(min, cell);
+                    }
+                for (int i = 0; i < cells.Count; i++) cells[i] -= min;
+                return cells;
+            }
+        }
+        public Vector2Int Capacity
+        {
+            get
+            {
+                var max = Vector2Int.zero;
+                foreach (var cell in CapacityCells) max = Vector2Int.Max(max, cell + Vector2Int.one);
+                return max;
+            }
+        }
 
         public double Probability(GameDataConfig.ItemQuality quality)
         {
             long total = 0;
-            foreach (int weight in weights) total += weight;
+            if (weights == null || (int)quality >= weights.Length) return 0;
+            foreach (int weight in weights) total += Mathf.Max(0, weight);
             return total > 0 ? (double)weights[(int)quality] / total : 0;
         }
     }
 
     [SerializeField] private Chest[] tiers;
     [SerializeField] private Item key = new Item(), coin = new Item();
+    [Serializable]
+    public class Consumable : Item
+    {
+    }
+
+    [Serializable]
+    public sealed class SpeedBoost : Consumable
+    {
+        [SerializeField, Min(0.01f)] private float bonusSpeed = 2f, duration = 5f;
+        public float BonusSpeed => bonusSpeed;
+        public float Duration => duration;
+    }
+
+    [SerializeField] private SpeedBoost speedPotion = new SpeedBoost();
+    [SerializeField] private Consumable fastGrowthGrassSeed = new Consumable();
     [SerializeField, HideInInspector] private Shovel shovel = new Shovel(); // 旧目录的默认铲子。
     [FormerlySerializedAs("shovelTiers")]
     [SerializeField] private Shovel[] shovels = Array.Empty<Shovel>();
@@ -159,11 +221,139 @@ public sealed class ChestCatalog : ScriptableObject
         {
             case GameDataConfig.ItemType.Key: return key;
             case GameDataConfig.ItemType.Coin: return coin;
+            case GameDataConfig.ItemType.SpeedPotion: return speedPotion;
+            case GameDataConfig.ItemType.FastGrowthGrassSeed: return fastGrowthGrassSeed;
             case GameDataConfig.ItemType.Shovel: return GetShovel(chestQuality);
             case GameDataConfig.ItemType.TreasureChest: return Get(chestQuality);
             default: throw new ArgumentOutOfRangeException(nameof(type));
         }
     }
+    [Serializable]
+    public sealed class Loot
+    {
+        public GameDataConfig.ItemType type;
+        public string shovelId;
+        public int quantity;
+        public Vector2Int anchor;
+        public Item Resolve(ChestCatalog catalog) => type == GameDataConfig.ItemType.Shovel
+            ? catalog.GetShovel(shovelId) : catalog.GetItem(type);
+        public string Label(ChestCatalog catalog)
+        {
+            if (type == GameDataConfig.ItemType.Shovel) return catalog.GetShovel(shovelId)?.DisplayName;
+            switch (type)
+            {
+                case GameDataConfig.ItemType.Key: return "钥匙";
+                case GameDataConfig.ItemType.Coin: return "金币";
+                case GameDataConfig.ItemType.SpeedPotion: return "急速药水";
+                default: return "急速生长草丛种子";
+            }
+        }
+    }
+
+#if UNITY_EDITOR
+    public bool PlaceLevelKey(List<Loot> contents, IReadOnlyList<Vector2Int> capacity)
+    {
+        var shape = new List<Vector2Int>();
+        var min = new Vector2Int(ShapeSize, ShapeSize);
+        for (int y = 0; y < ShapeSize; y++)
+        for (int x = 0; x < ShapeSize; x++)
+            if (key.Occupies(x, y)) { shape.Add(new Vector2Int(x, y)); min = Vector2Int.Min(min, new Vector2Int(x, y)); }
+        if (shape.Count == 0) return false;
+        for (int i = 0; i < shape.Count; i++) shape[i] -= min;
+        var allowed = new HashSet<Vector2Int>(capacity);
+        foreach (var anchor in capacity)
+        {
+            var reserved = new HashSet<Vector2Int>();
+            foreach (var offset in shape) reserved.Add(anchor + offset);
+            if (!reserved.IsSubsetOf(allowed)) continue;
+            contents.RemoveAll(entry =>
+            {
+                var item = entry.Resolve(this);
+                if (item == null) return false;
+                var origin = new Vector2Int(ShapeSize, ShapeSize);
+                for (int y = 0; y < ShapeSize; y++)
+                for (int x = 0; x < ShapeSize; x++)
+                    if (item.Occupies(x, y)) origin = Vector2Int.Min(origin, new Vector2Int(x, y));
+                for (int y = 0; y < ShapeSize; y++)
+                for (int x = 0; x < ShapeSize; x++)
+                    if (item.Occupies(x, y) && reserved.Contains(entry.anchor + new Vector2Int(x, y) - origin)) return true;
+                return false;
+            });
+            contents.Add(new Loot { type = GameDataConfig.ItemType.Key, quantity = 1, anchor = anchor });
+            return true;
+        }
+        return false;
+    }
+
+    public List<Loot> GenerateContents(Chest chest)
+    {
+        var result = new List<Loot>();
+        var occupied = new HashSet<Vector2Int>();
+        var capacityCells = new HashSet<Vector2Int>(chest.CapacityCells);
+        var candidates = new List<Loot>();
+        foreach (var item in Shovels)
+            if (item != null) candidates.Add(new Loot { type = GameDataConfig.ItemType.Shovel, shovelId = item.Id });
+        foreach (var type in new[] { GameDataConfig.ItemType.Coin,
+            GameDataConfig.ItemType.SpeedPotion, GameDataConfig.ItemType.FastGrowthGrassSeed })
+            candidates.Add(new Loot { type = type });
+        // 每次只从仍有足够连续空间的物品中抽取，直到无法再放入任何配置品质的物品。
+        while (true)
+        {
+            var fits = new List<(Loot loot, List<Vector2Int> shape)>();
+            var qualityCounts = new int[5];
+            foreach (var candidate in candidates)
+            {
+                var item = candidate.Resolve(this);
+                if (item == null || chest.Probability(item.Quality) <= 0) continue;
+                var shape = new List<Vector2Int>();
+                var min = new Vector2Int(ShapeSize, ShapeSize);
+                for (int y = 0; y < ShapeSize; y++)
+                for (int x = 0; x < ShapeSize; x++)
+                    if (item.Occupies(x, y)) { shape.Add(new Vector2Int(x, y)); min = Vector2Int.Min(min, new Vector2Int(x, y)); }
+                if (shape.Count == 0) continue;
+                for (int i = 0; i < shape.Count; i++) shape[i] -= min;
+                bool found = false;
+                for (int y = 0; y < chest.Capacity.y && !found; y++)
+                for (int x = 0; x < chest.Capacity.x && !found; x++)
+                {
+                    var anchor = new Vector2Int(x, y);
+                    bool free = true;
+                    foreach (var offset in shape)
+                    {
+                        var cell = anchor + offset;
+                        if (!capacityCells.Contains(cell) || occupied.Contains(cell))
+                        { free = false; break; }
+                    }
+                    if (!free) continue;
+                    fits.Add((new Loot { type = candidate.type, shovelId = candidate.shovelId,
+                        anchor = anchor, quantity = item.StackLimit }, shape));
+                    qualityCounts[(int)item.Quality]++;
+                    found = true;
+                }
+            }
+            if (fits.Count == 0) break;
+            double total = 0;
+            foreach (var fit in fits)
+            {
+                var quality = fit.loot.Resolve(this).Quality;
+                total += chest.Probability(quality) / qualityCounts[(int)quality];
+            }
+            double ticket = UnityEngine.Random.value * total;
+            int chosen = fits.Count - 1;
+            for (int i = 0; i < fits.Count; i++)
+            {
+                var quality = fits[i].loot.Resolve(this).Quality;
+                ticket -= chest.Probability(quality) / qualityCounts[(int)quality];
+                if (ticket <= 0) { chosen = i; break; }
+            }
+            var selected = fits[chosen];
+            result.Add(selected.loot);
+            foreach (var offset in selected.shape) occupied.Add(selected.loot.anchor + offset);
+        }
+        return result;
+    }
+#endif
+
     public Chest Get(GameDataConfig.ItemQuality quality) => tiers[(int)quality];
 
     public Shovel GetShovel(GameDataConfig.ItemQuality quality)

@@ -4,10 +4,17 @@ using UnityEngine;
 public class DigAdventureGameBoard : MonoBehaviour
 {
     private const int MinSpawnDistance = 5;
-    private const int GeologySortingOrder = 10;
-    private const int ScenerySortingStart = 20;
-    // 战斗界面为 1000，上方四层依次留给探测遮罩、怪物、冒险者和出土宝箱。
-    private const int HighestScenerySortingOrder = 995;
+    // 每行从后向前依次为物品、怪物、冒险者、场景元素；所有行都在 UI 下方。
+    private const int RowStride = 4;
+    private const int GeologySortingOrder = -RowStride * GameDataConfig.MaxLevelGridSize - 2;
+    private const int ScanMaskSortingOrder = GeologySortingOrder + 2;
+    [SerializeField, Tooltip("按挖掘深度 1～5 格依次排列，超过 5 格沿用最后一张。")]
+    private Sprite[] digSprites;
+    private readonly Dictionary<Vector2Int, SpriteRenderer> digMarks = new Dictionary<Vector2Int, SpriteRenderer>();
+    [SerializeField, Range(0f, 1f)] private float occludedSceneryAlpha = 0.4f;
+    private readonly List<SpriteRenderer> actors = new List<SpriteRenderer>();
+    private readonly List<SpriteRenderer> scenery = new List<SpriteRenderer>();
+    private readonly List<(Bounds bounds, int order)> activeActors = new List<(Bounds, int)>();
     private static readonly Vector2Int[] NeighborOffsets =
         { Vector2Int.left, Vector2Int.right, Vector2Int.up, Vector2Int.down };
 
@@ -25,16 +32,58 @@ public class DigAdventureGameBoard : MonoBehaviour
     [SerializeField] private Transform monsterRoot;
     [SerializeField] private SlimeView slimePrefab;
     [SerializeField] private WolfView wolfPrefab;
+    [SerializeField] private BoarView boarPrefab;
     [SerializeField] private AdventurerView adventurerPrefab;
     [SerializeField, Tooltip("按白、绿、蓝、紫、红品质排列")] private GameObject[] chestPrefabs;
     public AdventurerView Adventurer { get; private set; }
+    public bool IsExitCell(Vector2Int cell) => level && cell == level.Exit;
     private readonly Dictionary<Vector2Int, (SpriteRenderer tile, GameObject mask)> geologyTiles =
         new Dictionary<Vector2Int, (SpriteRenderer, GameObject)>();
     private readonly List<GameObject> activeScanMasks = new List<GameObject>();
     private Vector2 gridCenter;
-    private int ScanMaskSortingOrder =>
-        Mathf.Min(ScenerySortingStart + level.SceneElements.Count, HighestScenerySortingOrder + 1);
+    // 关卡行号由上向下递增，与世界 Y 方向相反。
+    private int RowOrder(int row) => 990 - (level.Height - 1 - row) * RowStride;
 
+    private void RegisterScenery(SpriteRenderer renderer, Vector2Int cell)
+    {
+        renderer.sortingOrder = RowOrder(cell.y) + 3;
+        scenery.Add(renderer);
+    }
+
+    private void LateUpdate()
+    {
+        activeActors.Clear();
+        foreach (var actor in actors)
+        {
+            if (!actor || !actor.enabled || !actor.gameObject.activeInHierarchy) continue;
+            var local = monsterRoot.InverseTransformPoint(actor.transform.position);
+            int row = Mathf.RoundToInt(gridCenter.y - local.y);
+            actor.sortingOrder = RowOrder(row) + (Adventurer && actor.transform == Adventurer.transform ? 2 : 1);
+            activeActors.Add((actor.bounds, actor.sortingOrder));
+        }
+
+        foreach (var element in scenery)
+        {
+            if (!element) continue;
+            var bounds = element.bounds;
+            bool covered = false;
+            foreach (var (other, order) in activeActors)
+            {
+                if (order >= element.sortingOrder) continue;
+                float width = Mathf.Min(bounds.max.x, other.max.x) - Mathf.Max(bounds.min.x, other.min.x);
+                float height = Mathf.Min(bounds.max.y, other.max.y) - Mathf.Max(bounds.min.y, other.min.y);
+                if (width <= 0f || height <= 0f || width * height <= other.size.x * other.size.y * 0.5f)
+                    continue;
+                covered = true;
+                break;
+            }
+            var color = element.color;
+            float alpha = covered ? occludedSceneryAlpha : 1f;
+            if (color.a == alpha) continue;
+            color.a = alpha;
+            element.color = color;
+        }
+    }
     private void Start()
     {
         var json = levelJson ? levelJson : level ? Resources.Load<TextAsset>("Levels/" + level.name) : null;
@@ -59,7 +108,13 @@ public class DigAdventureGameBoard : MonoBehaviour
             return;
         }
 
+        if (!loadedLevel) level = loadedLevel = Instantiate(level);
         if (!FitGrid(camera)) return;
+        if (level.BoarCount > 0 && !boarPrefab)
+        {
+            Debug.LogError("关卡配置了野猪，请在 GameBoard 上绑定 Boar 预制体。", this);
+            return;
+        }
         if (!geologyRoot || !sceneryRoot || !monsterRoot || !slimePrefab || !wolfPrefab || !adventurerPrefab ||
             !geologyTilePrefab)
         {
@@ -98,11 +153,16 @@ public class DigAdventureGameBoard : MonoBehaviour
                 - sprite.bounds.center * scale;
             var renderer = tile.AddComponent<SpriteRenderer>();
             renderer.sprite = sprite;
-            renderer.sortingOrder = Mathf.Min(ScenerySortingStart + i, HighestScenerySortingOrder);
+            RegisterScenery(renderer, element.Cell);
         }
         DrawDoor(level.Entrance, level.EntranceDoor, "入口");
         DrawDoor(level.Exit, level.ExitDoor, "出口");
         SpawnCharacters(gridCenter);
+        if (level.KeyOnGround)
+        {
+            var catalog = Resources.Load<ChestCatalog>("ChestCatalog");
+            if (catalog) DropItem(catalog.GetItem(GameDataConfig.ItemType.Key), "钥匙", level.Entrance);
+        }
     }
 
     private void DrawDoor(Vector2Int cell, GameDataConfig.GeologyElement door, string label)
@@ -116,7 +176,7 @@ public class DigAdventureGameBoard : MonoBehaviour
         float scale = level.DoorScale(cell == level.Exit) / Mathf.Max(sprite.bounds.size.x, sprite.bounds.size.y);
         obj.transform.localScale = Vector3.one * scale;
         obj.transform.localPosition -= sprite.bounds.center * scale;
-        renderer.sortingOrder = ScanMaskSortingOrder;
+        RegisterScenery(renderer, cell);
     }
 
     private (SpriteRenderer tile, GameObject mask) GetOrCreateGeologyTile(Vector2Int cell)
@@ -223,7 +283,7 @@ public class DigAdventureGameBoard : MonoBehaviour
     {
         int count = level.Width * level.Height;
         Vector2Int adventurerCell = level.Entrance;
-        long requested = (long)level.SlimeCount + level.WolfCount;
+        long requested = (long)level.SlimeCount + level.WolfCount + level.BoarCount;
         int needed = (int)System.Math.Min(count - 1, requested);
         var spawnCells = new List<Vector2Int>();
         if (needed > 0)
@@ -234,15 +294,15 @@ public class DigAdventureGameBoard : MonoBehaviour
             monsterRoot.rotation, monsterRoot);
         adventurer.Initialize(level, origin, monsterRoot.lossyScale.x, this);
         Adventurer = adventurer;
-        int monsterSortingOrder = ScanMaskSortingOrder + 1;
-        adventurer.GetComponent<SpriteRenderer>().sortingOrder = monsterSortingOrder + 1;
+        actors.Add(adventurer.GetComponent<SpriteRenderer>());
 
         for (int i = 0; i < spawnCells.Count; i++)
         {
-            MonsterPatrolView prefab = i < level.SlimeCount ? (MonsterPatrolView)slimePrefab : wolfPrefab;
+            MonsterPatrolView prefab = i < level.SlimeCount ? (MonsterPatrolView)slimePrefab :
+                i - level.SlimeCount < level.WolfCount ? (MonsterPatrolView)wolfPrefab : boarPrefab;
             var monster = Instantiate(prefab, SpawnPosition(spawnCells[i], center), monsterRoot.rotation, monsterRoot);
             monster.Initialize(level, origin, monsterRoot.lossyScale.x, adventurer);
-            monster.GetComponent<SpriteRenderer>().sortingOrder = monsterSortingOrder;
+            actors.Add(monster.GetComponent<SpriteRenderer>());
         }
         if (spawnCells.Count < requested)
             Debug.LogWarning($"怪物出生格不足：配置 {requested} 只，实际生成 {spawnCells.Count} 只。", this);
@@ -269,11 +329,72 @@ public class DigAdventureGameBoard : MonoBehaviour
             foreach (Vector2Int offset in NeighborOffsets)
             {
                 Vector2Int next = cell + offset;
-                if (visited.Add(next) && level.IsCellWalkable(next))
+                if (level.HasPassage(cell, next) && visited.Add(next) && level.IsCellWalkable(next))
                     frontier.Enqueue((next, distance + 1));
             }
         }
 
+    }
+
+    public bool PlantGrass(Vector2Int cell)
+    {
+        int index = (int)GameDataConfig.SceneElement.Grass;
+        if (elementSprites == null || index >= elementSprites.Length || !elementSprites[index]) return false;
+        if (level.TryGetSceneElement(cell, out var existing) && existing.ElementId == index) return false;
+        if (!level.SetSceneElement(cell, GameDataConfig.SceneElement.Grass, 1f, new[] { Vector2Int.zero })) return false;
+        var sprite = elementSprites[index];
+        var renderer = new GameObject("草丛").AddComponent<SpriteRenderer>();
+        renderer.transform.SetParent(sceneryRoot, false);
+        float scale = GameDataConfig.SceneElementDefaultSizeInCells / Mathf.Max(sprite.bounds.size.x, sprite.bounds.size.y);
+        renderer.transform.localScale = Vector3.one * scale;
+        renderer.transform.localPosition = new Vector3(cell.x - gridCenter.x, gridCenter.y - cell.y) - sprite.bounds.center * scale;
+        renderer.sprite = sprite;
+        RegisterScenery(renderer, cell);
+        return true;
+    }
+
+    public bool DropItem(ChestCatalog.Item item, string label, Vector2Int cell)
+    {
+        if (item == null) return false;
+        var prefab = item.WorldPrefab;
+        if (item is ChestCatalog.Chest && chestPrefabs != null && (int)item.Quality < chestPrefabs.Length)
+            prefab = chestPrefabs[(int)item.Quality];
+        var drop = prefab ? Instantiate(prefab, sceneryRoot, false) : new GameObject(label);
+        drop.transform.SetParent(sceneryRoot, false);
+        if (!drop.TryGetComponent<SpriteRenderer>(out var renderer))
+            renderer = drop.AddComponent<SpriteRenderer>();
+        if (!renderer.sprite) renderer.sprite = item.PreviewSprite;
+        if (item is ChestCatalog.Chest && drop.TryGetComponent<Animator>(out var animator)) animator.enabled = false;
+        Bounds bounds;
+        if (renderer.sprite) bounds = renderer.sprite.bounds;
+        else
+        {
+            var caption = new GameObject(label).AddComponent<TextMesh>();
+            caption.transform.SetParent(drop.transform, false);
+            caption.anchor = TextAnchor.MiddleCenter;
+            caption.text = label;
+            var mesh = caption.GetComponent<MeshRenderer>();
+            mesh.sortingOrder = RowOrder(cell.y);
+            bounds = mesh.localBounds;
+        }
+        if (!prefab)
+        {
+            float scale = 0.8f / Mathf.Max(0.001f, bounds.size.x, bounds.size.y);
+            drop.transform.localScale = Vector3.one * scale;
+        }
+        Vector3 centerOffset = drop.transform.localRotation * Vector3.Scale(bounds.center, drop.transform.localScale);
+        drop.transform.localPosition = new Vector3(cell.x - gridCenter.x, gridCenter.y - cell.y) - centerOffset;
+        if (!drop.TryGetComponent<WorldPickup>(out var pickup))
+            pickup = drop.AddComponent<WorldPickup>();
+        pickup.SetDroppedItem(item, label);
+        renderer.sortingOrder = RowOrder(cell.y);
+        return true;
+    }
+
+    public void SortPickup(SpriteRenderer pickup)
+    {
+        var local = sceneryRoot.InverseTransformPoint(pickup.bounds.center);
+        pickup.sortingOrder = RowOrder(Mathf.RoundToInt(gridCenter.y - local.y));
     }
 
     public void RevealChest(Vector2Int cell, GameDataConfig.ItemQuality quality)
@@ -288,11 +409,34 @@ public class DigAdventureGameBoard : MonoBehaviour
         // 出土时保留预制体的闭合图像，开箱动画留给开箱交互。
         if (chest.TryGetComponent(out Animator animator)) animator.enabled = false;
         var renderer = chest.GetComponent<SpriteRenderer>();
-        renderer.sortingOrder = ScanMaskSortingOrder + 3;
+        renderer.sortingOrder = RowOrder(cell.y);
         var bounds = renderer.sprite.bounds;
         float scale = 0.85f / Mathf.Max(bounds.size.x, bounds.size.y);
         var center = new Vector3(cell.x - gridCenter.x, gridCenter.y - cell.y);
+        var pickup = chest.GetComponent<WorldPickup>() ?? chest.AddComponent<WorldPickup>();
+        foreach (var placement in level.ChestPlacements)
+            if (placement.Cell == cell)
+            {
+                pickup.InitializeChest(quality, sceneryRoot.TransformPoint(center), placement.Contents, placement.Capacity, placement.CapacityCells);
+                break;
+            }
         StartCoroutine(PopChest(chest.transform, center - bounds.center * scale, scale));
+    }
+
+    public void ShowDigDepth(Vector2Int cell, int depth)
+    {
+        if (depth <= 0 || digSprites == null || digSprites.Length == 0) return;
+        var sprite = digSprites[Mathf.Min(depth - 1, digSprites.Length - 1)];
+        if (!sprite) return;
+        if (!digMarks.TryGetValue(cell, out var mark))
+        {
+            mark = new GameObject("挖掘坑").AddComponent<SpriteRenderer>();
+            mark.transform.SetParent(geologyRoot, false);
+            mark.sortingOrder = GeologySortingOrder + 1;
+            digMarks.Add(cell, mark);
+        }
+        FitGridSprite(mark, sprite);
+        mark.transform.localPosition += new Vector3(cell.x - gridCenter.x, gridCenter.y - cell.y);
     }
 
     private static System.Collections.IEnumerator PopChest(Transform chest, Vector3 landing, float scale)
@@ -300,12 +444,14 @@ public class DigAdventureGameBoard : MonoBehaviour
         const float duration = 0.32f;
         for (float elapsed = 0; elapsed < duration; elapsed += Time.deltaTime)
         {
+            if (!chest) yield break;
             float t = elapsed / duration;
             float arc = Mathf.Sin(t * Mathf.PI);
             chest.localPosition = landing + Vector3.up * (0.38f * arc - 0.12f * (1f - t));
             chest.localScale = Vector3.one * (scale * (Mathf.Lerp(0.35f, 1f, Mathf.SmoothStep(0f, 1f, t * 2f)) + 0.08f * arc));
             yield return null;
         }
+        if (!chest) yield break;
         chest.localPosition = landing;
         chest.localScale = Vector3.one * scale;
     }

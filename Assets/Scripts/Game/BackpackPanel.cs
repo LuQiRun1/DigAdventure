@@ -14,6 +14,13 @@ public sealed class BackpackPanel : MonoBehaviour
     private Vector3 detailIconBaseScale;
     private Coroutine detailIconAnimation;
     [SerializeField] private Text detailName, detailQuantity, detailDescription;
+    private BackpackPiece selected;
+    [SerializeField] private Button useButton, discardButton;
+    [SerializeField] private Button bringButton;
+    internal bool IsChest => bringButton;
+    private BackpackPanel destination;
+    private HashSet<Vector2Int> availableCells;
+    private AdventurerView player;
     private bool seeded;
     [SerializeField, Min(0), Tooltip("测试用初始金币数量，设为 0 可关闭。")]
     private int startingTestCoins = 100;
@@ -22,10 +29,19 @@ public sealed class BackpackPanel : MonoBehaviour
     internal Vector2 Pitch => grid.cellSize + grid.spacing;
     internal Vector2 CellSize => grid.cellSize;
 
-    private void Awake()
+    private void Awake() => EnsureInitialized();
+
+    private void EnsureInitialized()
     {
+        if (grid) return;
         detailIcon.preserveAspect = true;
         detailIconBaseScale = detailIcon.rectTransform.localScale;
+        if (IsChest) bringButton.onClick.AddListener(BringSelected);
+        else
+        {
+            useButton.onClick.AddListener(() => ActOnSelection(false));
+            discardButton.onClick.AddListener(() => ActOnSelection(true));
+        }
         ShowDetails(null);
         var scroll = GetComponentInChildren<ScrollRect>(true);
         content = scroll.content;
@@ -42,15 +58,24 @@ public sealed class BackpackPanel : MonoBehaviour
         transform.Find("closeBtn").GetComponent<Button>().onClick.AddListener(Close);
     }
 
-    public void Open(ChestCatalog.Shovel shovel)
+    public void Open(ChestCatalog.Shovel shovel, AdventurerView adventurer = null)
     {
         gameObject.SetActive(true);
+        player = adventurer;
         OpenPanel = this;
         int rows = Mathf.CeilToInt((float)cells.Count / grid.constraintCount);
         content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
             Mathf.Max(viewport.rect.height, grid.padding.vertical + rows * Pitch.y - grid.spacing.y));
         Canvas.ForceUpdateCanvases();
         LayoutRebuilder.ForceRebuildLayoutImmediate(content);
+        foreach (var piece in pieces)
+            piece.transform.localPosition = Position(piece.Anchor);
+        if (!IsChest) EnsureStartingItems(shovel);
+        if (selected) detailQuantity.text = selected.Quantity.ToString();
+    }
+
+    private void EnsureStartingItems(ChestCatalog.Shovel shovel)
+    {
         if (!seeded && shovel != null) seeded = TryAdd(shovel, shovel.DisplayName);
         if (!coinsSeeded && startingTestCoins > 0)
         {
@@ -71,6 +96,79 @@ public sealed class BackpackPanel : MonoBehaviour
         }
     }
 
+    internal void InitializeChest(Vector2Int capacity, IReadOnlyList<ChestCatalog.Loot> loot, IReadOnlyList<Vector2Int> capacityCells, BackpackPanel backpack, AdventurerView adventurer)
+    {
+        EnsureInitialized();
+        destination = backpack;
+        grid.constraintCount = Mathf.Max(1, capacity.x);
+        int count = grid.constraintCount * Mathf.Max(1, capacity.y);
+        while (cells.Count < count)
+        {
+            var clone = Instantiate(content.GetChild(0), content);
+            clone.SetSiblingIndex(objects.GetSiblingIndex());
+            cells.Add(clone.GetComponentInChildren<Image>(true));
+        }
+        for (int i = count; i < cells.Count; i++) content.GetChild(i).gameObject.SetActive(false);
+        if (cells.Count > count) cells.RemoveRange(count, cells.Count - count);
+        availableCells = new HashSet<Vector2Int>(capacityCells);
+        for (int i = 0; i < cells.Count; i++)
+        {
+            var cell = (RectTransform)content.GetChild(i);
+            if (!cell.TryGetComponent<CanvasGroup>(out var group))
+                group = cell.gameObject.AddComponent<CanvasGroup>();
+            bool available = availableCells.Contains(new Vector2Int(i % grid.constraintCount, i / grid.constraintCount));
+            group.alpha = available ? 1f : 0f;
+            group.blocksRaycasts = available;
+        }
+        Open(null, adventurer);
+        var catalog = Resources.Load<ChestCatalog>("ChestCatalog");
+        if (loot == null) return;
+        foreach (var entry in loot)
+            if (!TryAdd(entry.Resolve(catalog), entry.Label(catalog), entry.quantity, entry.anchor))
+                Debug.LogWarning("宝箱中有物品无法按保存的位置放入，请检查物品配置或重新生成关卡宝箱。", this);
+    }
+
+    internal bool ContainsItem(ChestCatalog.Item item)
+    {
+        foreach (var piece in pieces)
+            if (piece.Item == item && piece.Quantity > 0) return true;
+        return false;
+    }
+
+    internal void BringSelected()
+    {
+        if (!selected || !destination) return;
+        int transferred = destination.StoreUpTo(selected.Item, selected.DisplayName, selected.Quantity, player);
+        if (transferred > 0) RemoveSelectedUnit(transferred);
+    }
+
+    internal bool TryStorePickup(ChestCatalog.Item item, string label, AdventurerView adventurer)
+        => StoreUpTo(item, label, 1, adventurer) == 1;
+
+    private int StoreUpTo(ChestCatalog.Item item, string label, int requested, AdventurerView adventurer)
+    {
+        if (item == null || requested <= 0 || !adventurer) return 0;
+        EnsureInitialized();
+        EnsureStartingItems(adventurer.EquippedShovel);
+        int remaining = requested;
+        foreach (var piece in pieces)
+        {
+            if (piece.Item == item) remaining -= piece.AddToStack(remaining);
+            if (remaining == 0) break;
+        }
+        while (remaining > 0)
+        {
+            int quantity = Mathf.Min(remaining, item.StackLimit);
+            if (!TryAdd(item, label, quantity)) break;
+            remaining -= quantity;
+        }
+        int stored = requested - remaining;
+        if (stored > 0 && item is ChestCatalog.Shovel shovel && adventurer.EquippedShovel == null)
+            adventurer.TryEquipShovel(shovel);
+        if (selected) detailQuantity.text = selected.Quantity.ToString();
+        return stored;
+    }
+
     public void Close() => gameObject.SetActive(false);
     private void OnDisable()
     {
@@ -79,7 +177,7 @@ public sealed class BackpackPanel : MonoBehaviour
         ClearPreview();
     }
 
-    public bool TryAdd(ChestCatalog.Item item, string label, int quantity = 1)
+    public bool TryAdd(ChestCatalog.Item item, string label, int quantity = 1, Vector2Int? savedAnchor = null)
     {
         if (item == null || quantity < 1 || quantity > item.StackLimit) return false;
         var shape = new List<Vector2Int>();
@@ -93,6 +191,7 @@ public sealed class BackpackPanel : MonoBehaviour
         for (int i = 0; i < cells.Count; i++)
         {
             var anchor = new Vector2Int(i % grid.constraintCount, i / grid.constraintCount);
+            if (savedAnchor.HasValue && anchor != savedAnchor.Value) continue;
             if (!Fits(shape, anchor, null)) continue;
             var obj = new GameObject(label, typeof(RectTransform), typeof(CanvasGroup), typeof(BackpackPiece));
             obj.transform.SetParent(objects, false);
@@ -104,8 +203,35 @@ public sealed class BackpackPanel : MonoBehaviour
         return false;
     }
 
+    private void ActOnSelection(bool discard)
+    {
+        if (!player || !selected) return;
+        bool completed = discard ? player.DropItem(selected.Item, selected.DisplayName) :
+            selected.Item is ChestCatalog.Consumable item && player.UseConsumable(item);
+        if (!completed) return;
+        RemoveSelectedUnit();
+    }
+
+    private void RemoveSelectedUnit(int quantity = 1)
+    {
+        if (selected.Take(quantity) == 0)
+        {
+            pieces.Remove(selected);
+            Destroy(selected.gameObject);
+            selected = null;
+        }
+        ShowDetails(selected);
+    }
+
     internal void ShowDetails(BackpackPiece piece)
     {
+        selected = piece;
+        if (IsChest) bringButton.interactable = piece;
+        else
+        {
+            useButton.interactable = piece && piece.Item is ChestCatalog.Consumable;
+            discardButton.interactable = piece;
+        }
         detailIcon.sprite = piece ? piece.Item.PreviewSprite : null;
         detailIcon.enabled = detailIcon.sprite != null;
         detailName.text = piece ? piece.DisplayName : "";
@@ -142,6 +268,7 @@ public sealed class BackpackPanel : MonoBehaviour
         foreach (var offset in shape)
         {
             var pos = anchor + offset;
+            if (availableCells != null && !availableCells.Contains(pos)) return false;
             if (pos.x < 0 || pos.x >= grid.constraintCount || pos.y < 0 ||
                 pos.y * grid.constraintCount + pos.x >= cells.Count) return false;
             foreach (var piece in pieces)

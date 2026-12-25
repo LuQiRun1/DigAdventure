@@ -22,7 +22,9 @@
         Key = 0,
         Coin = 1,
         TreasureChest = 2,
-        Shovel = 3
+        Shovel = 3,
+        SpeedPotion = 4,
+        FastGrowthGrassSeed = 5
     }
 
     public enum ItemQuality { White = 0, Green = 1, Blue = 2, Purple = 3, Red = 4 }
@@ -33,7 +35,8 @@
         /// <summary>史莱姆。</summary>
         Slime = 0,
         /// <summary>狼。</summary>
-        Wolf = 1
+        Wolf = 1,
+        Boar = 2
     }
 
     /// <summary>关卡网格中可放置的场景元素类型。</summary>
@@ -93,7 +96,13 @@
         Tree13 = 47,
         Tree14 = 48,
         Tree15 = 49,
-        Tree16 = 50
+        Tree16 = 50,
+        /// <summary>挖掘后留下的坑，按深度依次使用五种外观。</summary>
+        Dig1 = 53,
+        Dig2 = 54,
+        Dig3 = 55,
+        Dig4 = 56,
+        Dig5 = 57
     }
 
     /// <summary>关卡地质类型，保留现有关卡和 Sprite 数组使用的编号。</summary>

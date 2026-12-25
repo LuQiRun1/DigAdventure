@@ -12,6 +12,28 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
     [SerializeField] private List<ElementPlacement> sceneElements = new List<ElementPlacement>();
     [SerializeField] private List<ManualOccupancy> manualOccupancy = new List<ManualOccupancy>();
     private Dictionary<Vector2Int, int> manualOccupancyIndices;
+    // x、y 为左侧或上侧格，z 为 0 时连接右格，为 1 时连接下格。
+    [SerializeField] private List<Vector3Int> blockedEdges = new List<Vector3Int>();
+    private HashSet<Vector3Int> edgeIndex;
+    public IReadOnlyList<Vector3Int> BlockedEdges => blockedEdges;
+
+    private static Vector3Int EdgeKey(Vector2Int a, Vector2Int b) =>
+        new Vector3Int(Math.Min(a.x, b.x), Math.Min(a.y, b.y), a.x == b.x ? 1 : 0);
+
+    public bool HasPassage(Vector2Int a, Vector2Int b)
+    {
+        if (blockedEdges.Count == 0) return true;
+        if (edgeIndex == null) edgeIndex = new HashSet<Vector3Int>(blockedEdges);
+        return !edgeIndex.Contains(EdgeKey(a, b));
+    }
+
+    public void TogglePassage(Vector2Int a, Vector2Int b)
+    {
+        if (!ContainsCell(a) || !ContainsCell(b) || Math.Abs(a.x-b.x) + Math.Abs(a.y-b.y) != 1) return;
+        var key = EdgeKey(a, b);
+        if (!blockedEdges.Remove(key)) blockedEdges.Add(key);
+        edgeIndex = null;
+    }
 
     public int Width => width;
     [SerializeField, Min(0)] private int slimeCount = 1;
@@ -19,6 +41,8 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
     [SerializeField] private int[] chestCounts = new int[(int)GameDataConfig.ItemQuality.Red + 1];
     [SerializeField] private List<ChestPlacement> chestPlacements = new List<ChestPlacement>();
     public IReadOnlyList<ChestPlacement> ChestPlacements => chestPlacements;
+    [SerializeField] private bool keyOnGround;
+    public bool KeyOnGround => keyOnGround;
 
     [Serializable]
     public struct ChestPlacement
@@ -27,15 +51,35 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
         [SerializeField] private ItemQuality quality;
         [SerializeField] private int depth;
 
+        [SerializeField] internal List<ChestCatalog.Loot> contents;
+        [SerializeField] private Vector2Int capacity;
+        public IReadOnlyList<ChestCatalog.Loot> Contents => contents;
+        [SerializeField] private List<Vector2Int> capacityCells;
+        public IReadOnlyList<Vector2Int> CapacityCells => capacityCells;
+        public Vector2Int Capacity => capacity;
+        internal ChestPlacement WithCell(Vector2Int newCell)
+        {
+            var copy = this;
+            copy.cell = newCell;
+            return copy;
+        }
+
         public Vector2Int Cell => cell;
         public ItemQuality Quality => quality;
         public int Depth => Mathf.Max(1, depth);
 
-        internal ChestPlacement(Vector2Int cell, ItemQuality quality, int depth)
+        internal ChestPlacement(Vector2Int cell, ItemQuality quality, int depth, ChestCatalog catalog)
         {
             this.cell = cell;
             this.quality = quality;
             this.depth = depth;
+            capacity = catalog.Get(quality).Capacity;
+            capacityCells = catalog.Get(quality).CapacityCells;
+#if UNITY_EDITOR
+            contents = catalog.GenerateContents(catalog.Get(quality));
+#else
+            contents = new List<ChestCatalog.Loot>();
+#endif
         }
     }
 
@@ -47,6 +91,8 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
     }
     public int SlimeCount => Mathf.Max(0, slimeCount);
     public int WolfCount => Mathf.Max(0, wolfCount);
+    [SerializeField, Min(0)] private int boarCount;
+    public int BoarCount => Mathf.Max(0, boarCount);
     public int Height => height;
     [SerializeField] private Vector2Int entrance;
     [SerializeField] private Vector2Int exit = new Vector2Int(-1, -1);
@@ -105,6 +151,47 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
     }
 
 #if UNITY_EDITOR
+    public bool GenerateMissingChestContents(ChestCatalog catalog)
+    {
+        bool changed = false;
+        for (int i = 0; i < chestPlacements.Count; i++)
+        {
+            var placement = chestPlacements[i];
+            var expected = catalog.Get(placement.Quality).CapacityCells;
+            bool same = placement.CapacityCells != null && placement.CapacityCells.Count == expected.Count;
+            for (int j = 0; same && j < expected.Count; j++) same = placement.CapacityCells[j] == expected[j];
+            if (placement.Contents != null && same) continue;
+            chestPlacements[i] = new ChestPlacement(placement.Cell, placement.Quality, placement.Depth, catalog);
+            changed = true;
+        }
+        return EnsureSingleKey(catalog) || changed;
+    }
+
+    private bool EnsureSingleKey(ChestCatalog catalog)
+    {
+        int total = 0;
+        foreach (var chest in chestPlacements)
+            foreach (var item in chest.Contents)
+                if (item.type == GameDataConfig.ItemType.Key) total += item.quantity;
+        if (total == 1 && !keyOnGround || total == 0 && keyOnGround) return false;
+        foreach (var chest in chestPlacements) chest.contents.RemoveAll(item => item.type == GameDataConfig.ItemType.Key);
+        keyOnGround = true;
+        var candidates = new List<int>();
+        for (int i = 0; i < chestPlacements.Count; i++) candidates.Add(i);
+        while (candidates.Count > 0)
+        {
+            int slot = UnityEngine.Random.Range(0, candidates.Count);
+            var chest = chestPlacements[candidates[slot]];
+            if (catalog.PlaceLevelKey(chest.contents, chest.CapacityCells))
+            {
+                keyOnGround = false;
+                break;
+            }
+            candidates.RemoveAt(slot);
+        }
+        return true;
+    }
+
     public bool TryGenerateChestPlacements(ChestCatalog catalog, out long requestedCount, out int availableCount)
     {
         requestedCount = 0;
@@ -147,12 +234,14 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
             {
                 int next = generated.Count;
                 int chosen = UnityEngine.Random.Range(next, availableCount);
-                generated.Add(new ChestPlacement(candidates[chosen], (ItemQuality)quality, tier.RollDepth()));
+                generated.Add(new ChestPlacement(candidates[chosen], (ItemQuality)quality, tier.RollDepth(), catalog));
                 candidates[chosen] = candidates[next];
             }
         }
 
         chestPlacements = generated;
+        keyOnGround = false;
+        EnsureSingleKey(catalog);
         return true;
     }
 #endif
@@ -245,6 +334,15 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
             sceneElements.RemoveAll(placement => (horizontal ? placement.Cell.x : placement.Cell.y) == edge);
 
         var shift = horizontal ? new Vector2Int(change, 0) : new Vector2Int(0, change);
+        for (int i = blockedEdges.Count - 1; i >= 0; i--)
+        {
+            var key = blockedEdges[i];
+            int start = horizontal ? key.x : key.y;
+            int end = start + ((horizontal && key.z == 0 || vertical && key.z == 1) ? 1 : 0);
+            if (change < 0 && start <= edge && edge <= end) blockedEdges.RemoveAt(i);
+            else if (start >= edge) blockedEdges[i] = key + new Vector3Int(shift.x, shift.y, 0);
+        }
+        edgeIndex = null;
         for (int i = 0; i < sceneElements.Count; i++)
         {
             ElementPlacement placement = sceneElements[i];
@@ -274,7 +372,7 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
             ChestPlacement placement = chestPlacements[i];
             int coordinate = horizontal ? placement.Cell.x : placement.Cell.y;
             if (coordinate >= edge)
-                chestPlacements[i] = new ChestPlacement(placement.Cell + shift, placement.Quality, placement.Depth);
+                chestPlacements[i] = placement.WithCell(placement.Cell + shift);
         }
 
         var oldEntrance = Entrance;
@@ -543,6 +641,9 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
         width = Mathf.Clamp(width, GameDataConfig.MinLevelGridSize, GameDataConfig.MaxLevelGridSize);
         height = Mathf.Clamp(height, GameDataConfig.MinLevelGridSize, GameDataConfig.MaxLevelGridSize);
         if (width == 1 && height == 1) width = 2;
+        blockedEdges.RemoveAll(e => e.x < 0 || e.y < 0 || e.x + (e.z == 0 ? 1 : 0) >= width ||
+            e.y + (e.z == 1 ? 1 : 0) >= height);
+        edgeIndex = null;
     }
 
     void ISerializationCallbackReceiver.OnBeforeSerialize()
@@ -551,6 +652,7 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
 
     void ISerializationCallbackReceiver.OnAfterDeserialize()
     {
+        edgeIndex = null;
         manualOccupancyIndices = null;
     }
 }

@@ -1186,7 +1186,7 @@
                 "y": 8
             },
             "element": 12,
-            "scale": 1.1957907676696778,
+            "scale": 1.0,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -2285,8 +2285,8 @@
                 "x": 2,
                 "y": 4
             },
-            "blocked": true,
-            "blocksSight": true
+            "blocked": false,
+            "blocksSight": false
         },
         {
             "cell": {
@@ -2351,9 +2351,40 @@
             },
             "blocked": false,
             "blocksSight": false
+        },
+        {
+            "cell": {
+                "x": 3,
+                "y": 4
+            },
+            "blocked": false,
+            "blocksSight": false
+        },
+        {
+            "cell": {
+                "x": 7,
+                "y": 10
+            },
+            "blocked": true,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 4
+            },
+            "blocked": false,
+            "blocksSight": false
         }
     ],
-    "slimeCount": 1,
+    "blockedEdges": [
+        {
+            "x": 2,
+            "y": 4,
+            "z": 1
+        }
+    ],
+    "slimeCount": 0,
     "wolfCount": 0,
     "chestCounts": [
         3,
@@ -2365,35 +2396,321 @@
     "chestPlacements": [
         {
             "cell": {
-                "x": 7,
-                "y": 7
+                "x": 8,
+                "y": 2
             },
             "quality": 0,
-            "depth": 2
-        },
-        {
-            "cell": {
-                "x": 7,
-                "y": 9
-            },
-            "quality": 0,
-            "depth": 3
-        },
-        {
-            "cell": {
+            "depth": 2,
+            "contents": [
+                {
+                    "type": 4,
+                    "shovelId": "",
+                    "quantity": 1,
+                    "anchor": {
+                        "x": 0,
+                        "y": 0
+                    }
+                },
+                {
+                    "type": 3,
+                    "shovelId": "flint-spade",
+                    "quantity": 1,
+                    "anchor": {
+                        "x": 1,
+                        "y": 0
+                    }
+                },
+                {
+                    "type": 4,
+                    "shovelId": "",
+                    "quantity": 1,
+                    "anchor": {
+                        "x": 0,
+                        "y": 1
+                    }
+                },
+                {
+                    "type": 5,
+                    "shovelId": "",
+                    "quantity": 1,
+                    "anchor": {
+                        "x": 0,
+                        "y": 2
+                    }
+                },
+                {
+                    "type": 1,
+                    "shovelId": "",
+                    "quantity": 50,
+                    "anchor": {
+                        "x": 1,
+                        "y": 2
+                    }
+                },
+                {
+                    "type": 5,
+                    "shovelId": "",
+                    "quantity": 1,
+                    "anchor": {
+                        "x": 2,
+                        "y": 2
+                    }
+                }
+            ],
+            "capacity": {
                 "x": 3,
-                "y": 4
+                "y": 3
             },
-            "quality": 0,
-            "depth": 1
+            "capacityCells": [
+                {
+                    "x": 0,
+                    "y": 0
+                },
+                {
+                    "x": 1,
+                    "y": 0
+                },
+                {
+                    "x": 2,
+                    "y": 0
+                },
+                {
+                    "x": 0,
+                    "y": 1
+                },
+                {
+                    "x": 1,
+                    "y": 1
+                },
+                {
+                    "x": 2,
+                    "y": 1
+                },
+                {
+                    "x": 0,
+                    "y": 2
+                },
+                {
+                    "x": 1,
+                    "y": 2
+                },
+                {
+                    "x": 2,
+                    "y": 2
+                }
+            ]
         },
         {
             "cell": {
-                "x": 9,
-                "y": 5
+                "x": 8,
+                "y": 3
             },
-            "quality": 1,
-            "depth": 3
+            "quality": 0,
+            "depth": 1,
+            "contents": [
+                {
+                    "type": 1,
+                    "shovelId": "",
+                    "quantity": 50,
+                    "anchor": {
+                        "x": 0,
+                        "y": 0
+                    }
+                },
+                {
+                    "type": 5,
+                    "shovelId": "",
+                    "quantity": 1,
+                    "anchor": {
+                        "x": 1,
+                        "y": 0
+                    }
+                },
+                {
+                    "type": 5,
+                    "shovelId": "",
+                    "quantity": 1,
+                    "anchor": {
+                        "x": 2,
+                        "y": 0
+                    }
+                },
+                {
+                    "type": 3,
+                    "shovelId": "timber-spade",
+                    "quantity": 1,
+                    "anchor": {
+                        "x": 0,
+                        "y": 1
+                    }
+                },
+                {
+                    "type": 5,
+                    "shovelId": "",
+                    "quantity": 1,
+                    "anchor": {
+                        "x": 2,
+                        "y": 1
+                    }
+                },
+                {
+                    "type": 4,
+                    "shovelId": "",
+                    "quantity": 1,
+                    "anchor": {
+                        "x": 2,
+                        "y": 2
+                    }
+                }
+            ],
+            "capacity": {
+                "x": 3,
+                "y": 3
+            },
+            "capacityCells": [
+                {
+                    "x": 0,
+                    "y": 0
+                },
+                {
+                    "x": 1,
+                    "y": 0
+                },
+                {
+                    "x": 2,
+                    "y": 0
+                },
+                {
+                    "x": 0,
+                    "y": 1
+                },
+                {
+                    "x": 1,
+                    "y": 1
+                },
+                {
+                    "x": 2,
+                    "y": 1
+                },
+                {
+                    "x": 0,
+                    "y": 2
+                },
+                {
+                    "x": 1,
+                    "y": 2
+                },
+                {
+                    "x": 2,
+                    "y": 2
+                }
+            ]
+        },
+        {
+            "cell": {
+                "x": 2,
+                "y": 1
+            },
+            "quality": 0,
+            "depth": 3,
+            "contents": [
+                {
+                    "type": 5,
+                    "shovelId": "",
+                    "quantity": 1,
+                    "anchor": {
+                        "x": 0,
+                        "y": 0
+                    }
+                },
+                {
+                    "type": 3,
+                    "shovelId": "flint-spade",
+                    "quantity": 1,
+                    "anchor": {
+                        "x": 1,
+                        "y": 0
+                    }
+                },
+                {
+                    "type": 4,
+                    "shovelId": "",
+                    "quantity": 1,
+                    "anchor": {
+                        "x": 0,
+                        "y": 1
+                    }
+                },
+                {
+                    "type": 4,
+                    "shovelId": "",
+                    "quantity": 1,
+                    "anchor": {
+                        "x": 0,
+                        "y": 2
+                    }
+                },
+                {
+                    "type": 4,
+                    "shovelId": "",
+                    "quantity": 1,
+                    "anchor": {
+                        "x": 1,
+                        "y": 2
+                    }
+                },
+                {
+                    "type": 1,
+                    "shovelId": "",
+                    "quantity": 50,
+                    "anchor": {
+                        "x": 2,
+                        "y": 2
+                    }
+                }
+            ],
+            "capacity": {
+                "x": 3,
+                "y": 3
+            },
+            "capacityCells": [
+                {
+                    "x": 0,
+                    "y": 0
+                },
+                {
+                    "x": 1,
+                    "y": 0
+                },
+                {
+                    "x": 2,
+                    "y": 0
+                },
+                {
+                    "x": 0,
+                    "y": 1
+                },
+                {
+                    "x": 1,
+                    "y": 1
+                },
+                {
+                    "x": 2,
+                    "y": 1
+                },
+                {
+                    "x": 0,
+                    "y": 2
+                },
+                {
+                    "x": 1,
+                    "y": 2
+                },
+                {
+                    "x": 2,
+                    "y": 2
+                }
+            ]
         },
         {
             "cell": {
@@ -2401,17 +2718,186 @@
                 "y": 4
             },
             "quality": 1,
-            "depth": 2
+            "depth": 2,
+            "contents": [
+                {
+                    "type": 0,
+                    "shovelId": "",
+                    "quantity": 1,
+                    "anchor": {
+                        "x": 0,
+                        "y": 0
+                    }
+                }
+            ],
+            "capacity": {
+                "x": 3,
+                "y": 3
+            },
+            "capacityCells": [
+                {
+                    "x": 0,
+                    "y": 0
+                },
+                {
+                    "x": 1,
+                    "y": 0
+                },
+                {
+                    "x": 2,
+                    "y": 0
+                },
+                {
+                    "x": 0,
+                    "y": 1
+                },
+                {
+                    "x": 1,
+                    "y": 1
+                },
+                {
+                    "x": 2,
+                    "y": 1
+                },
+                {
+                    "x": 0,
+                    "y": 2
+                },
+                {
+                    "x": 1,
+                    "y": 2
+                },
+                {
+                    "x": 2,
+                    "y": 2
+                }
+            ]
         },
         {
             "cell": {
                 "x": 7,
+                "y": 6
+            },
+            "quality": 1,
+            "depth": 3,
+            "contents": [
+                {
+                    "type": 3,
+                    "shovelId": "rootfinder-spade",
+                    "quantity": 1,
+                    "anchor": {
+                        "x": 0,
+                        "y": 0
+                    }
+                }
+            ],
+            "capacity": {
+                "x": 3,
                 "y": 3
             },
+            "capacityCells": [
+                {
+                    "x": 0,
+                    "y": 0
+                },
+                {
+                    "x": 1,
+                    "y": 0
+                },
+                {
+                    "x": 2,
+                    "y": 0
+                },
+                {
+                    "x": 0,
+                    "y": 1
+                },
+                {
+                    "x": 1,
+                    "y": 1
+                },
+                {
+                    "x": 2,
+                    "y": 1
+                },
+                {
+                    "x": 0,
+                    "y": 2
+                },
+                {
+                    "x": 1,
+                    "y": 2
+                },
+                {
+                    "x": 2,
+                    "y": 2
+                }
+            ]
+        },
+        {
+            "cell": {
+                "x": 4,
+                "y": 10
+            },
             "quality": 2,
-            "depth": 5
+            "depth": 3,
+            "contents": [
+                {
+                    "type": 3,
+                    "shovelId": "compass-spade",
+                    "quantity": 1,
+                    "anchor": {
+                        "x": 0,
+                        "y": 1
+                    }
+                }
+            ],
+            "capacity": {
+                "x": 3,
+                "y": 3
+            },
+            "capacityCells": [
+                {
+                    "x": 0,
+                    "y": 0
+                },
+                {
+                    "x": 1,
+                    "y": 0
+                },
+                {
+                    "x": 2,
+                    "y": 0
+                },
+                {
+                    "x": 0,
+                    "y": 1
+                },
+                {
+                    "x": 1,
+                    "y": 1
+                },
+                {
+                    "x": 2,
+                    "y": 1
+                },
+                {
+                    "x": 0,
+                    "y": 2
+                },
+                {
+                    "x": 1,
+                    "y": 2
+                },
+                {
+                    "x": 2,
+                    "y": 2
+                }
+            ]
         }
     ],
+    "keyOnGround": false,
+    "boarCount": 0,
     "entrance": {
         "x": 5,
         "y": 0

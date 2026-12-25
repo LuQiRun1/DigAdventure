@@ -17,7 +17,16 @@ public class UniversalSpriteAnimationTool : EditorWindow
         MultiplePNG
     }
 
-    private enum ActionType { Idle, Move, Run, Open }
+    private static readonly string[] DefaultActions = { "Idle", "Move", "Run", "Open" };
+    private static string ActionPrefsKey => "UniversalSpriteAnimationTool.Actions." + Application.dataPath;
+    private readonly List<string> actions = new List<string>();
+    private string newAction = "";
+    private void OnEnable()
+    {
+        actions.Clear();
+        actions.AddRange(DefaultActions);
+        actions.AddRange(EditorPrefs.GetString(ActionPrefsKey, "").Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries));
+    }
     private enum Direction { None, Top, Down, Left, Right }
     private enum ExistingAssetMode { Create, Merge, Replace }
     [Serializable] private class ClipGroup
@@ -46,7 +55,7 @@ public class UniversalSpriteAnimationTool : EditorWindow
 
     // Animation settings
     private string animationName = "NewAnimation";
-    private ActionType action = ActionType.Idle;
+    private string action = "Idle";
     private int frameRate = 12;
     private bool loopAnimation = false;
     private int sortingOrder = 10;
@@ -109,7 +118,7 @@ public class UniversalSpriteAnimationTool : EditorWindow
                 string sourceName = source.name;
                 int separator = sourceName.IndexOf('_');
                 animationName = separator > 0 ? sourceName.Substring(0, separator) : sourceName;
-                if (separator >= 0 && TryGetActionFromName(sourceName.Substring(separator + 1), out ActionType detectedAction))
+                if (separator >= 0 && TryGetActionFromName(sourceName.Substring(separator + 1), out string detectedAction))
                     action = detectedAction;
             }
         }
@@ -317,8 +326,43 @@ public class UniversalSpriteAnimationTool : EditorWindow
         animationName = EditorGUILayout.TextField(
             "Resource Name", animationName);
 
-        action = (ActionType)EditorGUILayout.EnumPopup(
-            "Action", action);
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            int selectedAction = EditorGUILayout.Popup("Action", Mathf.Max(0, actions.IndexOf(action)), actions.ToArray());
+            action = actions[selectedAction];
+            using (new EditorGUI.DisabledScope(selectedAction < DefaultActions.Length))
+            {
+                if (GUILayout.Button(new GUIContent("删除", "从列表中移除当前自定义 Action，保留已生成的动画资源。"), GUILayout.Width(52))
+                    && EditorUtility.DisplayDialog("删除自定义 Action", $"从动作列表中移除「{action}」？", "删除", "取消"))
+                {
+                    actions.RemoveAt(selectedAction);
+                    action = DefaultActions[0];
+                    SaveCustomActions();
+                }
+            }
+        }
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            newAction = EditorGUILayout.TextField("自定义 Action", newAction);
+            if (GUILayout.Button("添加", GUILayout.Width(52)))
+            {
+                string name = newAction.Trim();
+                if (!Regex.IsMatch(name, @"^[\p{L}\p{N}]+(?:[ _-][\p{L}\p{N}]+)*$"))
+                    ShowNotification(new GUIContent("请输入动作名，可使用文字、数字及中间的空格、横线或下划线。"));
+                else
+                {
+                    action = actions.Find(a => string.Equals(a, name, StringComparison.OrdinalIgnoreCase));
+                    if (action == null)
+                    {
+                        actions.Add(name);
+                        action = name;
+                        SaveCustomActions();
+                    }
+                    newAction = "";
+                    GUI.FocusControl(null);
+                }
+            }
+        }
 
         framesPerClip = Mathf.Max(1, EditorGUILayout.IntField("Frames Per Clip", framesPerClip));
         int total = GetFrameCount();
@@ -960,35 +1004,24 @@ public class UniversalSpriteAnimationTool : EditorWindow
         return name + action + direction;
     }
 
-    private static bool TryGetActionFromName(string suffix, out ActionType detectedAction)
+    private void SaveCustomActions() =>
+        EditorPrefs.SetString(ActionPrefsKey, string.Join("\n", actions.Skip(DefaultActions.Length)));
+
+    private bool TryGetActionFromName(string suffix, out string detectedAction)
     {
-        foreach (string token in Regex.Split(suffix, "[^a-zA-Z]+"))
+        int first = int.MaxValue;
+        int longest = 0;
+        detectedAction = null;
+        foreach (string candidate in actions.Concat(new[] { "idea", "mov" }))
         {
-            if (string.Equals(token, "open", StringComparison.OrdinalIgnoreCase))
-            {
-                detectedAction = ActionType.Open;
-                return true;
-            }
-            if (string.Equals(token, "idle", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(token, "idea", StringComparison.OrdinalIgnoreCase))
-            {
-                detectedAction = ActionType.Idle;
-                return true;
-            }
-            if (string.Equals(token, "move", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(token, "mov", StringComparison.OrdinalIgnoreCase))
-            {
-                detectedAction = ActionType.Move;
-                return true;
-            }
-            if (string.Equals(token, "run", StringComparison.OrdinalIgnoreCase))
-            {
-                detectedAction = ActionType.Run;
-                return true;
-            }
+            var match = Regex.Match(suffix, @"(?<!\p{L})" + Regex.Escape(candidate) + @"(?!\p{L})",
+                RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            if (!match.Success || match.Index > first || (match.Index == first && match.Length <= longest)) continue;
+            first = match.Index;
+            longest = match.Length;
+            detectedAction = actions.Contains(candidate) ? candidate : candidate == "idea" ? "Idle" : "Move";
         }
-        detectedAction = default;
-        return false;
+        return detectedAction != null;
     }
 
     // =========================
