@@ -143,6 +143,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   screenX: 0.5
   screenY: 0.5
+  fightBackground: {fileID: 21300000, guid: 030dba2077bb6be4abd9ef8b5ca58e86, type: 3}
+  mapWidthRatio: 0.6
+  mapHeightRatio: 0.6
   geologyRoot: {fileID: 5737762534592951073}
   geologyTilePrefab: {fileID: 1377630355468094666, guid: 3b66e7e5ce1395d4baec3a3dd5fb1aca, type: 3}
   sceneryRoot: {fileID: 7466029226116178415}

@@ -27,6 +27,14 @@ public class DigAdventureGameBoard : MonoBehaviour
     private float screenY = 0.5f;
     [SerializeField, Min(1), Tooltip("大地图竖屏横向可见的格子数。数值越大，同屏显示越多，格子越小。")]
     private int visibleColumns = 11;
+    [SerializeField, Tooltip("固定在地图中心、绘制于地表下方的战斗背景。")]
+    private Sprite fightBackground;
+    [SerializeField, Range(0.01f, 1f), Tooltip("整张地图占背景宽度的比例。0.6 表示左右各留 20%。")]
+    private float mapWidthRatio = 0.6f;
+    [SerializeField, Range(0.01f, 1f), Tooltip("整张地图占背景高度的比例。背景至少覆盖镜头可见范围。")]
+    private float mapHeightRatio = 0.6f;
+    private Transform backgroundTransform;
+    private Vector2 backgroundSize;
     private Camera levelCamera;
     private Vector3 originalCameraPosition;
     private float originalCameraSize;
@@ -104,6 +112,7 @@ public class DigAdventureGameBoard : MonoBehaviour
         }
 
         if (!FitGrid(camera)) return false;
+        CreateFightBackground();
         if (level.BoarCount > 0 && !boarPrefab)
         {
             Debug.LogError("关卡配置了野猪，请在 GameBoard 上绑定 Boar 预制体。", this);
@@ -245,6 +254,33 @@ public class DigAdventureGameBoard : MonoBehaviour
         if (level) Destroy(level);
     }
 
+    #region 战斗场景背景
+    private void CreateFightBackground()
+    {
+        if (!fightBackground) return;
+        var renderer = new GameObject("FightBackground").AddComponent<SpriteRenderer>();
+        backgroundTransform = renderer.transform;
+        backgroundTransform.SetParent(transform, false);
+        renderer.sprite = fightBackground;
+        renderer.sortingOrder = GeologySortingOrder - 1;
+    }
+
+    private void FitFightBackground(float viewWidth, float minimumHeight)
+    {
+        if (!backgroundTransform) return;
+        // 按完整地图的格数反推背景尺寸，镜头范围只用于防止露底。
+        float width = Mathf.Max(viewWidth, level.Width / Mathf.Clamp(mapWidthRatio, 0.01f, 1f));
+        float height = Mathf.Max(minimumHeight, level.Height / Mathf.Clamp(mapHeightRatio, 0.01f, 1f));
+        var size = new Vector2(width, height);
+        if (backgroundSize == size) return;
+        backgroundSize = size;
+        var bounds = fightBackground.bounds;
+        var scale = new Vector3(width / bounds.size.x, height / bounds.size.y, 1f);
+        backgroundTransform.localScale = scale;
+        backgroundTransform.localPosition = -Vector3.Scale(bounds.center, scale);
+    }
+    #endregion
+
     #region 地图适配与镜头跟随
     private bool FitGrid(Camera camera)
     {
@@ -298,6 +334,7 @@ public class DigAdventureGameBoard : MonoBehaviour
         Vector3 center = monsterRoot.position;
         Vector3 player = Adventurer.transform.position;
         Vector3 position = originalCameraPosition;
+        float verticalTravel = Mathf.Abs(position.y - center.y);
         float rangeX = level.Width * cell * 0.5f - halfWidth;
         float rangeY = level.Height * cell * 0.5f - halfHeight;
         if (rangeX > 0.0001f)
@@ -311,7 +348,9 @@ public class DigAdventureGameBoard : MonoBehaviour
             position.y = top > bottom
                 ? Mathf.Clamp(player.y, bottom, top)
                 : Mathf.Clamp(position.y, top, bottom);
+            verticalTravel = top > bottom ? Mathf.Max(top - center.y, center.y - bottom) : Mathf.Abs(position.y - center.y);
         }
+        FitFightBackground(2f * halfWidth / cell, 2f * (halfHeight + verticalTravel) / cell);
         if (levelCamera.transform.position != position)
             levelCamera.transform.position = position;
     }
