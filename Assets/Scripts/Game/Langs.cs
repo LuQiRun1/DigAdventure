@@ -1,7 +1,6 @@
 public static class Langs
 {
     public const string BaitMeat = "诱饵肉";
-    public const string Title = "挖宝大冒险";
     public const string Start = "开始游戏";
     public const string Select = "选关";
     public const string SelectTitle = "选择关卡";
@@ -21,6 +20,27 @@ public static class Langs
     public const string NotEnoughCoins = "金币不足";
     public static string Balance(int coins) => $"金币  {coins}";
     public static string Owned(int count) => $"拥有 {count}";
+    public static string Quantity(int count) => $"×{count}";
+    public static string UnitPrice(int price) => $"单价  {price} 金币";
+    private static readonly string[] QualityNames = { "白色", "绿色", "蓝色", "紫色", "红色" };
+    public static string Quality(GameDataConfig.ItemQuality quality) => $"{QualityNames[(int)quality]}品质";
+    public static string ShovelInfo(ChestCatalog.Shovel shovel) =>
+        $"探测半径 {shovel.ScanRadius} 格    探测深度 {shovel.ScanDepth} 层";
+
+    public static string ItemDescription(GameDataConfig.ItemType type, ChestCatalog.Item item)
+    {
+        if (!string.IsNullOrWhiteSpace(item?.Description)) return item.Description;
+        if (item is ChestCatalog.SpeedBoost potion)
+            return $"使用后移动速度提高 {potion.BonusSpeed:0.##}，持续 {potion.Duration:0.##} 秒。";
+        switch (type)
+        {
+            case GameDataConfig.ItemType.Key: return "把钥匙带到出口即可撤离。";
+            case GameDataConfig.ItemType.FastGrowthGrassSeed: return "在脚下种下一片草丛。";
+            case GameDataConfig.ItemType.TreasureChest: return "成功撤离后，宝箱和箱内物品分别入库。";
+            case GameDataConfig.ItemType.Shovel: return "用于探测和挖掘地下的宝箱。";
+            default: return "暂无物品说明";
+        }
+    }
     public static string Price(int price) => $"购买  {price}";
     public static string Purchased(string name) => $"{name} ×1 已入库";
     public static string Page(int page, int total) => $"{page} / {total}";

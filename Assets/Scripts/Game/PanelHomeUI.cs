@@ -14,7 +14,6 @@ public sealed class PanelHomeUI : PanelBase
     protected override void OnInit()
     {
         body = (RectTransform)transform.Find("HomeContent");
-        body.Find("TitleText").GetComponent<Text>().text = Langs.Title;
         top = (RectTransform)transform.Find("top");
         var buttons = top.Find("btns");
         buttons.Find("ButtonSet").GetComponent<Button>().onClick.AddListener(() => ShowPanel(ViewManager.Setting));

@@ -6,6 +6,7 @@ internal static class ViewManager
     internal static readonly PanelConfig<PanelPopupEnergy> Energy = new PanelConfig<PanelPopupEnergy>("PopupEnergy");
     internal static readonly PanelConfig<PanelShop> Shop = new PanelConfig<PanelShop>("Shop");
     internal static readonly PanelConfig<PanelWarehouse> Warehouse = new PanelConfig<PanelWarehouse>("Warehouse");
+    internal static readonly PanelConfig<PanelPopupItemDetail> ItemDetail = new PanelConfig<PanelPopupItemDetail>("PopupItemDetail");
     internal static readonly PanelConfig<PanelPopupSelectLevel> SelectLevel = new PanelConfig<PanelPopupSelectLevel>("PopupSelectLevel");
     internal static readonly PanelConfig<PanelPopupPause> Pause = new PanelConfig<PanelPopupPause>("PopupPause");
     internal static readonly PanelConfig<PanelPopupBackage> Backpack = new PanelConfig<PanelPopupBackage>("PopupBackage");

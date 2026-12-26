@@ -18,6 +18,7 @@ public abstract class PanelBase : MonoBehaviour
     protected virtual void OnHide() { }
 
     internal void ShowPanel() => manager.ShowPanel(this);
+    internal T GetPanel<T>(PanelConfig<T> config) where T : PanelBase => manager.GetPanel(config);
     internal void ShowPanel<T>(PanelConfig<T> config) where T : PanelBase => manager.ShowPanel(config);
     public void Close() => manager.ClosePanel(this);
 
