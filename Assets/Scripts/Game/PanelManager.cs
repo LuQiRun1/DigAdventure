@@ -1,0 +1,107 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+internal sealed class PanelManager
+{
+    private readonly Transform root;
+    private readonly Dictionary<string, PanelBase> cache = new Dictionary<string, PanelBase>();
+    private readonly List<PanelBase> stack = new List<PanelBase>();
+    internal fightHub Hub { get; }
+    internal bool HasPopup => stack.Count > 0;
+
+    internal PanelManager(fightHub hub, Transform panelRoot)
+    {
+        Hub = hub;
+        root = panelRoot;
+    }
+
+    #region 面板加载
+    internal T GetPanel<T>(PanelConfig<T> config, bool loadIfMissing = true) where T : PanelBase
+    {
+        if (cache.TryGetValue(config.Path, out var panel) && panel) return (T)panel;
+        if (!loadIfMissing) return null;
+        var instance = CreatePanel(config);
+        if (instance) cache[config.Path] = instance;
+        return instance;
+    }
+
+    // 宝箱由各自的拾取物持有实例，不能共用一份物品列表。
+    internal T CreatePanel<T>(PanelConfig<T> config) where T : PanelBase
+    {
+        if (!root)
+        {
+            Debug.LogError("FightUI 缺少面板父节点。", Hub);
+            return null;
+        }
+        var prefab = Resources.Load<GameObject>(config.Path);
+        if (!prefab || !prefab.TryGetComponent<T>(out var template))
+        {
+            Debug.LogError($"Resources/{config.Path} 预制体缺失或根节点未挂载 {typeof(T).Name}。", Hub);
+            return null;
+        }
+
+        var instance = Object.Instantiate(template, root, false);
+        instance.name = prefab.name;
+        instance.gameObject.SetActive(false);
+        instance.Initialize(this, config.IsTip);
+        return instance;
+    }
+    #endregion
+
+    #region 面板显示与关闭
+    internal void ShowPanel<T>(PanelConfig<T> config) where T : PanelBase
+    {
+        var panel = GetPanel(config);
+        if (panel) ShowPanel(panel);
+    }
+
+    internal void ShowPanel(PanelBase panel)
+    {
+        if (panel.gameObject.activeSelf) return;
+        if (panel.IsTip)
+        {
+            if (HasPopup) return;
+            panel.transform.SetAsFirstSibling();
+        }
+        else
+        {
+            CloseTips();
+            panel.transform.SetAsLastSibling();
+        }
+        panel.gameObject.SetActive(true);
+    }
+
+    internal void ClosePanel(PanelBase panel) => panel.gameObject.SetActive(false);
+
+    internal void OnPanelShown(PanelBase panel)
+    {
+        if (!panel.IsTip) stack.Add(panel);
+    }
+
+    internal void OnPanelHidden(PanelBase panel)
+    {
+        if (!panel.IsTip) stack.Remove(panel);
+    }
+
+    internal void CloseAll()
+    {
+        for (int i = stack.Count - 1; i >= 0; i--) ClosePanel(stack[i]);
+        CloseTips();
+    }
+
+    internal void Release<T>(PanelConfig<T> config) where T : PanelBase
+    {
+        if (!cache.TryGetValue(config.Path, out var panel)) return;
+        cache.Remove(config.Path);
+        if (!panel) return;
+        ClosePanel(panel);
+        Object.Destroy(panel.gameObject);
+    }
+
+    private void CloseTips()
+    {
+        foreach (var panel in cache.Values)
+            if (panel && panel.IsTip) ClosePanel(panel);
+    }
+    #endregion
+}

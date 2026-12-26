@@ -12,3 +12,6 @@
 *.pidb
 *.suo
 *.cache
+
+# Browser preview output
+/BrowserPreviewBuild/

@@ -1,0 +1,11 @@
+{
+  "name": "com.zhinuo.browser-preview",
+  "version": "1.0.5",
+  "displayName": "ZhiNuo Browser Preview",
+  "description": "Build the complete Unity game and launch it in desktop and mobile browsers over the local network.",
+  "unity": "2021.2",
+  "author": { "name": "ZhiNuo" },
+  "dependencies": {}
+}
+
+

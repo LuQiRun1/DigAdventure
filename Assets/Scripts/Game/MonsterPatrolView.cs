@@ -21,6 +21,7 @@ public abstract class MonsterPatrolView : MonoBehaviour
     private AdventurerView adventurer;
     private readonly Queue<Vector2Int> wave = new Queue<Vector2Int>();
     private readonly HashSet<Vector2Int> visited = new HashSet<Vector2Int>();
+    private readonly Dictionary<Vector2Int, Vector2Int> parent = new Dictionary<Vector2Int, Vector2Int>();
     private Animator animator;
     protected Vector2Int cell;
     protected Vector2Int target;
@@ -42,6 +43,10 @@ public abstract class MonsterPatrolView : MonoBehaviour
     }
     private bool directDetection;
     private bool followingScent;
+    private WorldPickup bait;
+    private int Vision => bait ? 1 : visionRange;
+    private int Hearing => bait ? 1 : hearingRange;
+    private int Smell => bait ? 1 : smellRange;
     private string animatedAction;
     private Vector2Int animatedFacing;
 
@@ -82,7 +87,7 @@ public abstract class MonsterPatrolView : MonoBehaviour
 
     protected void Update()
     {
-        if (PerceptionEnabled) UpdatePerception();
+        if (!bait && PerceptionEnabled) UpdatePerception();
 
         float remainingMovement = (chasing ? ChaseSpeed : 1f)
             * cellSize * Time.deltaTime;
@@ -90,7 +95,8 @@ public abstract class MonsterPatrolView : MonoBehaviour
         {
             if (cell == target)
             {
-                if (!ChooseTarget())
+                bool move = ChooseBaitStep() ?? ChooseTarget();
+                if (!move)
                 {
                     PlayAnimation("Idle", facing);
                     return;
@@ -109,10 +115,66 @@ public abstract class MonsterPatrolView : MonoBehaviour
             remainingMovement -= distance;
             Vector2Int direction = target - cell;
             cell = target;
-            if (!chasing)
+            if (!chasing && !bait)
                 lastPatrolDirection = direction;
         }
     }
+
+    #region 觅食
+    protected virtual void OnBaitFound() { }
+
+    // null 交给普通行为，false 原地进食，true 走向诱饵。
+    private bool? ChooseBaitStep()
+    {
+        if (bait && bait.isActiveAndEnabled)
+        {
+            if (cell == bait.BaitCell)
+            {
+                bait.BeginEating();
+                FaceNearbyPlayer();
+                return false;
+            }
+            if (TryChooseChaseStep(bait.BaitCell)) return true;
+        }
+
+        bait = null;
+        WorldPickup chosen = null;
+        int nearest = int.MaxValue;
+        var pickups = WorldPickup.Active;
+        for (int i = 0; i < pickups.Count; i++)
+        {
+            var food = pickups[i];
+            if (food.BaitLevel != level) continue;
+            var delta = food.BaitCell - cell;
+            int distance = Mathf.Abs(delta.x) + Mathf.Abs(delta.y);
+            if (distance >= nearest) continue;
+            if (!CanSee(cell, delta) && !(Smell > 0 && distance <= Smell &&
+                SignalReaches(cell, food.BaitCell, Smell, false))) continue;
+            if (distance > 0 && !TryChooseChaseStep(food.BaitCell)) continue;
+            nearest = distance;
+            chosen = food;
+            if (distance == 0) break;
+        }
+        if (!chosen) return null;
+        bait = chosen;
+        EndChase();
+        OnBaitFound();
+        lastPatrolDirection = Vector2Int.zero;
+        if (nearest > 0) return true;
+        bait.BeginEating();
+        return false;
+    }
+
+    private void FaceNearbyPlayer()
+    {
+        if (!adventurer) return;
+        var next = adventurer.CurrentCell;
+        var delta = next - cell;
+        if (Mathf.Abs(delta.x) + Mathf.Abs(delta.y) != 1) return;
+        if (CanSee(cell, delta) || (adventurer.IsMoving && SignalReaches(cell, next, Hearing, true)) ||
+            SignalReaches(cell, next, Smell, false)) facing = delta;
+    }
+    #endregion
 
     private void UpdatePerception()
     {
@@ -125,8 +187,8 @@ public abstract class MonsterPatrolView : MonoBehaviour
         Vector2Int delta = adventurerCell - origin;
         int distance = Mathf.Abs(delta.x) + Mathf.Abs(delta.y);
         if (CanSee(origin, delta) ||
-            (adventurer.IsMoving && hearingRange > 0 && distance <= hearingRange &&
-             SignalReaches(origin, adventurerCell, hearingRange, true)))
+            (adventurer.IsMoving && Hearing > 0 && distance <= Hearing &&
+             SignalReaches(origin, adventurerCell, Hearing, true)))
         {
             directDetection = true;
             followingScent = false;
@@ -140,11 +202,11 @@ public abstract class MonsterPatrolView : MonoBehaviour
 
     private bool CanSee(Vector2Int origin, Vector2Int delta)
     {
-        if (visionRange <= 0) return false;
+        if (Vision <= 0) return false;
         int depth = delta.x * facing.x + delta.y * facing.y;
         int width = Mathf.Abs(delta.x);
         int height = Mathf.Abs(delta.y);
-        if (depth < 0 || width + height > visionRange) return false;
+        if (depth < 0 || width + height > Vision) return false;
 
         // 沿两个格子中心之间的直线，依次检查经过的格子。
         var stepX = new Vector2Int(System.Math.Sign(delta.x), 0);
@@ -219,7 +281,7 @@ public abstract class MonsterPatrolView : MonoBehaviour
 
     private bool TryFollowScent()
     {
-        if (!adventurer || smellRange <= 0 || level.BlocksSmell(cell)) return false;
+        if (!adventurer || Smell <= 0 || level.BlocksSmell(cell)) return false;
         var trail = adventurer.ScentTrail;
         int entrance = -1;
         int nearest = int.MaxValue;
@@ -229,9 +291,9 @@ public abstract class MonsterPatrolView : MonoBehaviour
             if (Time.time - mark.time >= AdventurerView.ScentLifetime) break;
             var offset = mark.cell - cell;
             int distance = Mathf.Abs(offset.x) + Mathf.Abs(offset.y);
-            if (distance > smellRange || distance >= nearest) continue;
+            if (distance > Smell || distance >= nearest) continue;
             if (distance != 0 && !level.CanMonsterEnter(mark.cell, chaseAllowsPassableElements)) continue;
-            if (!SignalReaches(cell, mark.cell, smellRange, false)) continue;
+            if (!SignalReaches(cell, mark.cell, Smell, false)) continue;
             entrance = i;
             nearest = distance;
             if (distance == 0) break;
@@ -287,14 +349,15 @@ public abstract class MonsterPatrolView : MonoBehaviour
 
     private bool TryChooseChaseStep(Vector2Int destination)
     {
-        var frontier = new Queue<Vector2Int>();
-        var parent = new Dictionary<Vector2Int, Vector2Int>();
-        frontier.Enqueue(cell);
+        if (!CanEnterDuringChase(destination)) return false;
+        wave.Clear();
+        parent.Clear();
+        wave.Enqueue(cell);
         parent[cell] = cell;
 
-        while (frontier.Count > 0)
+        while (wave.Count > 0)
         {
-            Vector2Int current = frontier.Dequeue();
+            Vector2Int current = wave.Dequeue();
             if (current == destination)
                 break;
 
@@ -306,7 +369,7 @@ public abstract class MonsterPatrolView : MonoBehaviour
                     continue;
 
                 parent[next] = current;
-                frontier.Enqueue(next);
+                wave.Enqueue(next);
             }
         }
 

@@ -1,0 +1,6 @@
+{
+  "name": "ZhiNuo.BrowserPreview.Editor",
+  "rootNamespace": "ZhiNuo.BrowserPreview",
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}

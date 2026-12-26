@@ -91,6 +91,7 @@ public sealed class DesignInfoEditor : EditorWindow
         AddEntry("物品", nameof(GameDataConfig.ItemType.Shovel), "铲子", null);
         AddEntry("物品", nameof(GameDataConfig.ItemType.SpeedPotion), "急速药水", null);
         AddEntry("物品", nameof(GameDataConfig.ItemType.FastGrowthGrassSeed), "急速生长草丛种子", null);
+        AddEntry("物品", nameof(GameDataConfig.ItemType.BaitMeat), Langs.BaitMeat, null);
         foreach (string guid in AssetDatabase.FindAssets("t:MonsterData", new[] { "Assets" }))
         {
             var monster = AssetDatabase.LoadAssetAtPath<MonsterData>(AssetDatabase.GUIDToAssetPath(guid));
@@ -502,6 +503,11 @@ public sealed class DesignInfoEditor : EditorWindow
             string name = type.ToString();
             var item = data.FindProperty(char.ToLowerInvariant(name[0]) + name.Substring(1));
             DrawItemSettings(item, null);
+            if (type == GameDataConfig.ItemType.BaitMeat)
+            {
+                EditorGUILayout.PropertyField(item.FindPropertyRelative("eatSeconds"), new GUIContent("进食时间（秒）"));
+                EditorGUILayout.PropertyField(item.FindPropertyRelative("idleFrames"), new GUIContent("地面动画帧"), true);
+            }
             if (type == GameDataConfig.ItemType.SpeedPotion)
             {
                 EditorGUILayout.PropertyField(item.FindPropertyRelative("bonusSpeed"), new GUIContent("额外移速（格/秒）"));
@@ -558,6 +564,19 @@ public sealed class DesignInfoEditor : EditorWindow
     {
         EditorGUILayout.PropertyField(item.FindPropertyRelative("previewSprite"), new GUIContent("UI 图标"));
         EditorGUILayout.PropertyField(item.FindPropertyRelative("worldPrefab"), new GUIContent("场景掉落预制体"));
+        if (!fixedQuality.HasValue)
+        {
+            var sources = item.FindPropertyRelative("sources");
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                EditorGUILayout.PrefixLabel(new GUIContent("获取来源", "可多选或不选。商店还要求购买价格大于零。"));
+                var flags = (ChestCatalog.ItemSource)sources.intValue;
+                bool shop = GUILayout.Toggle((flags & ChestCatalog.ItemSource.Shop) != 0, "商店获取");
+                bool chest = GUILayout.Toggle((flags & ChestCatalog.ItemSource.Chest) != 0, "宝箱获取");
+                sources.intValue = (shop ? (int)ChestCatalog.ItemSource.Shop : 0) |
+                    (chest ? (int)ChestCatalog.ItemSource.Chest : 0);
+            }
+        }
         EditorGUILayout.PropertyField(item.FindPropertyRelative("price"), new GUIContent("购买价格"));
         EditorGUILayout.PropertyField(item.FindPropertyRelative("sellPrice"), new GUIContent("出售价格"));
         EditorGUILayout.LabelField("同格交互选项", EditorStyles.boldLabel);

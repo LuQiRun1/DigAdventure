@@ -65,6 +65,7 @@ public class AdventurerView : MonoBehaviour
 
     public bool UseConsumable(ChestCatalog.Consumable item)
     {
+        if (item is ChestCatalog.Bait) return DropItem(item, Langs.BaitMeat);
         if (item is ChestCatalog.SpeedBoost potion)
         {
             bonusSpeed = potion.BonusSpeed;
@@ -161,7 +162,7 @@ public class AdventurerView : MonoBehaviour
         UpdatePointerMovement();
         LeaveScent(WorldToCell(transform.position));
 
-        if (Input.GetKeyDown(KeyCode.Q))
+        if (!IsPopupOpen && Input.GetKeyDown(KeyCode.Q))
             TryStartScan();
 
         if (digging || (scanning && (!digOnArrival || moveTarget != cell || trackingPress))) return;
@@ -348,9 +349,11 @@ public class AdventurerView : MonoBehaviour
             board.RevealChest(cell, LastDugChest.Value);
     }
 
+    private bool IsPopupOpen => board && board.Panels != null && board.Panels.HasPopup;
+
     private void UpdatePointerMovement()
     {
-        if (BackpackPanel.OpenPanel) { trackingPress = false; return; }
+        if (IsPopupOpen) { trackingPress = false; return; }
         if (Input.GetMouseButtonDown(0))
         {
             if (IsPointerOverButton(Input.mousePosition)) return;

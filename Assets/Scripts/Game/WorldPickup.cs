@@ -30,9 +30,48 @@ public sealed class WorldPickup : MonoBehaviour
             savedCapacity = chest.carriedCapacity;
         }
     }
+    #region 诱饵肉
+    internal LevelData BaitLevel { get; private set; }
+    internal Vector2Int BaitCell { get; private set; }
+    private bool eating;
+
+    internal void PlaceBait(LevelData level, Vector2Int cell, ChestCatalog.Bait bait, SpriteRenderer sprite)
+    {
+        type = GameDataConfig.ItemType.BaitMeat;
+        BaitLevel = level;
+        BaitCell = cell;
+        if (bait.IdleFrames?.Count > 0) StartCoroutine(AnimateBait(sprite, bait.IdleFrames));
+    }
+
+    private System.Collections.IEnumerator AnimateBait(SpriteRenderer sprite, IReadOnlyList<Sprite> frames)
+    {
+        var interval = new WaitForSeconds(0.15f);
+        for (int i = 0; ; i = (i + 1) % frames.Count)
+        {
+            if (frames[i]) sprite.sprite = frames[i];
+            yield return interval;
+        }
+    }
+
+    internal void BeginEating()
+    {
+        // 计时属于这块肉，后到的怪物不会重置计时或重复消耗。
+        if (eating || !(Settings is ChestCatalog.Bait bait)) return;
+        eating = true;
+        StartCoroutine(ConsumeBait(bait.EatSeconds));
+    }
+
+    private System.Collections.IEnumerator ConsumeBait(float seconds)
+    {
+        yield return new WaitForSeconds(seconds);
+        gameObject.SetActive(false);
+        Destroy(gameObject);
+    }
+    #endregion
+
     public bool CanView => opened;
-    public bool CanPickup => !opened && Settings?.AllowPickup == true;
-    public bool CanDestroy => !ContainsKey && (opened || Settings?.AllowDestroy == true);
+    public bool CanPickup => !eating && !opened && Settings?.AllowPickup == true;
+    public bool CanDestroy => !eating && !ContainsKey && (opened || Settings?.AllowDestroy == true);
     private bool ContainsKey
     {
         get
@@ -45,7 +84,7 @@ public sealed class WorldPickup : MonoBehaviour
             return false;
         }
     }
-    public bool CanInteract => !opened && Settings?.AllowInteraction == true;
+    public bool CanInteract => !eating && !opened && Settings?.AllowInteraction == true;
     public bool HasActions => CanView || CanPickup || CanDestroy || CanOpen || CanInteract;
     public void Interact()
     {
@@ -56,16 +95,18 @@ public sealed class WorldPickup : MonoBehaviour
     private IReadOnlyList<ChestCatalog.Loot> savedLoot;
     private Vector2Int savedCapacity;
     private IReadOnlyList<Vector2Int> savedCapacityCells;
-    private BackpackPanel contents;
-    public void ShowContents(BackpackPanel template, BackpackPanel backpack, AdventurerView player)
+    private PanelPopupChest contents;
+    internal void ShowContents(PanelManager panels, PanelPopupBackage backpack)
     {
         if (!opened || !(Settings is ChestCatalog.Chest chest)) return;
-        if (contents) contents.Open(null, player);
-        else
+        if (!contents)
         {
-            contents = Instantiate(template, template.transform.parent, false);
-            contents.InitializeChest(savedCapacity.x > 0 ? savedCapacity : chest.Capacity, savedLoot, savedCapacityCells ?? chest.CapacityCells, backpack, player);
+            contents = panels.CreatePanel(ViewManager.Chest);
+            if (!contents) return;
+            contents.InitializeChest(savedCapacity.x > 0 ? savedCapacity : chest.Capacity, savedLoot,
+                savedCapacityCells ?? chest.CapacityCells, backpack);
         }
+        panels.ShowPanel(contents);
     }
 
     private void OnDestroy()
@@ -93,6 +134,7 @@ public sealed class WorldPickup : MonoBehaviour
     }
 
     public string Label => droppedLabel ?? (type == GameDataConfig.ItemType.Coin ? "金币" :
+        type == GameDataConfig.ItemType.BaitMeat ? Langs.BaitMeat :
         type == GameDataConfig.ItemType.TreasureChest ? "宝箱（" + quality + "）" :
         type == GameDataConfig.ItemType.SpeedPotion ? "急速药水" : "急速生长草丛种子");
     public Vector3 Center => landingCenter ?? GetComponent<SpriteRenderer>().bounds.center;
@@ -101,7 +143,11 @@ public sealed class WorldPickup : MonoBehaviour
         if (!catalog) catalog = Resources.Load<ChestCatalog>("ChestCatalog");
         pickups.Add(this);
     }
-    private void OnDisable() => pickups.Remove(this);
+    private void OnDisable()
+    {
+        pickups.Remove(this);
+        if (contents) contents.Close();
+    }
     private void Start()
     {
         var board = FindObjectOfType<DigAdventureGameBoard>();

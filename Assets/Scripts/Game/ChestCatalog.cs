@@ -10,6 +10,14 @@ public sealed class ChestCatalog : ScriptableObject
     public enum ScanPrecision { Area, Cell, Quality }
     public enum DigMode { Manual, Automatic }
 
+    [Flags]
+    public enum ItemSource { None = 0, Shop = 1, Chest = 2 }
+
+    internal static readonly GameDataConfig.ItemType[] OrdinaryTypes = {
+        GameDataConfig.ItemType.SpeedPotion, GameDataConfig.ItemType.FastGrowthGrassSeed,
+        GameDataConfig.ItemType.Key, GameDataConfig.ItemType.BaitMeat, GameDataConfig.ItemType.Coin
+    };
+
     [Serializable]
     public sealed class Shovel : Item
     {
@@ -37,6 +45,10 @@ public sealed class ChestCatalog : ScriptableObject
     [Serializable]
     public class Item
     {
+        [SerializeField, Tooltip("可多选，留空时不在商店或宝箱中投放。")]
+        private ItemSource sources;
+        public bool FromChest => (sources & ItemSource.Chest) != 0;
+        public bool ForSale => (sources & ItemSource.Shop) != 0 && Price > 0;
         [SerializeField] private GameObject worldPrefab;
         public GameObject WorldPrefab => worldPrefab;
         [SerializeField] private Sprite previewSprite;
@@ -211,6 +223,17 @@ public sealed class ChestCatalog : ScriptableObject
 
     [SerializeField] private SpeedBoost speedPotion = new SpeedBoost();
     [SerializeField] private Consumable fastGrowthGrassSeed = new Consumable();
+    [Serializable]
+    public sealed class Bait : Consumable
+    {
+        [SerializeField, Min(0.1f), Tooltip("从第一只怪物到达开始计时，多只怪物共用同一份肉。")]
+        private float eatSeconds = 8f;
+        [SerializeField, Tooltip("地面诱饵循环播放的帧，按播放顺序排列。")]
+        private Sprite[] idleFrames;
+        public float EatSeconds => Mathf.Max(0.1f, eatSeconds);
+        public IReadOnlyList<Sprite> IdleFrames => idleFrames;
+    }
+    [SerializeField, Tooltip("诱饵肉的物品与进食配置")] private Bait baitMeat = new Bait();
     [SerializeField, HideInInspector] private Shovel shovel = new Shovel(); // 旧目录的默认铲子。
     [FormerlySerializedAs("shovelTiers")]
     [SerializeField] private Shovel[] shovels = Array.Empty<Shovel>();
@@ -223,6 +246,7 @@ public sealed class ChestCatalog : ScriptableObject
             case GameDataConfig.ItemType.Coin: return coin;
             case GameDataConfig.ItemType.SpeedPotion: return speedPotion;
             case GameDataConfig.ItemType.FastGrowthGrassSeed: return fastGrowthGrassSeed;
+            case GameDataConfig.ItemType.BaitMeat: return baitMeat;
             case GameDataConfig.ItemType.Shovel: return GetShovel(chestQuality);
             case GameDataConfig.ItemType.TreasureChest: return Get(chestQuality);
             default: throw new ArgumentOutOfRangeException(nameof(type));
@@ -245,6 +269,7 @@ public sealed class ChestCatalog : ScriptableObject
                 case GameDataConfig.ItemType.Key: return "钥匙";
                 case GameDataConfig.ItemType.Coin: return "金币";
                 case GameDataConfig.ItemType.SpeedPotion: return "急速药水";
+                case GameDataConfig.ItemType.BaitMeat: return Langs.BaitMeat;
                 default: return "急速生长草丛种子";
             }
         }
@@ -253,6 +278,7 @@ public sealed class ChestCatalog : ScriptableObject
 #if UNITY_EDITOR
     public bool PlaceLevelKey(List<Loot> contents, IReadOnlyList<Vector2Int> capacity)
     {
+        if (!key.FromChest) return false;
         var shape = new List<Vector2Int>();
         var min = new Vector2Int(ShapeSize, ShapeSize);
         for (int y = 0; y < ShapeSize; y++)
@@ -292,10 +318,11 @@ public sealed class ChestCatalog : ScriptableObject
         var capacityCells = new HashSet<Vector2Int>(chest.CapacityCells);
         var candidates = new List<Loot>();
         foreach (var item in Shovels)
-            if (item != null) candidates.Add(new Loot { type = GameDataConfig.ItemType.Shovel, shovelId = item.Id });
-        foreach (var type in new[] { GameDataConfig.ItemType.Coin,
-            GameDataConfig.ItemType.SpeedPotion, GameDataConfig.ItemType.FastGrowthGrassSeed })
-            candidates.Add(new Loot { type = type });
+            if (item?.FromChest == true) candidates.Add(new Loot { type = GameDataConfig.ItemType.Shovel, shovelId = item.Id });
+        // 钥匙由关卡单独投放，不能参加普通抽取。
+        foreach (var type in OrdinaryTypes)
+            if (type != GameDataConfig.ItemType.Key && GetItem(type).FromChest)
+                candidates.Add(new Loot { type = type });
         // 每次只从仍有足够连续空间的物品中抽取，直到无法再放入任何配置品质的物品。
         while (true)
         {

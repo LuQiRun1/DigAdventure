@@ -112,7 +112,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &3976933118459061740
 Transform:
   m_ObjectHideFlags: 0
@@ -141,7 +141,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 85c2b8b937b76f647b8c3c5a3aa3b251, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  level: {fileID: 11400000, guid: 607beabf70b1c93489c219dfb1364df5, type: 2}
   screenX: 0.5
   screenY: 0.5
   geologyRoot: {fileID: 5737762534592951073}
@@ -331,3 +330,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9b06e26e2853cfd40a4a8b5d43972a1d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  boardTemplate: {fileID: 7138977136095795054}
+  maxEnergy: 5
+  startCost: 1
+  recoverySeconds: 300

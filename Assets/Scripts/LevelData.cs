@@ -150,6 +150,14 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
         }
     }
 
+    // 关卡 JSON 已烘焙掉落。只过滤本局副本，重新勾选来源后原布局仍可用。
+    internal void ApplyLootSources(ChestCatalog catalog)
+    {
+        foreach (var chest in chestPlacements)
+            chest.contents?.RemoveAll(item => item.Resolve(catalog)?.FromChest != true);
+        if (!catalog.GetItem(GameDataConfig.ItemType.Key).FromChest) keyOnGround = true;
+    }
+
 #if UNITY_EDITOR
     public bool GenerateMissingChestContents(ChestCatalog catalog)
     {

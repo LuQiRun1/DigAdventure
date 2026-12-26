@@ -12,6 +12,7 @@ public sealed class BoarView : MonsterPatrolView
     protected override string AnimationPrefix => "Boar";
     protected override float ChaseSpeed => phase == Phase.Charge ? chargeSpeed : 1f;
     protected override bool PerceptionEnabled => phase == Phase.Patrol;
+    protected override void OnBaitFound() => phase = Phase.Patrol;
 
     protected override bool ChooseTarget()
     {

@@ -24,7 +24,8 @@
         TreasureChest = 2,
         Shovel = 3,
         SpeedPotion = 4,
-        FastGrowthGrassSeed = 5
+        FastGrowthGrassSeed = 5,
+        BaitMeat = 6
     }
 
     public enum ItemQuality { White = 0, Green = 1, Blue = 2, Purple = 3, Red = 4 }

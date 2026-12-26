@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+// 在角色 Update 移动后、世界提示的 LateUpdate 换算屏幕坐标前更新镜头。
+[DefaultExecutionOrder(-50)]
 public class DigAdventureGameBoard : MonoBehaviour
 {
     private const int MinSpawnDistance = 5;
@@ -18,13 +20,17 @@ public class DigAdventureGameBoard : MonoBehaviour
     private static readonly Vector2Int[] NeighborOffsets =
         { Vector2Int.left, Vector2Int.right, Vector2Int.up, Vector2Int.down };
 
-    [SerializeField] private LevelData level;
-    [SerializeField] private TextAsset levelJson;
-    private LevelData loadedLevel;
+    private LevelData level;
     [SerializeField, Range(0f, 1f), Tooltip("地图中心的水平屏幕比例，从左向右。")]
     private float screenX = 0.5f;
     [SerializeField, Range(0f, 1f), Tooltip("地图中心的垂直屏幕比例，从下向上。")]
     private float screenY = 0.5f;
+    [SerializeField, Min(1), Tooltip("大地图竖屏横向可见的格子数。数值越大，同屏显示越多，格子越小。")]
+    private int visibleColumns = 11;
+    private Camera levelCamera;
+    private Vector3 originalCameraPosition;
+    private float originalCameraSize;
+    private float originalCameraAspect;
     [SerializeField] private Sprite[] elementSprites;
     [SerializeField] private Transform geologyRoot;
     [SerializeField] private GameObject geologyTilePrefab;
@@ -36,6 +42,7 @@ public class DigAdventureGameBoard : MonoBehaviour
     [SerializeField] private AdventurerView adventurerPrefab;
     [SerializeField, Tooltip("按白、绿、蓝、紫、红品质排列")] private GameObject[] chestPrefabs;
     public AdventurerView Adventurer { get; private set; }
+    internal PanelManager Panels { get; set; }
     public bool IsExitCell(Vector2Int cell) => level && cell == level.Exit;
     private readonly Dictionary<Vector2Int, (SpriteRenderer tile, GameObject mask)> geologyTiles =
         new Dictionary<Vector2Int, (SpriteRenderer, GameObject)>();
@@ -52,6 +59,7 @@ public class DigAdventureGameBoard : MonoBehaviour
 
     private void LateUpdate()
     {
+        UpdateCamera();
         activeActors.Clear();
         foreach (var actor in actors)
         {
@@ -84,42 +92,28 @@ public class DigAdventureGameBoard : MonoBehaviour
             element.color = color;
         }
     }
-    private void Start()
+    internal bool TryStartLevel(TextAsset json)
     {
-        var json = levelJson ? levelJson : level ? Resources.Load<TextAsset>("Levels/" + level.name) : null;
-        if (json)
-        {
-            try
-            {
-                loadedLevel = LevelData.FromJson(json.text, json.name);
-                level = loadedLevel;
-            }
-            catch (System.ArgumentException exception)
-            {
-                Debug.LogError($"关卡 {json.name} 的 JSON 无法读取：{exception.Message}", this);
-                return;
-            }
-        }
-
+        if (!json || level) return false;
+        level = LevelData.FromJson(json.text, json.name);
         var camera = Camera.main;
         if (camera == null || level == null)
         {
             Debug.LogWarning("生成地图需要主摄像机和关卡数据。", this);
-            return;
+            return false;
         }
 
-        if (!loadedLevel) level = loadedLevel = Instantiate(level);
-        if (!FitGrid(camera)) return;
+        if (!FitGrid(camera)) return false;
         if (level.BoarCount > 0 && !boarPrefab)
         {
             Debug.LogError("关卡配置了野猪，请在 GameBoard 上绑定 Boar 预制体。", this);
-            return;
+            return false;
         }
         if (!geologyRoot || !sceneryRoot || !monsterRoot || !slimePrefab || !wolfPrefab || !adventurerPrefab ||
             !geologyTilePrefab)
         {
             Debug.LogError("请绑定 BoardRoot 下的三个容器、Tile、Slime、Wolf 和 Adventurer 预制体。", this);
-            return;
+            return false;
         }
         var tileNode = geologyTilePrefab.transform.Find("tile");
         var maskNode = geologyTilePrefab.transform.Find("mesk");
@@ -127,7 +121,7 @@ public class DigAdventureGameBoard : MonoBehaviour
             !maskNode || !maskNode.GetComponent<SpriteRenderer>())
         {
             Debug.LogError("Tile 预制体的 tile 和 mesk 子节点都需要 SpriteRenderer。", this);
-            return;
+            return false;
         }
 
         gridCenter = new Vector2(level.Width - 1, level.Height - 1) * 0.5f;
@@ -158,11 +152,14 @@ public class DigAdventureGameBoard : MonoBehaviour
         DrawDoor(level.Entrance, level.EntranceDoor, "入口");
         DrawDoor(level.Exit, level.ExitDoor, "出口");
         SpawnCharacters(gridCenter);
-        if (level.KeyOnGround)
+        UpdateCamera();
+        var catalog = Resources.Load<ChestCatalog>("ChestCatalog");
+        if (catalog)
         {
-            var catalog = Resources.Load<ChestCatalog>("ChestCatalog");
-            if (catalog) DropItem(catalog.GetItem(GameDataConfig.ItemType.Key), "钥匙", level.Entrance);
+            level.ApplyLootSources(catalog);
+            if (level.KeyOnGround) DropItem(catalog.GetItem(GameDataConfig.ItemType.Key), "钥匙", level.Entrance);
         }
+        return Adventurer && Adventurer.isActiveAndEnabled;
     }
 
     private void DrawDoor(Vector2Int cell, GameDataConfig.GeologyElement door, string label)
@@ -245,10 +242,10 @@ public class DigAdventureGameBoard : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (loadedLevel)
-            Destroy(loadedLevel);
+        if (level) Destroy(level);
     }
 
+    #region 地图适配与镜头跟随
     private bool FitGrid(Camera camera)
     {
         var plane = new Plane(Vector3.forward, transform.position);
@@ -269,8 +266,16 @@ public class DigAdventureGameBoard : MonoBehaviour
             cellSize = Mathf.Min(cellSize, 2f * width * Mathf.Min(screenX, 1f - screenX) / level.Width);
         if (screenY > 0f && screenY < 1f)
             cellSize = Mathf.Min(cellSize, 2f * height * Mathf.Min(screenY, 1f - screenY) / level.Height);
-        float halfWidth = level.Width * cellSize / 2f;
-        float halfHeight = level.Height * cellSize / 2f;
+        if (camera.orthographic)
+        {
+            levelCamera = camera;
+            originalCameraPosition = camera.transform.position;
+            originalCameraSize = camera.orthographicSize;
+            originalCameraAspect = camera.aspect;
+            cellSize = Mathf.Max(cellSize, Mathf.Min(width, height) / Mathf.Max(1, visibleColumns));
+        }
+        float halfWidth = Mathf.Min(width, level.Width * cellSize) * 0.5f;
+        float halfHeight = Mathf.Min(height, level.Height * cellSize) * 0.5f;
         transform.position = new Vector3(
             Mathf.Clamp(Mathf.Lerp(min.x, max.x, screenX), min.x + halfWidth, max.x - halfWidth),
             Mathf.Clamp(Mathf.Lerp(min.y, max.y, screenY), min.y + halfHeight, max.y - halfHeight),
@@ -278,6 +283,46 @@ public class DigAdventureGameBoard : MonoBehaviour
         transform.localScale = Vector3.one * cellSize;
         return true;
     }
+
+    private void UpdateCamera()
+    {
+        if (!levelCamera || !Adventurer) return;
+        float aspect = levelCamera.aspect;
+        if (aspect <= 0f) return;
+        // 角色和怪物已经记录了世界格距，窗口变化时只改变镜头。
+        float halfHeight = originalCameraSize * Mathf.Min(originalCameraAspect, 1f) / Mathf.Min(aspect, 1f);
+        if (!Mathf.Approximately(levelCamera.orthographicSize, halfHeight))
+            levelCamera.orthographicSize = halfHeight;
+        float halfWidth = halfHeight * aspect;
+        float cell = monsterRoot.lossyScale.x;
+        Vector3 center = monsterRoot.position;
+        Vector3 player = Adventurer.transform.position;
+        Vector3 position = originalCameraPosition;
+        float rangeX = level.Width * cell * 0.5f - halfWidth;
+        float rangeY = level.Height * cell * 0.5f - halfHeight;
+        if (rangeX > 0.0001f)
+            position.x = Mathf.Clamp(player.x, center.x - rangeX, center.x + rangeX);
+        if (rangeX > 0.0001f || rangeY > 0.0001f || level.Height > visibleColumns)
+        {
+            // 长屏有时能显示整张地图，但上下两排控件仍会挡住边缘格。
+            Vector2 limits = Panels != null ? Panels.Hub.PlayAreaY : new Vector2(0f, 1f);
+            float bottom = center.y - rangeY - 2f * halfHeight * limits.x;
+            float top = center.y + rangeY + 2f * halfHeight * (1f - limits.y);
+            position.y = top > bottom
+                ? Mathf.Clamp(player.y, bottom, top)
+                : Mathf.Clamp(position.y, top, bottom);
+        }
+        if (levelCamera.transform.position != position)
+            levelCamera.transform.position = position;
+    }
+
+    private void OnDisable()
+    {
+        if (!levelCamera) return;
+        levelCamera.transform.position = originalCameraPosition;
+        levelCamera.orthographicSize = originalCameraSize;
+    }
+    #endregion
 
     private void SpawnCharacters(Vector2 center)
     {
@@ -387,6 +432,7 @@ public class DigAdventureGameBoard : MonoBehaviour
         if (!drop.TryGetComponent<WorldPickup>(out var pickup))
             pickup = drop.AddComponent<WorldPickup>();
         pickup.SetDroppedItem(item, label);
+        if (item is ChestCatalog.Bait bait) pickup.PlaceBait(level, cell, bait, renderer);
         renderer.sortingOrder = RowOrder(cell.y);
         return true;
     }

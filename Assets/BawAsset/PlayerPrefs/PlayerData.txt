@@ -5,3 +5,7 @@
 #
 
 int curLevel entity GameDataConfig.DefaultPlayerLevel [enc]
+int energy entity -1 [enc]
+long nextEnergyAt entity 0
+
+string warehouseJson entity ""

@@ -10,7 +10,7 @@ public sealed class BackpackPiece : MonoBehaviour, IPointerClickHandler, IBeginD
     public int Quantity { get; private set; }
     internal ChestCatalog.Item Item { get; private set; }
     internal string DisplayName { get; private set; }
-    private BackpackPanel panel;
+    private PanelInventoryBase panel;
     private Vector2 grab;
     private readonly List<Image> iconBackplates = new List<Image>();
     private bool dragging;
@@ -30,7 +30,7 @@ public sealed class BackpackPiece : MonoBehaviour, IPointerClickHandler, IBeginD
         return Quantity;
     }
 
-    internal void Build(BackpackPanel owner, List<Vector2Int> shape, Vector2Int anchor, string label, ChestCatalog.Item item, int quantity)
+    internal void Build(PanelInventoryBase owner, List<Vector2Int> shape, Vector2Int anchor, string label, ChestCatalog.Item item, int quantity)
     {
         panel = owner;
         Shape = shape;
@@ -42,7 +42,7 @@ public sealed class BackpackPiece : MonoBehaviour, IPointerClickHandler, IBeginD
         transform.localPosition = panel.Position(anchor);
         foreach (var offset in shape)
         {
-            var block = new GameObject("占格", typeof(RectTransform), typeof(Image));
+            var block = new GameObject($"Cell_{offset.x}_{offset.y}", typeof(RectTransform), typeof(Image));
             var rect = (RectTransform)block.transform;
             rect.SetParent(transform, false);
             rect.sizeDelta = panel.CellSize - Vector2.one * 4;
@@ -51,10 +51,10 @@ public sealed class BackpackPiece : MonoBehaviour, IPointerClickHandler, IBeginD
             backplate.color = new Color(0.32f, 0.44f, 0.52f);
             if (sprite) iconBackplates.Add(backplate);
             if (sprite || offset != shape[0]) continue;
-            var text = new GameObject("名称", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+            var text = new GameObject("ItemNameText", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
             text.transform.SetParent(rect, false);
             text.rectTransform.sizeDelta = rect.sizeDelta;
-            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.font = panel.ItemFont;
             text.text = label;
             text.alignment = TextAnchor.MiddleCenter;
             text.raycastTarget = false;
@@ -62,11 +62,11 @@ public sealed class BackpackPiece : MonoBehaviour, IPointerClickHandler, IBeginD
         if (sprite) AddIcon(sprite);
         if (item.StackLimit > 1)
         {
-            var count = new GameObject("堆叠数量", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+            var count = new GameObject("QuantityText", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
             count.transform.SetParent(transform, false);
             count.rectTransform.sizeDelta = panel.CellSize - Vector2.one * 6;
             count.rectTransform.localPosition = new Vector2(shape[0].x * panel.Pitch.x, -shape[0].y * panel.Pitch.y);
-            count.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            count.font = panel.ItemFont;
             count.fontSize = 20;
             count.alignment = TextAnchor.LowerRight;
             stackLabel = count;
@@ -99,7 +99,7 @@ public sealed class BackpackPiece : MonoBehaviour, IPointerClickHandler, IBeginD
                     -start.y * panel.Pitch.y - extra.y / 2f);
             }
         }
-        var icon = new GameObject("物品图标", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+        var icon = new GameObject("ItemIcon", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
         icon.transform.SetParent(transform, false);
         icon.rectTransform.localPosition = center;
         icon.rectTransform.sizeDelta = sprite.rect.size * bestScale;
@@ -112,13 +112,13 @@ public sealed class BackpackPiece : MonoBehaviour, IPointerClickHandler, IBeginD
     {
         if (e.button != PointerEventData.InputButton.Left || e.dragging) return;
         panel.ShowDetails(this);
-        if (panel.IsChest && e.clickCount == 2)
-            panel.BringSelected();
+        if (panel is PanelPopupChest chest && e.clickCount == 2)
+            chest.BringSelected();
     }
 
     public void OnBeginDrag(PointerEventData e)
     {
-        if (panel.IsChest || e.button != PointerEventData.InputButton.Left || dragging) return;
+        if (panel is PanelPopupChest || e.button != PointerEventData.InputButton.Left || dragging) return;
         panel.Pointer(e.pressPosition, e.pressEventCamera, out Vector2 point);
         grab = point - (Vector2)transform.localPosition;
         transform.SetAsLastSibling();

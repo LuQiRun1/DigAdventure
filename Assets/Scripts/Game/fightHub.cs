@@ -7,46 +7,73 @@ using System.Globalization;
 public class fightHub : MonoBehaviour
 {
     private (Button button, UnityAction callback)[] bindings;
+    [SerializeField, Tooltip("战斗界面下动态加载弹窗和提示的父节点。")]
+    private RectTransform panelRoot;
+    private PanelManager panels;
+    internal DigAdventureGameManager Game { get; private set; }
     private DigAdventureGameBoard board;
-    private BackpackPanel backpack;
-    private BackpackPanel chestTemplate;
-    private DropInfoPanel dropInfo;
     private ChestCatalog itemCatalog;
-    internal bool CanLeave => isActiveAndEnabled && !BackpackPanel.OpenPanel && Adventurer && board &&
-        board.IsExitCell(Adventurer.CurrentCell) && backpack && itemCatalog &&
-        backpack.ContainsItem(itemCatalog.GetItem(GameDataConfig.ItemType.Key));
-    private DigTipsPanel digTips;
+    internal bool CanLeave => isActiveAndEnabled && !panels.HasPopup && Adventurer &&
+        board.IsExitCell(Adventurer.CurrentCell) && itemCatalog &&
+        panels.GetPanel(ViewManager.Backpack, loadIfMissing: false)?.ContainsItem(
+            itemCatalog.GetItem(GameDataConfig.ItemType.Key)) == true;
     private int lastDigRevision;
     private Text detectTimeText;
     private Text digTimeText;
+    private RectTransform tools, stageProgress, canvasRect;
     internal AdventurerView Adventurer => board ? board.Adventurer : null;
 
-    private void Awake()
+    internal Vector2 PlayAreaY
     {
+        get
+        {
+            Rect canvas = canvasRect.rect;
+            float bottom = canvasRect.InverseTransformPoint(tools.TransformPoint(Vector3.up * tools.rect.yMax)).y;
+            float top = canvasRect.InverseTransformPoint(stageProgress.TransformPoint(Vector3.up * stageProgress.rect.yMin)).y;
+            return new Vector2(Mathf.InverseLerp(canvas.yMin, canvas.yMax, bottom),
+                Mathf.InverseLerp(canvas.yMin, canvas.yMax, top));
+        }
+    }
+
+    internal PanelManager Initialize(DigAdventureGameManager game)
+    {
+        Game = game;
         itemCatalog = Resources.Load<ChestCatalog>("ChestCatalog");
+        canvasRect = (RectTransform)GetComponentInParent<Canvas>(true).rootCanvas.transform;
+        tools = (RectTransform)transform.Find("Tools");
+        stageProgress = (RectTransform)transform.Find("StageProgress");
         // 路径以当前挂载脚本的 FightUI 为起点。
         bindings = new (Button, UnityAction)[]
         {
-            (FindButton("down/backpackBtn"), OnBackpackClick),
-            (FindButton("down/mapBtn"), OnMapClick),
-            (FindButton("Info/pauseBtn"), OnPauseClick),
-            (FindButton("prop/detectBtn"), OnDetectClick),
-            (FindButton("prop/digBtn"), OnDigClick)
+            (FindButton("BottomBar/BackpackButton"), OnBackpackClick),
+            (FindButton("BottomBar/TaskButton"), OnTaskClick),
+            (FindButton("BottomBar/MapButton"), OnMapClick),
+            (FindButton("LevelInfo/PauseButton"), OnPauseClick),
+            (FindButton("Tools/DetectButton"), OnDetectClick),
+            (FindButton("Tools/DigButton"), OnDigClick)
         };
-        detectTimeText = FindTimeText("prop/detectBtn/timeText");
-        digTimeText = FindTimeText("prop/digBtn/timeText");
-        board = FindObjectOfType<DigAdventureGameBoard>();
-        foreach (var panel in GetComponentInParent<Canvas>().rootCanvas.GetComponentsInChildren<BackpackPanel>(true))
-        {
-            if (panel.IsChest) chestTemplate = panel;
-            else backpack = panel;
-        }
-        if (chestTemplate) chestTemplate.Close();
-        if (backpack) backpack.Close();
-        dropInfo = GetComponentInParent<Canvas>().rootCanvas.GetComponentInChildren<DropInfoPanel>(true);
-        if (dropInfo) dropInfo.Initialize(this);
-        digTips = GetComponentInParent<Canvas>().rootCanvas.GetComponentInChildren<DigTipsPanel>(true);
-        if (digTips) digTips.Initialize();
+        detectTimeText = FindTimeText("Tools/DetectButton/TimerText");
+        digTimeText = FindTimeText("Tools/DigButton/TimerText");
+        panels = new PanelManager(this, panelRoot);
+        return panels;
+    }
+
+    internal void BeginFight(DigAdventureGameBoard current, int level)
+    {
+        board = current;
+        board.Panels = panels;
+        lastDigRevision = 0;
+        transform.Find("LevelInfo/LevelText").GetComponent<Text>().text = Langs.Level(level);
+        gameObject.SetActive(true);
+    }
+
+    internal void EndFight(bool completed)
+    {
+        if (completed && board)
+            panels.GetPanel(ViewManager.Backpack, loadIfMissing: false)?.DepositOnEscape(itemCatalog);
+        gameObject.SetActive(false);
+        panels.Release(ViewManager.Backpack);
+        board = null;
     }
 
     private Text FindTimeText(string path)
@@ -74,8 +101,7 @@ public class fightHub : MonoBehaviour
     private void OnDisable()
     {
         SetListening(false);
-        if (dropInfo) dropInfo.Show(null);
-        if (digTips) digTips.gameObject.SetActive(false);
+        panels.CloseAll();
     }
 
     private void SetListening(bool listen)
@@ -91,22 +117,35 @@ public class fightHub : MonoBehaviour
         }
     }
 
+    #region 战斗面板
     public void OnBackpackClick()
     {
+        if (panels.HasPopup) return;
         var adventurer = Adventurer;
         if (adventurer) adventurer.CancelShovelAction();
-        if (backpack) backpack.Open(adventurer ? adventurer.EquippedShovel : null, adventurer);
+        panels.ShowPanel(ViewManager.Backpack);
     }
+
+    public void OnTaskClick()
+    {
+        if (!panels.HasPopup) panels.ShowPanel(ViewManager.Task);
+    }
+
     private void Update()
     {
-        if (digTips && Adventurer && lastDigRevision != Adventurer.DigRevision)
+        var player = Adventurer;
+        if (player && lastDigRevision != player.DigRevision)
         {
-            lastDigRevision = Adventurer.DigRevision;
-            digTips.ShowAt(Adventurer.LastDigPosition, Adventurer.NearestChestFromLastDig(digTips.IncludeDepth), Adventurer);
+            lastDigRevision = player.DigRevision;
+            if (!panels.HasPopup)
+            {
+                var tips = panels.GetPanel(ViewManager.DigTips);
+                if (tips) tips.ShowAt(player.LastDigPosition, player.NearestChestFromLastDig(tips.IncludeDepth), player);
+            }
         }
-        if (!dropInfo) return;
+        if (panels.HasPopup) return;
         WorldPickup target = null;
-        if (!BackpackPanel.OpenPanel && Adventurer)
+        if (player)
         {
             foreach (var pickup in WorldPickup.Active)
             {
@@ -115,7 +154,16 @@ public class fightHub : MonoBehaviour
                 break;
             }
         }
-        dropInfo.Show(target, CanLeave);
+        bool canLeave = CanLeave;
+        bool show = target || canLeave;
+        var dropInfo = panels.GetPanel(ViewManager.DropInfo, loadIfMissing: show);
+        if (!dropInfo) return;
+        if (!show)
+        {
+            if (dropInfo.isActiveAndEnabled) dropInfo.Close();
+            return;
+        }
+        dropInfo.Show(target, canLeave);
         if (target && Input.GetKeyDown(KeyCode.E)) dropInfo.PickUp();
     }
 
@@ -124,15 +172,18 @@ public class fightHub : MonoBehaviour
 
     internal bool StorePickup(WorldPickup pickup)
     {
-        if (!backpack || !CanReach(pickup) || !pickup.CanPickup) return false;
-        return backpack.TryStorePickup(pickup.ItemForPickup, pickup.Label, Adventurer);
+        if (!CanReach(pickup) || !pickup.CanPickup) return false;
+        var backpack = panels.GetPanel(ViewManager.Backpack);
+        return backpack && backpack.TryStorePickup(pickup.ItemForPickup, pickup.Label, Adventurer);
     }
 
     internal void ViewChest(WorldPickup pickup)
     {
-        if (chestTemplate && backpack && CanReach(pickup) && pickup.CanView)
-            pickup.ShowContents(chestTemplate, backpack, Adventurer);
+        if (panels.HasPopup || !CanReach(pickup) || !pickup.CanView) return;
+        var backpack = panels.GetPanel(ViewManager.Backpack);
+        if (backpack) pickup.ShowContents(panels, backpack);
     }
+    #endregion
 
     public void OnMapClick()
     {
@@ -140,12 +191,12 @@ public class fightHub : MonoBehaviour
     }
     public void OnPauseClick()
     {
-        var adventurer = Adventurer;
-        if (adventurer) adventurer.CancelShovelAction();
+        if (!panels.HasPopup) panels.ShowPanel(ViewManager.Pause);
     }
 
     public void OnDetectClick()
     {
+        if (panels.HasPopup) return;
         var adventurer = Adventurer;
         if (adventurer) adventurer.TryStartScan();
         RefreshTimers();
@@ -153,6 +204,7 @@ public class fightHub : MonoBehaviour
 
     public void OnDigClick()
     {
+        if (panels.HasPopup) return;
         var adventurer = Adventurer;
         if (adventurer) adventurer.TryDigCurrentCell();
         RefreshTimers();
