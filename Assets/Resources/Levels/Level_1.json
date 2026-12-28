@@ -1381,7 +1381,7 @@
                 "y": 3
             },
             "element": 10,
-            "scale": 1.0,
+            "scale": 1.2544000148773194,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -2251,6 +2251,21 @@
                 {
                     "x": 0,
                     "y": 1
+                }
+            ]
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 8
+            },
+            "element": 1,
+            "scale": 1.100000023841858,
+            "hasBakedOccupancy": true,
+            "occupiedCells": [
+                {
+                    "x": 0,
+                    "y": 0
                 }
             ]
         }

@@ -1,9 +1,57 @@
 fileFormatVersion: 2
-guid: 2d19355d460494d418f7b6a38baef37e
+guid: 95aa9b56984d249429b2b099fb612d2e
 TextureImporter:
-  internalIDToNameTable: []
+  internalIDToNameTable:
+  - first:
+      213: 1068239163850741967
+    second: "\u683C\u5185\u88C5\u9970_512_0"
+  - first:
+      213: -3586881092604442437
+    second: "\u683C\u5185\u88C5\u9970_512_1"
+  - first:
+      213: -6432020535759923781
+    second: "\u683C\u5185\u88C5\u9970_512_2"
+  - first:
+      213: -344720844882824885
+    second: "\u683C\u5185\u88C5\u9970_512_3"
+  - first:
+      213: -8637484384793297185
+    second: "\u683C\u5185\u88C5\u9970_512_4"
+  - first:
+      213: -868544440379837872
+    second: "\u683C\u5185\u88C5\u9970_512_5"
+  - first:
+      213: -8830235339033848459
+    second: "\u683C\u5185\u88C5\u9970_512_6"
+  - first:
+      213: -6408165879569097622
+    second: "\u683C\u5185\u88C5\u9970_512_7"
+  - first:
+      213: -1021420697359465770
+    second: "\u683C\u5185\u88C5\u9970_512_8"
+  - first:
+      213: -5612869251414793500
+    second: "\u683C\u5185\u88C5\u9970_512_9"
+  - first:
+      213: 585615586380732448
+    second: "\u683C\u5185\u88C5\u9970_512_10"
+  - first:
+      213: -4218084763635322637
+    second: "\u683C\u5185\u88C5\u9970_512_11"
+  - first:
+      213: 2239477640293970883
+    second: "\u683C\u5185\u88C5\u9970_512_12"
+  - first:
+      213: 1349409336079058080
+    second: "\u683C\u5185\u88C5\u9970_512_13"
+  - first:
+      213: -124613781280551927
+    second: "\u683C\u5185\u88C5\u9970_512_14"
+  - first:
+      213: 904517358841884345
+    second: "\u683C\u5185\u88C5\u9970_512_15"
   externalObjects: {}
-  serializedVersion: 13
+  serializedVersion: 11
   mipmaps:
     mipMapMode: 0
     enableMipMap: 0
@@ -20,12 +68,11 @@ TextureImporter:
     externalNormalMap: 0
     heightScale: 0.25
     normalMapFilter: 0
-    flipGreenChannel: 0
   isReadable: 0
   streamingMipmaps: 0
   streamingMipmapsPriority: 0
   vTOnly: 0
-  ignoreMipmapLimit: 0
+  ignoreMasterTextureLimit: 0
   grayScaleToAlpha: 0
   generateCubemap: 6
   cubemapConvolution: 0
@@ -39,13 +86,13 @@ TextureImporter:
     mipBias: 0
     wrapU: 1
     wrapV: 1
-    wrapW: 0
+    wrapW: 1
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
   spriteMode: 2
   spriteExtrude: 1
-  spriteMeshType: 1
+  spriteMeshType: 0
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
   spritePixelsToUnits: 100
@@ -64,66 +111,24 @@ TextureImporter:
   textureFormatSet: 0
   ignorePngGamma: 0
   applyGammaDecoding: 0
-  swizzle: 50462976
-  cookieLightType: 0
   platformSettings:
   - serializedVersion: 3
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 512
-    resizeAlgorithm: 0
-    textureFormat: -1
-    textureCompression: 1
-    compressionQuality: 50
-    crunchedCompression: 0
-    allowsAlphaSplitting: 0
-    overridden: 0
-    ignorePlatformSupport: 0
-    androidETC2FallbackOverride: 0
-    forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 3
-    buildTarget: Standalone
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 2
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
-    ignorePlatformSupport: 0
-    androidETC2FallbackOverride: 0
-    forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 3
-    buildTarget: WebGL
-    maxTextureSize: 2048
-    resizeAlgorithm: 0
-    textureFormat: -1
-    textureCompression: 1
-    compressionQuality: 50
-    crunchedCompression: 0
-    allowsAlphaSplitting: 0
-    overridden: 0
-    ignorePlatformSupport: 0
-    androidETC2FallbackOverride: 0
-    forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 3
-    buildTarget: Android
-    maxTextureSize: 2048
-    resizeAlgorithm: 0
-    textureFormat: -1
-    textureCompression: 1
-    compressionQuality: 50
-    crunchedCompression: 0
-    allowsAlphaSplitting: 0
-    overridden: 0
-    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: geology_0
+      name: "\u683C\u5185\u88C5\u9970_512_0"
       rect:
         serializedVersion: 2
         x: 0
@@ -131,20 +136,20 @@ TextureImporter:
         width: 128
         height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
+      tessellationDetail: -1
       bones: []
-      spriteID: 374993d5f5f30324b89c3e6279483b38
-      internalID: 322833552
+      spriteID: fc8db781cd523de00800000000000000
+      internalID: 1068239163850741967
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: geology_1
+      name: "\u683C\u5185\u88C5\u9970_512_1"
       rect:
         serializedVersion: 2
         x: 128
@@ -152,20 +157,20 @@ TextureImporter:
         width: 128
         height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
+      tessellationDetail: -1
       bones: []
-      spriteID: 3d35775c79aeddc49810665d58b1c387
-      internalID: -1071168368
+      spriteID: bb84fbf76a6d83ec0800000000000000
+      internalID: -3586881092604442437
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: geology_2
+      name: "\u683C\u5185\u88C5\u9970_512_2"
       rect:
         serializedVersion: 2
         x: 256
@@ -173,20 +178,20 @@ TextureImporter:
         width: 128
         height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
+      tessellationDetail: -1
       bones: []
-      spriteID: 18b1eed96d315c64baaf339f54a41ce9
-      internalID: -235031583
+      spriteID: bb5130aa66fdcb6a0800000000000000
+      internalID: -6432020535759923781
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: geology_3
+      name: "\u683C\u5185\u88C5\u9970_512_3"
       rect:
         serializedVersion: 2
         x: 384
@@ -194,20 +199,20 @@ TextureImporter:
         width: 128
         height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
+      tessellationDetail: -1
       bones: []
-      spriteID: 71a39f83d7686bf45890fd385734eaa7
-      internalID: 1474010986
+      spriteID: b41361ec73e473bf0800000000000000
+      internalID: -344720844882824885
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: geology_4
+      name: "\u683C\u5185\u88C5\u9970_512_4"
       rect:
         serializedVersion: 2
         x: 0
@@ -215,20 +220,20 @@ TextureImporter:
         width: 128
         height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
+      tessellationDetail: -1
       bones: []
-      spriteID: a38f2e04af0e22d46974abb2b9a2d67f
-      internalID: 1505621373
+      spriteID: fde796327bd712880800000000000000
+      internalID: -8637484384793297185
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: geology_5
+      name: "\u683C\u5185\u88C5\u9970_512_5"
       rect:
         serializedVersion: 2
         x: 128
@@ -236,20 +241,20 @@ TextureImporter:
         width: 128
         height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
+      tessellationDetail: -1
       bones: []
-      spriteID: be1d51c6005165f4e9a2c76274f3949e
-      internalID: -394129314
+      spriteID: 052f487ee6f42f3f0800000000000000
+      internalID: -868544440379837872
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: geology_6
+      name: "\u683C\u5185\u88C5\u9970_512_6"
       rect:
         serializedVersion: 2
         x: 256
@@ -257,20 +262,20 @@ TextureImporter:
         width: 128
         height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
+      tessellationDetail: -1
       bones: []
-      spriteID: c3625249046941240b191cefd4a6c1f8
-      internalID: -15552463
+      spriteID: 57559c56eb3b47580800000000000000
+      internalID: -8830235339033848459
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: geology_7
+      name: "\u683C\u5185\u88C5\u9970_512_7"
       rect:
         serializedVersion: 2
         x: 384
@@ -278,20 +283,20 @@ TextureImporter:
         width: 128
         height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
+      tessellationDetail: -1
       bones: []
-      spriteID: 4745e9a7312e7db4fbf5af6ddc136d9b
-      internalID: -622285847
+      spriteID: a6c518e951f9117a0800000000000000
+      internalID: -6408165879569097622
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: geology_8
+      name: "\u683C\u5185\u88C5\u9970_512_8"
       rect:
         serializedVersion: 2
         x: 0
@@ -299,20 +304,20 @@ TextureImporter:
         width: 128
         height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
+      tessellationDetail: -1
       bones: []
-      spriteID: 4a7e0c1ad32a9d6419d48a6eb346e61b
-      internalID: 1913069903
+      spriteID: 6d248a7994f23d1f0800000000000000
+      internalID: -1021420697359465770
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: geology_9
+      name: "\u683C\u5185\u88C5\u9970_512_9"
       rect:
         serializedVersion: 2
         x: 128
@@ -320,20 +325,20 @@ TextureImporter:
         width: 128
         height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
+      tessellationDetail: -1
       bones: []
-      spriteID: b084f93492cdcb54ca8f60a263dcc599
-      internalID: -1124704148
+      spriteID: 4e265b277251b12b0800000000000000
+      internalID: -5612869251414793500
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: geology_10
+      name: "\u683C\u5185\u88C5\u9970_512_10"
       rect:
         serializedVersion: 2
         x: 256
@@ -341,20 +346,20 @@ TextureImporter:
         width: 128
         height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
+      tessellationDetail: -1
       bones: []
-      spriteID: 54235790e98c5a746b559912ce273808
-      internalID: -288474739
+      spriteID: 028d729e546802800800000000000000
+      internalID: 585615586380732448
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: geology_11
+      name: "\u683C\u5185\u88C5\u9970_512_11"
       rect:
         serializedVersion: 2
         x: 384
@@ -362,20 +367,20 @@ TextureImporter:
         width: 128
         height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
+      tessellationDetail: -1
       bones: []
-      spriteID: 5dc925371a6339e41a579d1088b61630
-      internalID: 309921365
+      spriteID: 3f0770f714a5675c0800000000000000
+      internalID: -4218084763635322637
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: geology_12
+      name: "\u683C\u5185\u88C5\u9970_512_12"
       rect:
         serializedVersion: 2
         x: 0
@@ -383,20 +388,20 @@ TextureImporter:
         width: 128
         height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
+      tessellationDetail: -1
       bones: []
-      spriteID: ed163909f84263b4ba8ccaaac33f656e
-      internalID: -828974662
+      spriteID: 3c3f6207c09341f10800000000000000
+      internalID: 2239477640293970883
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: geology_13
+      name: "\u683C\u5185\u88C5\u9970_512_13"
       rect:
         serializedVersion: 2
         x: 128
@@ -404,20 +409,20 @@ TextureImporter:
         width: 128
         height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
+      tessellationDetail: -1
       bones: []
-      spriteID: e2e2f5bb05bf47d488b8f598335271dc
-      internalID: -1685808579
+      spriteID: 0a4869544a01ab210800000000000000
+      internalID: 1349409336079058080
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: geology_14
+      name: "\u683C\u5185\u88C5\u9970_512_14"
       rect:
         serializedVersion: 2
         x: 256
@@ -425,20 +430,20 @@ TextureImporter:
         width: 128
         height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
+      tessellationDetail: -1
       bones: []
-      spriteID: e3d30d97b5de2954496cb9bc8a95a050
-      internalID: 1950304193
+      spriteID: 90c87a81d68454ef0800000000000000
+      internalID: -124613781280551927
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: geology_15
+      name: "\u683C\u5185\u88C5\u9970_512_15"
       rect:
         serializedVersion: 2
         x: 384
@@ -446,14 +451,14 @@ TextureImporter:
         width: 128
         height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
+      tessellationDetail: -1
       bones: []
-      spriteID: 231ef04355aa9c74d957790ddc683d3f
-      internalID: 870064699
+      spriteID: 9bee1fadebd7d8c00800000000000000
+      internalID: 904517358841884345
       vertices: []
       indices: 
       edges: []
@@ -461,7 +466,7 @@ TextureImporter:
     outline: []
     physicsShape: []
     bones: []
-    spriteID: ecf9abc095be50c42b9314690bbafc1c
+    spriteID: 
     internalID: 0
     vertices: []
     indices: 
@@ -469,24 +474,25 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      geology_0: 322833552
-      geology_1: -1071168368
-      geology_10: -288474739
-      geology_11: 309921365
-      geology_12: -828974662
-      geology_13: -1685808579
-      geology_14: 1950304193
-      geology_15: 870064699
-      geology_2: -235031583
-      geology_3: 1474010986
-      geology_4: 1505621373
-      geology_5: -394129314
-      geology_6: -15552463
-      geology_7: -622285847
-      geology_8: 1913069903
-      geology_9: -1124704148
-  mipmapLimitGroupName: 
+      "\u683C\u5185\u88C5\u9970_512_6": -8830235339033848459
+      "\u683C\u5185\u88C5\u9970_512_1": -3586881092604442437
+      "\u683C\u5185\u88C5\u9970_512_9": -5612869251414793500
+      "\u683C\u5185\u88C5\u9970_512_3": -344720844882824885
+      "\u683C\u5185\u88C5\u9970_512_2": -6432020535759923781
+      "\u683C\u5185\u88C5\u9970_512_13": 1349409336079058080
+      "\u683C\u5185\u88C5\u9970_512_10": 585615586380732448
+      "\u683C\u5185\u88C5\u9970_512_11": -4218084763635322637
+      "\u683C\u5185\u88C5\u9970_512_12": 2239477640293970883
+      "\u683C\u5185\u88C5\u9970_512_8": -1021420697359465770
+      "\u683C\u5185\u88C5\u9970_512_0": 1068239163850741967
+      "\u683C\u5185\u88C5\u9970_512_14": -124613781280551927
+      "\u683C\u5185\u88C5\u9970_512_15": 904517358841884345
+      "\u683C\u5185\u88C5\u9970_512_5": -868544440379837872
+      "\u683C\u5185\u88C5\u9970_512_4": -8637484384793297185
+      "\u683C\u5185\u88C5\u9970_512_7": -6408165879569097622
+  spritePackingTag: 
   pSDRemoveMatte: 0
+  pSDShowRemoveMatteOption: 0
   userData: 
   assetBundleName: 
   assetBundleVariant: 

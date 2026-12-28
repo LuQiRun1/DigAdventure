@@ -110,7 +110,7 @@
     public enum GeologyElement
     {
         None = 0,
-        // geology.png uses four variants each of grass, dirt, stone and mossy dirt.
+        // 保持旧关卡编号，森林地面图集的石路在第四行，深土在第三行。
         GrassTile1 = 25,
         GrassTile2 = 26,
         GrassTile3 = 27,

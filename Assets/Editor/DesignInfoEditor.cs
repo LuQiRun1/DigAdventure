@@ -305,9 +305,17 @@ public sealed class DesignInfoEditor : EditorWindow
                     }
                     else EditorGUILayout.LabelField("暂无预览图", EditorStyles.centeredGreyMiniLabel);
                 }
-                if (Path.GetDirectoryName(selected) == "场景元素" &&
-                    Enum.TryParse(Path.GetFileName(selected), out GameDataConfig.SceneElement element))
-                    DrawElementRules(element);
+                if (parent == "场景元素")
+                {
+                    string key = Path.GetFileName(selected);
+                    if (Enum.TryParse(key, out GameDataConfig.SceneElement element))
+                    {
+                        DrawDefaultScale((int)element);
+                        DrawElementRules(element);
+                    }
+                    else if (Enum.TryParse(key, out GameDataConfig.GeologyElement door) && GameDataConfig.IsDoor((int)door))
+                        DrawDefaultScale((int)door);
+                }
                 if (monsterPrefabs.TryGetValue(selected, out var monster) && monster)
                     DrawMonsterSenses(monster);
                 using (var scroll = new EditorGUILayout.ScrollViewScope(textScroll))
@@ -627,6 +635,22 @@ public sealed class DesignInfoEditor : EditorWindow
             EditorGUILayout.LabelField($"每格可装 {ChestCatalog.Item.StackLimitFor(cost.floatValue)} 个");
         }
         else EditorGUILayout.LabelField($"单件占用 {cells} 格");
+    }
+
+    private static void DrawDefaultScale(int id)
+    {
+        var rules = SceneElementRules.Shared;
+        if (!rules) return;
+        float current = SceneElementRules.DefaultScale(id);
+        float next = EditorGUILayout.DelayedFloatField(new GUIContent("初始缩放", "仅用于新放置的元素，不改变已保存的关卡。"), current);
+        next = Mathf.Clamp(next, SceneElementRules.MinScale, SceneElementRules.MaxScale);
+        float unit = GameDataConfig.IsDoor(id) ? 1f : GameDataConfig.SceneElementDefaultSizeInCells;
+        EditorGUILayout.LabelField($"默认长边约 {current * unit:0.##} 格，缩放范围 0.25～4", EditorStyles.miniLabel);
+        if (float.IsNaN(next) || Mathf.Approximately(current, next)) return;
+        Undo.RecordObject(rules, "修改场景元素初始缩放");
+        rules.SetDefaultScale(id, next);
+        EditorUtility.SetDirty(rules);
+        AssetDatabase.SaveAssetIfDirty(rules);
     }
 
     private static void DrawElementRules(GameDataConfig.SceneElement element)

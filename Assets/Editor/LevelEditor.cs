@@ -12,9 +12,7 @@ public sealed class LevelEditor : EditorWindow
     private const string LegacyLevelFolder = "Assets/Res/Level";
     private const string LevelFolder = "Assets/Resources/Levels";
     private const string LevelPrefix = "Level_";
-    private const string SceneElementsAtlas = "Assets/Res/Art/Sprites/all_scene_props.png";
-    private const string TreesAtlas = "Assets/Res/Art/Sprites/trees.png";
-    private const string GeologyAtlas = "Assets/Res/Art/Sprites/geology.png";
+    private const string BoardPrefab = "Assets/Res/Prefabs/MainScenes.prefab";
     private const float BaseCellSize = 24f;
     private const float DefaultSidebarWidth = 244f;
     private const float MinSidebarWidth = 192f;
@@ -22,8 +20,8 @@ public sealed class LevelEditor : EditorWindow
     private const float SplitterWidth = 8f;
     private const float MinGridZoom = 0.5f;
     private const float MaxGridZoom = 4f;
-    private const float MinElementScale = 0.25f;
-    private const float MaxElementScale = 4f;
+    private const float MinElementScale = SceneElementRules.MinScale;
+    private const float MaxElementScale = SceneElementRules.MaxScale;
     private const float PaletteCardSize = 52f;
     private const float PaletteCardGap = 5f;
     private const float PaletteCardPadding = 5f;
@@ -38,7 +36,7 @@ public sealed class LevelEditor : EditorWindow
     [SerializeField] private bool sceneElementsExpanded;
     [SerializeField] private bool geologyElementsExpanded;
     [SerializeField] private int selectedElement;
-    [SerializeField] private float brushScale = 1f;
+
     [SerializeField] private float gridZoom = 1f;
     [SerializeField] private bool showAllOccupiedCells;
     private bool editingGridOccupancy;
@@ -52,7 +50,7 @@ public sealed class LevelEditor : EditorWindow
     private readonly List<int> scenePalette = new List<int>();
     private readonly List<int> geologyPalette = new List<int>();
     private readonly Dictionary<int, SceneElementFootprint> footprints = new Dictionary<int, SceneElementFootprint>();
-    private readonly Dictionary<string, Hash128> footprintAtlasHashes = new Dictionary<string, Hash128>();
+
     private Vector2 listScroll;
     private Vector2 detailsScroll;
     private Vector2 gridScroll;
@@ -157,18 +155,7 @@ public sealed class LevelEditor : EditorWindow
             !rules.ShowInLevelEditor((SceneElement)id));
         scenePalette.Sort();
         geologyPalette.Sort();
-        InvalidateFootprints(SceneElementsAtlas);
-        InvalidateFootprints(TreesAtlas);
-    }
-
-    private void InvalidateFootprints(string path)
-    {
-        Hash128 hash = AssetDatabase.GetAssetDependencyHash(path);
-        if (!footprintAtlasHashes.TryGetValue(path, out Hash128 previous) || previous == hash)
-            return;
-
         footprints.Clear();
-        footprintAtlasHashes.Clear();
     }
 
     private Vector2Int[] CalculateOccupancy(int element, float scale)
@@ -222,7 +209,6 @@ public sealed class LevelEditor : EditorWindow
 
                 footprints[element] = new SceneElementFootprint(alpha, width, height);
             }
-            footprintAtlasHashes[path] = AssetDatabase.GetAssetDependencyHash(path);
         }
         finally
         {
@@ -232,48 +218,17 @@ public sealed class LevelEditor : EditorWindow
 
     internal static void LoadElementSprites(Dictionary<int, Sprite> sprites, List<int> scenes = null, List<int> geology = null)
     {
-        LoadSceneElementSprites(SceneElementsAtlas, (int)SceneElement.FloweringBush, (int)SceneElement.BrokenTreeStump, scenes, sprites);
-        LoadTreeSprites(scenes, sprites);
-        LoadSceneElementSprites("Assets/Res/Art/Sprites/dig.png", (int)SceneElement.Dig1, (int)SceneElement.Dig5, scenes, sprites);
-        LoadSceneElementSprites(GeologyAtlas, (int)GeologyElement.GrassTile1, (int)GeologyElement.MossyDirtTile4, geology, sprites);
-        LoadSceneElementSprites("Assets/Res/Art/Sprites/door.png", (int)GeologyElement.DoorHorizontal, (int)GeologyElement.DoorVertical, scenes, sprites);
-    }
-
-    private static void LoadTreeSprites(List<int> palette, Dictionary<int, Sprite> elementSprites)
-    {
-        const string spritePrefix = "tree_";
-        foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(TreesAtlas))
+        // 编辑器和战斗共用预制体中的编号表，兼容已保存的树木、地形和门编号。
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(BoardPrefab);
+        var board = prefab ? prefab.GetComponentInChildren<DigAdventureGameBoard>(true) : null;
+        if (!board || board.ElementSprites == null) return;
+        for (int id = 1; id < board.ElementSprites.Count; id++)
         {
-            if (!(asset is Sprite sprite) ||
-                !sprite.name.StartsWith(spritePrefix, StringComparison.Ordinal) ||
-                !int.TryParse(sprite.name.Substring(spritePrefix.Length), out int treeNumber) ||
-                treeNumber < 1 || treeNumber > 16)
-                continue;
-
-            int element = GameDataConfig.GetTreeElementId(treeNumber);
-            if (!elementSprites.ContainsKey(element))
-                palette?.Add(element);
-            elementSprites[element] = sprite;
-        }
-    }
-
-    private static void LoadSceneElementSprites(string assetPath, int firstElement, int lastElement,
-        List<int> palette, Dictionary<int, Sprite> elementSprites)
-    {
-        string spritePrefix = Path.GetFileNameWithoutExtension(assetPath) + "_";
-        int lastIndex = lastElement - firstElement;
-        foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(assetPath))
-        {
-            if (asset is Sprite sprite &&
-                sprite.name.StartsWith(spritePrefix, StringComparison.Ordinal) &&
-                int.TryParse(sprite.name.Substring(spritePrefix.Length), out int index) &&
-                index >= 0 && index <= lastIndex)
-            {
-                int element = firstElement + index;
-                if (!elementSprites.ContainsKey(element))
-                    palette?.Add(element);
-                elementSprites[element] = sprite;
-            }
+            var sprite = board.ElementSprites[id];
+            if (!sprite) continue;
+            sprites[id] = sprite;
+            var palette = GameDataConfig.IsGeology(id) && !GameDataConfig.IsDoor(id) ? geology : scenes;
+            palette?.Add(id);
         }
     }
 
@@ -431,6 +386,8 @@ public sealed class LevelEditor : EditorWindow
             nextNumber++;
 
         var level = CreateInstance<LevelData>();
+        level.SetDoorScale(false, SceneElementRules.DefaultScale((int)level.EntranceDoor));
+        level.SetDoorScale(true, SceneElementRules.DefaultScale((int)level.ExitDoor));
         level.name = $"{LevelPrefix}{nextNumber}";
         if (!SaveLevel(level))
         {
@@ -653,6 +610,8 @@ public sealed class LevelEditor : EditorWindow
             bool isExit = editingPlacementIndex == SelectedExit;
             float value = selectedLevel.DoorScale(isExit);
             float next = EditorGUILayout.Slider(isExit ? "出口缩放" : "入口缩放", value, MinElementScale, MaxElementScale);
+            float initial = SceneElementRules.DefaultScale((int)(isExit ? selectedLevel.ExitDoor : selectedLevel.EntranceDoor));
+            if (GUILayout.Button($"恢复默认缩放（{initial:0.##}）")) next = initial;
             if (!Mathf.Approximately(next, value)) SaveDoorScale(isExit, next);
         }
 
@@ -862,31 +821,24 @@ public sealed class LevelEditor : EditorWindow
 
     private void DrawSceneElementTransform()
     {
-        bool editing = TryGetSelectedPlacement(out var placement);
-        EditorGUILayout.LabelField(editing ? "已放置元素" : "场景元素放置设置", EditorStyles.boldLabel);
-        if (editing)
+        if (!TryGetSelectedPlacement(out var placement))
         {
-            int occupiedCount = 0;
-            foreach (var cell in selectedLevel.GetOccupiedCells(placement))
-                occupiedCount++;
-            EditorGUILayout.LabelField($"占用 {occupiedCount} 格", EditorStyles.miniLabel);
+            EditorGUILayout.LabelField($"初始缩放  {SceneElementRules.DefaultScale(selectedElement):0.##} ×", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("在信息编辑器中设置初始缩放", EditorStyles.miniLabel);
+            return;
         }
 
+        int occupiedCount = 0;
+        foreach (var cell in selectedLevel.GetOccupiedCells(placement))
+            occupiedCount++;
+        EditorGUILayout.LabelField($"已放置元素 · 占用 {occupiedCount} 格", EditorStyles.boldLabel);
+        float initial = SceneElementRules.DefaultScale(placement.ElementId);
         float previousLabelWidth = EditorGUIUtility.labelWidth;
-        EditorGUIUtility.labelWidth = 72f;
-        EditorGUI.BeginChangeCheck();
-        float scale = EditorGUILayout.Slider("缩放", editing ? placement.Scale : brushScale, MinElementScale, MaxElementScale);
-        bool changed = EditorGUI.EndChangeCheck();
+        EditorGUIUtility.labelWidth = 58f;
+        float scale = EditorGUILayout.Slider("当前缩放", placement.Scale, MinElementScale, MaxElementScale);
         EditorGUIUtility.labelWidth = previousLabelWidth;
-
-        if (!changed)
-            return;
-
-        if (!editing)
-        {
-            brushScale = scale;
-            return;
-        }
+        if (GUILayout.Button($"恢复默认缩放（{initial:0.##}）")) scale = initial;
+        if (Mathf.Approximately(scale, placement.Scale)) return;
 
         Undo.RecordObject(selectedLevel, "调整场景元素");
         if (ApplyElementScale(placement.ElementId, scale))
@@ -1118,7 +1070,6 @@ public sealed class LevelEditor : EditorWindow
         if (TryGetSelectedPlacement(out var placement))
         {
             selectedElement = placement.ElementId;
-            brushScale = placement.Scale;
             sceneElementsExpanded = true;
         }
         Repaint();
@@ -1149,7 +1100,6 @@ public sealed class LevelEditor : EditorWindow
         if (!selectedLevel.SetSceneElementTransform(editingPlacementIndex, scale, cells))
             return false;
 
-        brushScale = scale;
         EditorUtility.SetDirty(selectedLevel);
         Repaint();
         return true;
@@ -1280,7 +1230,8 @@ public sealed class LevelEditor : EditorWindow
             strokeButton = pointer.button;
             strokeEditsOccupancy = editingGridOccupancy;
             strokeElement = erase ? (int)SceneElement.None : selectedElement;
-            strokeScale = brushScale;
+            // 在笔画开始时固定本次缩放，单个实例的编辑不会影响后续放置。
+            strokeScale = SceneElementRules.DefaultScale(strokeElement);
             strokeOccupancy = strokeEditsOccupancy ? null : CalculateOccupancy(strokeElement, strokeScale);
             strokeUndoName = strokeEditsOccupancy
                 ? (erase ? "设为畅通" : "切换网格类型")
@@ -1311,6 +1262,15 @@ public sealed class LevelEditor : EditorWindow
 
             pointer.Use();
         }
+    }
+
+    private bool PlaceDoor(Vector2Int cell)
+    {
+        var previous = placingExit ? strokeLevel.ExitDoor : strokeLevel.EntranceDoor;
+        if (!strokeLevel.PlaceDoor(placingExit, cell, (GeologyElement)strokeElement)) return false;
+        // 移动同一扇门保留单独调整的大小，换门型时才读取新默认值。
+        if ((int)previous != strokeElement) strokeLevel.SetDoorScale(placingExit, strokeScale);
+        return true;
     }
 
     private bool HandleElementMove(Rect grid, Event pointer, EventType eventType, bool canStart, int controlId)
@@ -1422,7 +1382,7 @@ public sealed class LevelEditor : EditorWindow
                     ? strokeLevel.SetCellType(cell, strokeButton == 1 ? LevelData.CellType.Open
                         : (LevelData.CellType)(((int)strokeLevel.GetCellType(cell) + 1) % 4))
                     : GameDataConfig.IsDoor(strokeElement)
-                        ? strokeLevel.PlaceDoor(placingExit, cell, (GeologyElement)strokeElement)
+                        ? PlaceDoor(cell)
                     : GameDataConfig.IsGeology(strokeElement)
                         ? strokeLevel.SetGeologyElement(cell, (GeologyElement)strokeElement)
                         : strokeLevel.SetSceneElement(cell, (SceneElement)strokeElement, strokeScale, strokeOccupancy);

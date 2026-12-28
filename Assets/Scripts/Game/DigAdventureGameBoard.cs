@@ -8,8 +8,9 @@ public class DigAdventureGameBoard : MonoBehaviour
     private const int MinSpawnDistance = 5;
     // 每行从后向前依次为物品、怪物、冒险者、场景元素；所有行都在 UI 下方。
     private const int RowStride = 4;
-    private const int GeologySortingOrder = -RowStride * GameDataConfig.MaxLevelGridSize - 2;
-    private const int ScanMaskSortingOrder = GeologySortingOrder + 2;
+    private const int GeologySortingOrder = -RowStride * GameDataConfig.MaxLevelGridSize - 4;
+    private const int DigSortingOrder = GeologySortingOrder + 3;
+    private const int ScanMaskSortingOrder = DigSortingOrder + 1;
     [SerializeField, Tooltip("按挖掘深度 1～5 格依次排列，超过 5 格沿用最后一张。")]
     private Sprite[] digSprites;
     private readonly Dictionary<Vector2Int, SpriteRenderer> digMarks = new Dictionary<Vector2Int, SpriteRenderer>();
@@ -39,7 +40,8 @@ public class DigAdventureGameBoard : MonoBehaviour
     private Vector3 originalCameraPosition;
     private float originalCameraSize;
     private float originalCameraAspect;
-    [SerializeField] private Sprite[] elementSprites;
+    [SerializeField, Tooltip("以关卡元素编号为索引，编辑器和游戏共用。")] private Sprite[] elementSprites;
+    public IReadOnlyList<Sprite> ElementSprites => elementSprites;
     [SerializeField] private Transform geologyRoot;
     [SerializeField] private GameObject geologyTilePrefab;
     [SerializeField] private Transform sceneryRoot;
@@ -158,6 +160,7 @@ public class DigAdventureGameBoard : MonoBehaviour
             renderer.sprite = sprite;
             RegisterScenery(renderer, element.Cell);
         }
+        BuildForest();
         DrawDoor(level.Entrance, level.EntranceDoor, "入口");
         DrawDoor(level.Exit, level.ExitDoor, "出口");
         SpawnCharacters(gridCenter);
@@ -254,6 +257,112 @@ public class DigAdventureGameBoard : MonoBehaviour
         if (level) Destroy(level);
     }
 
+    #region 森林装饰
+    [SerializeField, Tooltip("森林摆件，按图集从左上到右下排列。")]
+    private Sprite[] forestProps;
+    [SerializeField, Tooltip("格内花草、石块和水晶，每行四种。")]
+    private Sprite[] cellDetails;
+    [SerializeField, Tooltip("草地、浅土、深土和石路的接缝，每行四种。")]
+    private Sprite[] seamDetails;
+    [SerializeField, Tooltip("屏幕左上、右上、左下、右下的前景。")]
+    private Sprite[] cornerSprites;
+    private readonly Dictionary<Vector2Int, GameObject> detailsByCell = new Dictionary<Vector2Int, GameObject>();
+    private Transform corners;
+
+    private static SpriteRenderer AddDecoration(Transform parent, Sprite sprite, Vector2 point, float size, int order)
+    {
+        var renderer = new GameObject(sprite.name).AddComponent<SpriteRenderer>();
+        renderer.transform.SetParent(parent, false);
+        renderer.sprite = sprite;
+        renderer.sortingOrder = order;
+        renderer.transform.localPosition = point;
+        renderer.transform.localScale = Vector3.one * (size / sprite.bounds.size.x);
+        return renderer;
+    }
+
+    private void BuildForest()
+    {
+        // 使用关卡名固定布局，不消耗怪物和掉落使用的随机序列。
+        int seed = 17;
+        foreach (char c in level.name) seed = unchecked(seed * 31 + c);
+        var random = new System.Random(seed);
+        var occupied = new HashSet<Vector2Int> { level.Entrance, level.Exit };
+        foreach (var item in level.SceneElements)
+        {
+            if (item.IsGeology) continue;
+            occupied.Add(item.Cell);
+            foreach (var offset in item.OccupiedCellsFromAnchor) occupied.Add(item.Cell + offset);
+        }
+
+        foreach (var item in level.SceneElements)
+        {
+            var cell = item.Cell;
+            if (!item.IsGeology || GameDataConfig.IsDoor(item.ElementId) || occupied.Contains(cell)) continue;
+            int terrain = (item.ElementId - (int)GameDataConfig.GeologyElement.GrassTile1) / 4;
+            int row = terrain < 2 ? terrain : 5 - terrain;
+            var root = geologyTiles[cell].tile.transform.parent;
+            if (random.Next(100) < 16 && seamDetails?.Length == 16)
+            {
+                var edge = random.Next(2) == 0 ? Vector2.right : Vector2.down;
+                AddDecoration(root, seamDetails[row * 4 + random.Next(4)], edge * 0.5f, 0.33f, GeologySortingOrder + 1);
+            }
+            // 石路只保留接缝，主通道的摆件由关卡作者控制。
+            if (row == 3 || cellDetails?.Length != 16 || random.Next(100) >= (row == 0 ? 13 : 6)) continue;
+            int index = row == 0 ? random.Next(8) : row == 1 ? random.Next(4, 11) : random.Next(8, 16);
+            var detail = AddDecoration(root, cellDetails[index], Vector2.down * 0.08f, 0.72f, GeologySortingOrder + 2);
+            detailsByCell.Add(cell, detail.gameObject);
+        }
+
+        if (forestProps?.Length == 16)
+        {
+            var border = new GameObject("外围摆件").transform;
+            border.SetParent(sceneryRoot, false);
+            foreach (var normal in NeighborOffsets)
+            {
+                bool horizontal = normal.y != 0;
+                float length = horizontal ? level.Width : level.Height;
+                float radius = (horizontal ? level.Height : level.Width) * 0.5f;
+                Vector2 along = horizontal ? Vector2.right : Vector2.up;
+                for (float x = 1f - length * 0.5f; x < length * 0.5f; x += random.Next(22, 36) * 0.1f)
+                {
+                    var point = along * x + (Vector2)normal * (radius + random.Next(11, 17) * 0.1f);
+                    AddDecoration(border, forestProps[random.Next(4, 16)], point,
+                        random.Next(12, 21) * 0.1f, GeologySortingOrder - 1);
+                    var tree = along * (x + random.Next(-7, 8) * 0.1f)
+                        + (Vector2)normal * (radius + random.Next(30, 42) * 0.1f);
+                    AddDecoration(border, forestProps[random.Next(3)], tree,
+                        random.Next(30, 45) * 0.1f, GeologySortingOrder - 2);
+                }
+            }
+        }
+        if (cornerSprites?.Length != 4) return;
+        corners = new GameObject("四角前景").transform;
+        corners.SetParent(transform, false);
+        foreach (var sprite in cornerSprites)
+            AddDecoration(corners, sprite, Vector2.zero, 1f, 1000);
+    }
+
+    private void FitCorners(Vector3 cameraPosition, float halfWidth, float halfHeight)
+    {
+        if (!corners) return;
+        var center = transform.InverseTransformPoint(cameraPosition);
+        corners.localPosition = new Vector3(center.x, center.y);
+        float size = Mathf.Min(halfWidth, halfHeight) * 0.65f;
+        corners.localScale = Vector3.one * (size / transform.lossyScale.x);
+        for (int i = 0; i < 4; i++)
+            corners.GetChild(i).localPosition = new Vector3(
+                (i % 2 == 0 ? -1 : 1) * (halfWidth / size - 0.5f),
+                (i < 2 ? 1 : -1) * (halfHeight / size - 0.5f));
+    }
+
+    private void ClearCellDetail(Vector2Int cell)
+    {
+        if (!detailsByCell.TryGetValue(cell, out var detail)) return;
+        detailsByCell.Remove(cell);
+        Destroy(detail);
+    }
+    #endregion
+
     #region 战斗场景背景
     private void CreateFightBackground()
     {
@@ -262,7 +371,7 @@ public class DigAdventureGameBoard : MonoBehaviour
         backgroundTransform = renderer.transform;
         backgroundTransform.SetParent(transform, false);
         renderer.sprite = fightBackground;
-        renderer.sortingOrder = GeologySortingOrder - 1;
+        renderer.sortingOrder = GeologySortingOrder - 3;
     }
 
     private void FitFightBackground(float viewWidth, float minimumHeight)
@@ -337,8 +446,12 @@ public class DigAdventureGameBoard : MonoBehaviour
         float verticalTravel = Mathf.Abs(position.y - center.y);
         float rangeX = level.Width * cell * 0.5f - halfWidth;
         float rangeY = level.Height * cell * 0.5f - halfHeight;
+        // 大地图在边缘多露出一格森林，给前景枝叶和出入口留出空间。
         if (rangeX > 0.0001f)
+        {
+            rangeX += cell;
             position.x = Mathf.Clamp(player.x, center.x - rangeX, center.x + rangeX);
+        }
         if (rangeX > 0.0001f || rangeY > 0.0001f || level.Height > visibleColumns)
         {
             // 长屏有时能显示整张地图，但上下两排控件仍会挡住边缘格。
@@ -350,7 +463,10 @@ public class DigAdventureGameBoard : MonoBehaviour
                 : Mathf.Clamp(position.y, top, bottom);
             verticalTravel = top > bottom ? Mathf.Max(top - center.y, center.y - bottom) : Mathf.Abs(position.y - center.y);
         }
-        FitFightBackground(2f * halfWidth / cell, 2f * (halfHeight + verticalTravel) / cell);
+        float horizontalTravel = rangeX > 0.0001f ? rangeX : Mathf.Abs(position.x - center.x);
+        FitFightBackground(2f * (halfWidth + horizontalTravel) / cell,
+            2f * (halfHeight + verticalTravel) / cell);
+        FitCorners(position, halfWidth, halfHeight);
         if (levelCamera.transform.position != position)
             levelCamera.transform.position = position;
     }
@@ -425,11 +541,13 @@ public class DigAdventureGameBoard : MonoBehaviour
         int index = (int)GameDataConfig.SceneElement.Grass;
         if (elementSprites == null || index >= elementSprites.Length || !elementSprites[index]) return false;
         if (level.TryGetSceneElement(cell, out var existing) && existing.ElementId == index) return false;
-        if (!level.SetSceneElement(cell, GameDataConfig.SceneElement.Grass, 1f, new[] { Vector2Int.zero })) return false;
+        float initial = SceneElementRules.DefaultScale(index);
+        if (!level.SetSceneElement(cell, GameDataConfig.SceneElement.Grass, initial, new[] { Vector2Int.zero })) return false;
+        ClearCellDetail(cell);
         var sprite = elementSprites[index];
         var renderer = new GameObject("草丛").AddComponent<SpriteRenderer>();
         renderer.transform.SetParent(sceneryRoot, false);
-        float scale = GameDataConfig.SceneElementDefaultSizeInCells / Mathf.Max(sprite.bounds.size.x, sprite.bounds.size.y);
+        float scale = GameDataConfig.SceneElementDefaultSizeInCells * initial / Mathf.Max(sprite.bounds.size.x, sprite.bounds.size.y);
         renderer.transform.localScale = Vector3.one * scale;
         renderer.transform.localPosition = new Vector3(cell.x - gridCenter.x, gridCenter.y - cell.y) - sprite.bounds.center * scale;
         renderer.sprite = sprite;
@@ -520,7 +638,8 @@ public class DigAdventureGameBoard : MonoBehaviour
         {
             mark = new GameObject("挖掘坑").AddComponent<SpriteRenderer>();
             mark.transform.SetParent(geologyRoot, false);
-            mark.sortingOrder = GeologySortingOrder + 1;
+            ClearCellDetail(cell);
+            mark.sortingOrder = DigSortingOrder;
             digMarks.Add(cell, mark);
         }
         FitGridSprite(mark, sprite);

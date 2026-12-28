@@ -9,6 +9,31 @@ public sealed class SceneElementRules : ScriptableObject
     public bool ShowInLevelEditor(GameDataConfig.SceneElement element) => (Get(element) & Traits.HideInLevelEditor) == 0;
 
     [SerializeField] private Traits[] byElement = Array.Empty<Traits>();
+    #region 场景元素初始缩放
+    public const float MinScale = 0.25f;
+    public const float MaxScale = 4f;
+
+    [SerializeField, Tooltip("按元素编号保存初始缩放。未配置时使用 1，仅在新放置或恢复默认时读取。")]
+    private float[] defaultScales = Array.Empty<float>();
+
+    public static float DefaultScale(int id)
+    {
+        var rules = Shared;
+        if (!rules || id <= 0 || id >= rules.defaultScales.Length) return 1f;
+        float scale = rules.defaultScales[id];
+        return scale > 0f ? Mathf.Clamp(scale, MinScale, MaxScale) : 1f;
+    }
+
+#if UNITY_EDITOR
+    public void SetDefaultScale(int id, float value)
+    {
+        if (id <= 0 || float.IsNaN(value)) return;
+        if (id >= defaultScales.Length) Array.Resize(ref defaultScales, id + 1);
+        defaultScales[id] = Mathf.Clamp(value, MinScale, MaxScale);
+    }
+#endif
+    #endregion
+
     private static SceneElementRules shared;
     public static SceneElementRules Shared => shared ? shared : shared = Resources.Load<SceneElementRules>("SceneElementRules");
 
