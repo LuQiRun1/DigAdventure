@@ -16,6 +16,10 @@ public sealed class DigAdventureGameManager : MonoBehaviour
     private PanelManager panels;
     private PanelHomeUI home;
     private DigAdventureGameBoard board;
+    private int activeLevel;
+    private float levelStartedAt;
+    private bool defeated;
+    private bool canRevive;
     internal IReadOnlyList<int> Levels => levels;
     internal int SelectedLevel => PlayerData.I.CurLevel;
     internal int MaxEnergy => maxEnergy;
@@ -44,11 +48,16 @@ public sealed class DigAdventureGameManager : MonoBehaviour
         }
         levels.Sort();
         if (levels.Count > 0 && !maps.ContainsKey(SelectedLevel)) PlayerData.I.CurLevel = levels[0];
-        home = panels.GetPanel(ViewManager.Home);
-        if (home) panels.ShowPanel(home);
-#if UNITY_EDITOR
-        GameConfig.GmChanged += OnGmChanged;
-#endif
+        home = hub.Home;
+        if (!home)
+        {
+            Debug.LogError("请将 Canvas/GameUI/HomeUI 绑定到 FightUI 的 Home 字段。", hub);
+            return;
+        }
+        // 编辑时主页可见，运行时在绑定完成后再触发首次 OnShow。
+        home.gameObject.SetActive(false);
+        home.Initialize(panels, false);
+        panels.ShowPanel(home);
     }
 
     #region 体力
@@ -90,29 +99,19 @@ public sealed class DigAdventureGameManager : MonoBehaviour
     #endregion
 
     #region 选关与开局
-#if UNITY_EDITOR
-    private void OnDestroy() => GameConfig.GmChanged -= OnGmChanged;
-
-    private void OnGmChanged()
-    {
-        if (home) home.RefreshLevel();
-        if (GameConfig.isGm) return;
-        var popup = panels.GetPanel(ViewManager.SelectLevel, loadIfMissing: false);
-        if (popup) popup.Close();
-    }
-#endif
-
     internal void ShowLevels()
     {
-        if (GameConfig.isGm && !board && levels.Count > 0) panels.ShowPanel(ViewManager.SelectLevel);
+        if (GameConfig.EnableLevelSelection && !board && levels.Count > 0)
+            panels.ShowPanel(ViewManager.SelectLevel);
     }
 
     internal void SelectLevel(int id)
     {
-        if (!GameConfig.isGm || board || !maps.ContainsKey(id)) return;
+        if (!GameConfig.EnableLevelSelection || board || !home.isActiveAndEnabled || !maps.ContainsKey(id)) return;
         PlayerData.I.CurLevel = id;
         PlayerData.I.Save();
         home.Refresh();
+        StartGame();
     }
 
     internal void StartGame()
@@ -127,12 +126,22 @@ public sealed class DigAdventureGameManager : MonoBehaviour
 
         try
         {
+            var inventory = Warehouse.Load();
+            var backpack = panels.GetPanel(ViewManager.Backpack);
+            if (!backpack || !backpack.PrepareRun(inventory))
+            {
+                panels.Release(ViewManager.Backpack);
+                return;
+            }
             board = Instantiate(boardTemplate, boardTemplate.transform.parent, false);
             board.gameObject.SetActive(true);
             if (board.TryStartLevel(json))
             {
+                activeLevel = SelectedLevel;
+                levelStartedAt = Time.time;
                 panels.CloseAll();
                 hub.BeginFight(board, SelectedLevel);
+                inventory.CommitPrepared();
                 SpendEnergy();
                 return;
             }
@@ -141,21 +150,88 @@ public sealed class DigAdventureGameManager : MonoBehaviour
         {
             Debug.LogException(error, this);
         }
-        ReturnHome(false);
-        home.ShowMessage(Langs.LoadFailed);
+        FinishRun(false);
+        ShowToast(Langs.LoadFailed);
     }
 
     internal void ReturnHome(bool completed)
     {
-        hub.EndFight(completed);
+        if (!board || defeated) return;
+        FinishRun(completed);
+    }
+
+    // 战斗逻辑判定失败后调用此入口；先保留棋盘和背包，等玩家决定返回大厅或复活。
+    public void FailGame() => ShowDefeat(true);
+
+    private void ShowDefeat(bool allowRevive)
+    {
+        if (!board || defeated) return;
+        defeated = true;
+        canRevive = allowRevive;
+        panels.CloseAll();
+        hub.Adventurer.CancelShovelAction();
+        hub.GetDefeatResult(out var consumed, out var lost);
+        var defeat = panels.GetPanel(ViewManager.Defeat);
+        if (defeat) defeat.ShowResult(consumed, lost, allowRevive);
+        else FinishRun(false);
+    }
+
+    internal bool TryRevive()
+    {
+        if (!defeated || !canRevive || !board || !Warehouse.Load().TrySpendCoins(GameConfig.ReviveCoinCost)) return false;
+        defeated = false;
+        canRevive = false;
+        return true;
+    }
+
+    internal void LeaveDefeat()
+    {
+        if (defeated) FinishRun(false);
+    }
+
+    private void FinishRun(bool completed)
+    {
+        defeated = false;
+        canRevive = false;
+
+        var gained = completed ? new List<Warehouse.Entry>() : null;
+        var consumed = completed ? new List<Warehouse.Entry>() : null;
+        hub.EndFight(completed, gained, consumed);
         if (board)
         {
             board.gameObject.SetActive(false);
             Destroy(board.gameObject);
             board = null;
         }
+        if (completed)
+        {
+            int nextIndex = levels.IndexOf(activeLevel) + 1;
+            bool hasNext = nextIndex > 0 && nextIndex < levels.Count;
+            if (hasNext)
+            {
+                PlayerData.I.CurLevel = levels[nextIndex];
+                PlayerData.I.Save();
+            }
+
+            var victory = panels.GetPanel(ViewManager.Victory);
+            if (victory)
+            {
+                victory.ShowResult(Time.time - levelStartedAt, gained, consumed, hasNext);
+                ShowToast(Langs.LootStored);
+                return;
+            }
+        }
+
         panels.ShowPanel(home);
-        if (completed) home.ShowMessage(Langs.Escaped);
+        if (completed) ShowToast(Langs.LootStored);
     }
+
+    internal void LeaveVictory(bool startNext)
+    {
+        panels.ShowPanel(home);
+        if (startNext) StartGame();
+    }
+
+    public void ShowToast(string message) => panels?.ShowToast(message);
     #endregion
 }

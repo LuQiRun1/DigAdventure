@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: ChestCatalog
   m_EditorClassIdentifier: 
   tiers:
-  - worldPrefab: {fileID: 0}
+  - sources: 0
+    worldPrefab: {fileID: 0}
     previewSprite: {fileID: -1365223063, guid: 935b06a3b2c71074e9e4240f4e9e0561, type: 3}
     price: 0
     sellPrice: 0
@@ -35,7 +36,8 @@ MonoBehaviour:
       weight: 1
     - depth: 3
       weight: 1
-  - worldPrefab: {fileID: 0}
+  - sources: 0
+    worldPrefab: {fileID: 0}
     previewSprite: {fileID: 561117085, guid: 50a59faea0cd8db409eb43833f8941d9, type: 3}
     price: 0
     sellPrice: 0
@@ -57,7 +59,8 @@ MonoBehaviour:
       weight: 1
     - depth: 4
       weight: 1
-  - worldPrefab: {fileID: 0}
+  - sources: 0
+    worldPrefab: {fileID: 0}
     previewSprite: {fileID: -1302989043, guid: 0a80675e505806b4a8abc44a289ad961, type: 3}
     price: 0
     sellPrice: 0
@@ -79,7 +82,8 @@ MonoBehaviour:
       weight: 1
     - depth: 5
       weight: 1
-  - worldPrefab: {fileID: 0}
+  - sources: 0
+    worldPrefab: {fileID: 0}
     previewSprite: {fileID: 983759421, guid: 0f281ad557fc83c45a3ce35d3cf7e2b4, type: 3}
     price: 0
     sellPrice: 0
@@ -101,7 +105,8 @@ MonoBehaviour:
       weight: 1
     - depth: 6
       weight: 1
-  - worldPrefab: {fileID: 0}
+  - sources: 0
+    worldPrefab: {fileID: 0}
     previewSprite: {fileID: -1932894639, guid: e9629cc9bea2edb49a5340a6bf1cc449, type: 3}
     price: 0
     sellPrice: 0
@@ -124,7 +129,7 @@ MonoBehaviour:
     - depth: 7
       weight: 1
   key:
-    sources: 3
+    sources: 2
     worldPrefab: {fileID: 0}
     previewSprite: {fileID: 21300000, guid: 55fca88bd7c379e40840dadd74e33a42, type: 3}
     price: 60
@@ -156,7 +161,7 @@ MonoBehaviour:
     worldPrefab: {fileID: 6149879173438663223, guid: 26f50dde601528849baf2ca7b448497e, type: 3}
     previewSprite: {fileID: 1561890635, guid: ac0578ae5b80ee64eb3eaf6c99c8d7cc, type: 3}
     price: 25
-    sellPrice: 0
+    sellPrice: 10
     allowPickup: 1
     allowDestroy: 1
     allowOpen: 1
@@ -172,7 +177,7 @@ MonoBehaviour:
     worldPrefab: {fileID: 4758474180451813698, guid: 738e3f7a61f02af4196f63fccd870f9e, type: 3}
     previewSprite: {fileID: -921668033, guid: 7d58f29a5585bf04386ffd11ac285fcf, type: 3}
     price: 15
-    sellPrice: 0
+    sellPrice: 6
     allowPickup: 1
     allowDestroy: 1
     allowOpen: 1
@@ -182,11 +187,11 @@ MonoBehaviour:
     quality: 0
     description: 
   baitMeat:
-    sources: 3
+    sources: 1
     worldPrefab: {fileID: 0}
     previewSprite: {fileID: 21300000, guid: 54ce67d21b047534c861c43e3d3107a7, type: 3}
     price: 20
-    sellPrice: 0
+    sellPrice: 8
     allowPickup: 1
     allowDestroy: 1
     allowOpen: 0
@@ -194,7 +199,7 @@ MonoBehaviour:
     shape: 1
     singleCellCost: 1
     quality: 0
-    description: "放在脚下，吸引看见或闻到它的怪物前来进食。觅食期间怪物的视听嗅觉均缩至一格。"
+    description: "\u653E\u5728\u811A\u4E0B\uFF0C\u5438\u5F15\u770B\u89C1\u6216\u95FB\u5230\u5B83\u7684\u602A\u7269\u524D\u6765\u8FDB\u98DF\u3002\u89C5\u98DF\u671F\u95F4\u602A\u7269\u7684\u89C6\u542C\u55C5\u89C9\u5747\u7F29\u81F3\u4E00\u683C\u3002"
     eatSeconds: 8
     idleFrames:
     - {fileID: 21300100, guid: 2d0874478bec6e348ac5f7a4238b3c91, type: 3}
@@ -202,6 +207,7 @@ MonoBehaviour:
     - {fileID: 21300102, guid: 2d0874478bec6e348ac5f7a4238b3c91, type: 3}
     - {fileID: 21300103, guid: 2d0874478bec6e348ac5f7a4238b3c91, type: 3}
   shovel:
+    sources: 0
     worldPrefab: {fileID: 0}
     previewSprite: {fileID: 0}
     price: 0
@@ -224,11 +230,11 @@ MonoBehaviour:
     digSecondsPerLayer: 1.2
     clicksPerLayer: 3
   shovels:
-  - worldPrefab: {fileID: 0}
-    sources: 3
+  - sources: 3
+    worldPrefab: {fileID: 0}
     previewSprite: {fileID: -998560718, guid: be30ef45605dd674495e902236781e79, type: 3}
     price: 50
-    sellPrice: 0
+    sellPrice: 20
     allowPickup: 1
     allowDestroy: 1
     allowOpen: 1
@@ -246,11 +252,11 @@ MonoBehaviour:
     digMode: 0
     digSecondsPerLayer: 1.2
     clicksPerLayer: 3
-  - worldPrefab: {fileID: 0}
-    sources: 3
+  - sources: 3
+    worldPrefab: {fileID: 0}
     previewSprite: {fileID: -1510010823, guid: be30ef45605dd674495e902236781e79, type: 3}
     price: 100
-    sellPrice: 0
+    sellPrice: 40
     allowPickup: 1
     allowDestroy: 1
     allowOpen: 1
@@ -268,11 +274,11 @@ MonoBehaviour:
     digMode: 0
     digSecondsPerLayer: 1
     clicksPerLayer: 2
-  - worldPrefab: {fileID: 0}
-    sources: 3
+  - sources: 3
+    worldPrefab: {fileID: 0}
     previewSprite: {fileID: -1914982111, guid: be30ef45605dd674495e902236781e79, type: 3}
     price: 180
-    sellPrice: 0
+    sellPrice: 72
     allowPickup: 1
     allowDestroy: 1
     allowOpen: 1
@@ -290,11 +296,11 @@ MonoBehaviour:
     digMode: 1
     digSecondsPerLayer: 1.2
     clicksPerLayer: 2
-  - worldPrefab: {fileID: 0}
-    sources: 3
+  - sources: 3
+    worldPrefab: {fileID: 0}
     previewSprite: {fileID: 6696919, guid: be30ef45605dd674495e902236781e79, type: 3}
     price: 280
-    sellPrice: 0
+    sellPrice: 112
     allowPickup: 1
     allowDestroy: 1
     allowOpen: 1
@@ -312,11 +318,11 @@ MonoBehaviour:
     digMode: 1
     digSecondsPerLayer: 0.9
     clicksPerLayer: 1
-  - worldPrefab: {fileID: 0}
-    sources: 3
+  - sources: 3
+    worldPrefab: {fileID: 0}
     previewSprite: {fileID: 1192779910, guid: be30ef45605dd674495e902236781e79, type: 3}
     price: 450
-    sellPrice: 0
+    sellPrice: 180
     allowPickup: 1
     allowDestroy: 1
     allowOpen: 1
@@ -334,11 +340,11 @@ MonoBehaviour:
     digMode: 1
     digSecondsPerLayer: 0.65
     clicksPerLayer: 1
-  - worldPrefab: {fileID: 0}
-    sources: 3
+  - sources: 3
+    worldPrefab: {fileID: 0}
     previewSprite: {fileID: -1497978457, guid: be30ef45605dd674495e902236781e79, type: 3}
     price: 80
-    sellPrice: 0
+    sellPrice: 32
     allowPickup: 1
     allowDestroy: 1
     allowOpen: 1
@@ -356,11 +362,11 @@ MonoBehaviour:
     digMode: 0
     digSecondsPerLayer: 1.2
     clicksPerLayer: 2
-  - worldPrefab: {fileID: 0}
-    sources: 3
+  - sources: 3
+    worldPrefab: {fileID: 0}
     previewSprite: {fileID: -1386917311, guid: be30ef45605dd674495e902236781e79, type: 3}
     price: 140
-    sellPrice: 0
+    sellPrice: 56
     allowPickup: 1
     allowDestroy: 1
     allowOpen: 1
@@ -378,11 +384,11 @@ MonoBehaviour:
     digMode: 0
     digSecondsPerLayer: 1
     clicksPerLayer: 2
-  - worldPrefab: {fileID: 0}
-    sources: 3
+  - sources: 3
+    worldPrefab: {fileID: 0}
     previewSprite: {fileID: 408947353, guid: be30ef45605dd674495e902236781e79, type: 3}
     price: 220
-    sellPrice: 0
+    sellPrice: 88
     allowPickup: 1
     allowDestroy: 1
     allowOpen: 1
@@ -400,11 +406,11 @@ MonoBehaviour:
     digMode: 1
     digSecondsPerLayer: 0.98
     clicksPerLayer: 2
-  - worldPrefab: {fileID: 0}
-    sources: 3
+  - sources: 3
+    worldPrefab: {fileID: 0}
     previewSprite: {fileID: 386682397, guid: be30ef45605dd674495e902236781e79, type: 3}
     price: 320
-    sellPrice: 0
+    sellPrice: 128
     allowPickup: 1
     allowDestroy: 1
     allowOpen: 1
@@ -422,11 +428,11 @@ MonoBehaviour:
     digMode: 1
     digSecondsPerLayer: 1.05
     clicksPerLayer: 1
-  - worldPrefab: {fileID: 0}
-    sources: 3
+  - sources: 3
+    worldPrefab: {fileID: 0}
     previewSprite: {fileID: -11965144, guid: be30ef45605dd674495e902236781e79, type: 3}
     price: 480
-    sellPrice: 0
+    sellPrice: 192
     allowPickup: 1
     allowDestroy: 1
     allowOpen: 1

@@ -5,31 +5,35 @@ using UnityEngine.UI;
 public sealed class PanelShop : PanelItemList
 {
     protected override bool IsShop => true;
+
+    [SerializeField] private Text balance, pageText;
+    [SerializeField] private Button previous, next;
+    [SerializeField] private Transform grid;
+    [SerializeField] private RectTransform detail;
+    [SerializeField] private Button preview, minus, plus, buy;
+    [SerializeField] private Image previewIcon;
+    [SerializeField] private Text itemName, category, owned, effect, quantityText, totalPrice;
+
     private List<Warehouse.Entry> offers;
-    private Text balance, pageText;
-    private Button previous, next;
-    private Transform grid;
-    private int page;
+    private int page, quantity;
+    private Warehouse.Entry selected;
+    private ChestCatalog.Item item;
     private int FirstIndex => page * grid.childCount;
 
     protected override void OnInit()
     {
         base.OnInit();
-        balance = Body.Find("BalanceText").GetComponent<Text>();
-        pageText = Body.Find("PageText").GetComponent<Text>();
-        previous = Body.Find("PreviousPageButton").GetComponent<Button>();
-        next = Body.Find("NextPageButton").GetComponent<Button>();
-        previous.GetComponentInChildren<Text>().text = Langs.Previous;
-        next.GetComponentInChildren<Text>().text = Langs.Next;
         previous.onClick.AddListener(() => ShowPage(page - 1));
         next.onClick.AddListener(() => ShowPage(page + 1));
-        grid = Body.Find("ItemGrid");
+        preview.onClick.AddListener(() => ShowDetails(selected));
+        minus.onClick.AddListener(() => SetQuantity(quantity - 1));
+        plus.onClick.AddListener(() => SetQuantity(quantity + 1));
+        buy.transform.Find("Label").GetComponent<Text>().text = Langs.Buy;
+        buy.onClick.AddListener(Buy);
         for (int i = 0; i < grid.childCount; i++)
         {
             int slot = i;
-            var card = grid.GetChild(i);
-            card.GetComponent<Button>().onClick.AddListener(() => ShowDetails(offers[FirstIndex + slot]));
-            card.Find("BuyButton").GetComponent<Button>().onClick.AddListener(() => Buy(offers[FirstIndex + slot]));
+            grid.GetChild(i).GetComponent<Button>().onClick.AddListener(() => Select(slot));
         }
     }
 
@@ -40,17 +44,15 @@ public sealed class PanelShop : PanelItemList
         ShowPage(0);
     }
 
-    #region 翻页与购买
     private void ShowPage(int requested)
     {
         int size = grid.childCount;
         int pages = Mathf.Max(1, (offers.Count + size - 1) / size);
         page = Mathf.Clamp(requested, 0, pages - 1);
-        balance.text = Langs.Balance(Inventory.coins);
-        Message.text = offers.Count > 0 ? "" : Langs.EmptyShop;
-        previous.gameObject.SetActive(page > 0);
-        next.gameObject.SetActive(page + 1 < pages);
-        pageText.text = pages > 1 ? Langs.Page(page + 1, pages) : "";
+        balance.text = Inventory.coins.ToString();
+        previous.interactable = page > 0;
+        next.interactable = page + 1 < pages;
+        pageText.text = Langs.Page(page + 1, pages);
         for (int i = 0; i < size; i++)
         {
             var card = grid.GetChild(i);
@@ -58,17 +60,50 @@ public sealed class PanelShop : PanelItemList
             card.gameObject.SetActive(index < offers.Count);
             if (index < offers.Count) RenderCard(card, offers[index]);
         }
+
+        detail.gameObject.SetActive(offers.Count > 0);
+        if (offers.Count > 0) Select(0);
+        else Message.text = Langs.EmptyShop;
     }
 
-    private void Buy(Warehouse.Entry offer)
+    private void Select(int slot)
     {
-        if (!Inventory.Buy(offer, Catalog))
+        selected = offers[FirstIndex + slot];
+        item = selected.Resolve(Catalog);
+        for (int i = 0; i < grid.childCount; i++)
+            grid.GetChild(i).Find("Selection").gameObject.SetActive(i == slot);
+
+        RenderIcon(previewIcon, selected, item);
+        itemName.text = selected.Label(Catalog);
+        category.text = Langs.ShopCategory(item);
+        effect.text = Langs.ShopEffect(selected.type, item);
+        SetQuantity(1);
+    }
+
+    private void SetQuantity(int requested)
+    {
+        int limit = Inventory.PurchaseLimit(selected, item);
+        quantity = Mathf.Clamp(requested, 1, Mathf.Max(1, limit));
+        quantityText.text = quantity.ToString();
+        totalPrice.text = (item.Price * quantity).ToString();
+        int stock = Inventory.Count(selected);
+        owned.text = Langs.Owned(stock);
+        minus.interactable = quantity > 1;
+        plus.interactable = quantity < limit;
+        buy.interactable = limit > 0;
+        Message.text = limit > 0 ? "" : stock == int.MaxValue ? Langs.InventoryFull : Langs.NotEnoughCoins;
+    }
+
+    private void Buy()
+    {
+        int purchased = quantity;
+        if (!Inventory.Buy(selected, Catalog, purchased))
         {
-            Message.text = Langs.NotEnoughCoins;
+            SetQuantity(1);
             return;
         }
-        ShowPage(page);
-        Message.text = Langs.Purchased(offer.Label(Catalog));
+        balance.text = Inventory.coins.ToString();
+        SetQuantity(1);
+        Message.text = Langs.Purchased(selected.Label(Catalog), purchased);
     }
-    #endregion
 }

@@ -75,9 +75,9 @@ public class AdventurerView : MonoBehaviour
         return board && board.PlantGrass(CurrentCell);
     }
 
-    public bool DropItem(ChestCatalog.Item item, string label)
+    public bool DropItem(ChestCatalog.Item item, string label, bool startingItems = false)
     {
-        if (!board || !board.DropItem(item, label, CurrentCell)) return false;
+        if (!board || !board.DropItem(item, label, CurrentCell, startingItems, true)) return false;
         if (item == shovel)
         {
             CancelShovelAction();
@@ -125,6 +125,11 @@ public class AdventurerView : MonoBehaviour
         gridOrigin = worldGridOrigin;
         cellSize = worldCellSize;
         inputCamera = Camera.main;
+        catalog = Resources.Load<ChestCatalog>("ChestCatalog");
+        // 正式关卡只装备本次从仓库带入的铲子，独立测试场景仍可使用预设。
+        shovel = gameBoard ? null : catalog ? catalog.GetShovel(equippedShovelId) ?? catalog.GetShovel(equippedShovelQuality)
+            : new ChestCatalog.Shovel();
+        shovelProgress = new ShovelProgress(level);
     }
 
     private void Start()
@@ -142,10 +147,6 @@ public class AdventurerView : MonoBehaviour
         }
 
         transform.position = CellCenter(cell);
-        catalog = Resources.Load<ChestCatalog>("ChestCatalog");
-        shovel = catalog ? catalog.GetShovel(equippedShovelId) ?? catalog.GetShovel(equippedShovelQuality)
-            : new ChestCatalog.Shovel();
-        shovelProgress = new ShovelProgress(level);
         LeaveScent(cell);
         PlayAnimation("Idle");
     }

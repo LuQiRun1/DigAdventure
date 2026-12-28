@@ -437,7 +437,8 @@ public class DigAdventureGameBoard : MonoBehaviour
         return true;
     }
 
-    public bool DropItem(ChestCatalog.Item item, string label, Vector2Int cell)
+    public bool DropItem(ChestCatalog.Item item, string label, Vector2Int cell,
+        bool startingItems = false, bool alreadyCollected = false)
     {
         if (item == null) return false;
         var prefab = item.WorldPrefab;
@@ -470,7 +471,7 @@ public class DigAdventureGameBoard : MonoBehaviour
         drop.transform.localPosition = new Vector3(cell.x - gridCenter.x, gridCenter.y - cell.y) - centerOffset;
         if (!drop.TryGetComponent<WorldPickup>(out var pickup))
             pickup = drop.AddComponent<WorldPickup>();
-        pickup.SetDroppedItem(item, label);
+        pickup.SetDroppedItem(item, label, startingItems, alreadyCollected);
         if (item is ChestCatalog.Bait bait) pickup.PlaceBait(level, cell, bait, renderer);
         renderer.sortingOrder = RowOrder(cell.y);
         return true;
@@ -505,6 +506,8 @@ public class DigAdventureGameBoard : MonoBehaviour
                 pickup.InitializeChest(quality, sceneryRoot.TransformPoint(center), placement.Contents, placement.Capacity, placement.CapacityCells);
                 break;
             }
+        // 已挖出的宝箱及箱内物品也属于本局风险物品，之后拾取时不再重复登记。
+        if (Panels != null) pickup.RecordDiscovery(Panels.Hub);
         StartCoroutine(PopChest(chest.transform, center - bounds.center * scale, scale));
     }
 

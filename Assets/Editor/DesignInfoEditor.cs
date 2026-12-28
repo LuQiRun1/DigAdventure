@@ -502,7 +502,7 @@ public sealed class DesignInfoEditor : EditorWindow
         {
             string name = type.ToString();
             var item = data.FindProperty(char.ToLowerInvariant(name[0]) + name.Substring(1));
-            DrawItemSettings(item, null);
+            DrawItemSettings(item, null, isLevelKey: type == GameDataConfig.ItemType.Key);
             if (type == GameDataConfig.ItemType.BaitMeat)
             {
                 EditorGUILayout.PropertyField(item.FindPropertyRelative("eatSeconds"), new GUIContent("进食时间（秒）"));
@@ -560,7 +560,8 @@ public sealed class DesignInfoEditor : EditorWindow
     private static readonly string[] ScanPrecisionNames = { "大致范围和数量", "准确网格和数量", "准确网格、数量和品质" };
     private static readonly string[] DigModeNames = { "手动", "自动" };
 
-    private static void DrawItemSettings(SerializedProperty item, GameDataConfig.ItemQuality? fixedQuality)
+    private static void DrawItemSettings(SerializedProperty item, GameDataConfig.ItemQuality? fixedQuality,
+        bool isLevelKey = false)
     {
         EditorGUILayout.PropertyField(item.FindPropertyRelative("previewSprite"), new GUIContent("UI 图标"));
         EditorGUILayout.PropertyField(item.FindPropertyRelative("worldPrefab"), new GUIContent("场景掉落预制体"));
@@ -571,14 +572,19 @@ public sealed class DesignInfoEditor : EditorWindow
             {
                 EditorGUILayout.PrefixLabel(new GUIContent("获取来源", "可多选或不选。商店还要求购买价格大于零。"));
                 var flags = (ChestCatalog.ItemSource)sources.intValue;
-                bool shop = GUILayout.Toggle((flags & ChestCatalog.ItemSource.Shop) != 0, "商店获取");
+                bool shop = !isLevelKey && GUILayout.Toggle((flags & ChestCatalog.ItemSource.Shop) != 0, "商店获取");
                 bool chest = GUILayout.Toggle((flags & ChestCatalog.ItemSource.Chest) != 0, "宝箱获取");
                 sources.intValue = (shop ? (int)ChestCatalog.ItemSource.Shop : 0) |
                     (chest ? (int)ChestCatalog.ItemSource.Chest : 0);
             }
         }
-        EditorGUILayout.PropertyField(item.FindPropertyRelative("price"), new GUIContent("购买价格"));
-        EditorGUILayout.PropertyField(item.FindPropertyRelative("sellPrice"), new GUIContent("出售价格"));
+        if (isLevelKey)
+            EditorGUILayout.HelpBox("每关只有一把钥匙。未勾选宝箱获取时，钥匙出现在入口。通关时消耗，不进入仓库。", MessageType.Info);
+        else
+        {
+            EditorGUILayout.PropertyField(item.FindPropertyRelative("price"), new GUIContent("购买价格"));
+            EditorGUILayout.PropertyField(item.FindPropertyRelative("sellPrice"), new GUIContent("出售价格"));
+        }
         EditorGUILayout.LabelField("同格交互选项", EditorStyles.boldLabel);
         EditorGUILayout.PropertyField(item.FindPropertyRelative("allowPickup"), new GUIContent("拾起"));
         if (fixedQuality.HasValue)

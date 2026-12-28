@@ -3,25 +3,35 @@ using UnityEngine.UI;
 
 public sealed class PanelHomeUI : PanelBase
 {
+    private const float LogoCycleSeconds = 3.2f;
+    private const float LogoScaleIncrease = 0.06f;
+
     private Button start, select;
-    private Text coins, cost, level, message;
+    private Text coins, cost, level;
     private RectTransform top, body;
+    private Transform logo;
+    private Vector3 logoBaseScale;
+    private float logoAnimationStartedAt;
     private BlockEnergy energy;
-    private float hideMessageAt;
     private long lastSecond;
     private DigAdventureGameManager Game => Hub.Game;
 
     protected override void OnInit()
     {
         body = (RectTransform)transform.Find("HomeContent");
+        logo = body.Find("Logo");
+        if (logo) logoBaseScale = logo.localScale;
         top = (RectTransform)transform.Find("top");
         var buttons = top.Find("btns");
         buttons.Find("ButtonSet").GetComponent<Button>().onClick.AddListener(() => ShowPanel(ViewManager.Setting));
         energy = new BlockEnergy(buttons.Find("energy"), OnEnergyClick);
-        coins = buttons.Find("gold/text").GetComponent<Text>();
+        var gold = buttons.Find("gold");
+        coins = gold.Find("text").GetComponent<Text>();
+        gold.GetComponent<Button>().onClick.AddListener(OnGoldClick);
         level = body.Find("SelectLevelButton/LevelText").GetComponent<Text>();
         cost = body.Find("StartButton/EnergyCostText").GetComponent<Text>();
-        message = body.Find("MessageText").GetComponent<Text>();
+        var oldMessage = body.Find("MessageText");
+        if (oldMessage) oldMessage.gameObject.SetActive(false);
         start = body.Find("StartButton").GetComponent<Button>();
         start.transform.Find("Label").GetComponent<Text>().text = Langs.Start;
         start.onClick.AddListener(Game.StartGame);
@@ -30,6 +40,7 @@ public sealed class PanelHomeUI : PanelBase
         select.onClick.AddListener(Game.ShowLevels);
         BindEntry("ShopButton", Langs.Shop, ViewManager.Shop);
         BindEntry("WarehouseButton", Langs.Warehouse, ViewManager.Warehouse);
+        BindEntry("BackpackButton", "背包", ViewManager.HomeBackpack);
     }
 
     private void BindEntry<T>(string path, string label, PanelConfig<T> config) where T : PanelBase
@@ -41,13 +52,18 @@ public sealed class PanelHomeUI : PanelBase
 
     protected override void OnShow()
     {
+        logoAnimationStartedAt = Time.unscaledTime;
         FitTopBar();
         PlayerData.I.OnWarehouseJson += OnWarehouseChanged;
         RefreshCoins();
         Refresh();
     }
 
-    protected override void OnHide() => PlayerData.I.OnWarehouseJson -= OnWarehouseChanged;
+    protected override void OnHide()
+    {
+        PlayerData.I.OnWarehouseJson -= OnWarehouseChanged;
+        if (logo) logo.localScale = logoBaseScale;
+    }
 
     #region 顶栏
     private void OnRectTransformDimensionsChange() => FitTopBar();
@@ -67,26 +83,30 @@ public sealed class PanelHomeUI : PanelBase
     private void OnWarehouseChanged(string _) => RefreshCoins();
 
     private void RefreshCoins() => coins.text = Warehouse.Load().coins.ToString();
+
+    private static void OnGoldClick()
+    {
+        if (!GameConfig.isGm)
+        {
+            // 接入视频后，仅在完整播放的回调中发放金币。
+            Debug.Log("视频");
+            return;
+        }
+        Warehouse.Load().AddCoins(GameConfig.HomeCoinReward);
+    }
     #endregion
 
     internal void Refresh()
     {
-        ShowMessage("");
         RefreshLevel();
         UpdateEnergy(DigAdventureGameManager.Now);
     }
 
     internal void RefreshLevel()
     {
-        select.gameObject.SetActive(GameConfig.isGm);
+        select.gameObject.SetActive(GameConfig.EnableLevelSelection);
         select.interactable = Game.Levels.Count > 0;
         level.text = select.interactable ? Langs.Level(Game.SelectedLevel) : Langs.NoLevel;
-    }
-
-    internal void ShowMessage(string text)
-    {
-        message.text = text;
-        hideMessageAt = 0;
     }
 
     private void OnEnergyClick()
@@ -97,13 +117,18 @@ public sealed class PanelHomeUI : PanelBase
             ShowPanel(ViewManager.Energy);
             return;
         }
-        ShowMessage(Langs.EnergyFull);
-        hideMessageAt = Time.unscaledTime + 2f;
+        Game.ShowToast(Langs.EnergyFull);
     }
 
     private void Update()
     {
-        if (hideMessageAt > 0 && Time.unscaledTime >= hideMessageAt) ShowMessage("");
+        if (logo)
+        {
+            float phase = (Time.unscaledTime - logoAnimationStartedAt) * (2f * Mathf.PI / LogoCycleSeconds);
+            float pulse = (1f - Mathf.Cos(phase)) * 0.5f;
+            logo.localScale = logoBaseScale * (1f + LogoScaleIncrease * pulse);
+        }
+
         long now = DigAdventureGameManager.Now;
         if (now != lastSecond) UpdateEnergy(now);
     }

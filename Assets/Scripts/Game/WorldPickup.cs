@@ -15,11 +15,21 @@ public sealed class WorldPickup : MonoBehaviour
     private static ChestCatalog catalog;
     private ChestCatalog.Item droppedItem;
     private string droppedLabel;
+    internal bool StartingItems { get; private set; }
+    internal bool AlreadyCollected { get; private set; }
+    internal void RecordDiscovery(fightHub hub)
+    {
+        if (AlreadyCollected || !hub) return;
+        hub.RecordAcquired(ItemForPickup, 1);
+        AlreadyCollected = true;
+    }
     public ChestCatalog.Item Settings => droppedItem ?? (catalog ? catalog.GetItem(type, quality) : null);
     public ChestCatalog.Item ItemForPickup => Settings is ChestCatalog.Chest chest
         ? chest.WithContents(savedLoot, savedCapacityCells, savedCapacity) : Settings;
-    public void SetDroppedItem(ChestCatalog.Item item, string label)
+    public void SetDroppedItem(ChestCatalog.Item item, string label, bool startingItems = false, bool alreadyCollected = false)
     {
+        StartingItems = startingItems;
+        AlreadyCollected = alreadyCollected;
         droppedItem = item;
         droppedLabel = label;
         quality = item.Quality;
@@ -104,7 +114,7 @@ public sealed class WorldPickup : MonoBehaviour
             contents = panels.CreatePanel(ViewManager.Chest);
             if (!contents) return;
             contents.InitializeChest(savedCapacity.x > 0 ? savedCapacity : chest.Capacity, savedLoot,
-                savedCapacityCells ?? chest.CapacityCells, backpack);
+                savedCapacityCells ?? chest.CapacityCells, backpack, StartingItems, AlreadyCollected);
         }
         panels.ShowPanel(contents);
     }

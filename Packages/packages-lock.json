@@ -150,6 +150,12 @@
       },
       "url": "https://packages.unity.cn"
     },
+    "com.zhinuo.browser-preview": {
+      "version": "file:com.zhinuo.browser-preview",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {}
+    },
     "com.unity.modules.ai": {
       "version": "1.0.0",
       "depth": 0,

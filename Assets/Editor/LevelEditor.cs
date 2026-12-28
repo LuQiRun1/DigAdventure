@@ -104,12 +104,10 @@ public sealed class LevelEditor : EditorWindow
         ReloadSceneElements();
         ReloadLevels();
         Undo.undoRedoPerformed += OnUndoRedo;
-        GameConfig.SetLevelEditorOpen(true);
     }
 
     private void OnDisable()
     {
-        GameConfig.SetLevelEditorOpen(false);
         FinishElementMove();
         FinishGridStroke();
         Undo.undoRedoPerformed -= OnUndoRedo;

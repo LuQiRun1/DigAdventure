@@ -6,6 +6,7 @@ internal sealed class PanelManager
     private readonly Transform root;
     private readonly Dictionary<string, PanelBase> cache = new Dictionary<string, PanelBase>();
     private readonly List<PanelBase> stack = new List<PanelBase>();
+    private GlobalToast toast;
     internal fightHub Hub { get; }
     internal bool HasPopup => stack.Count > 0;
 
@@ -66,9 +67,28 @@ internal sealed class PanelManager
         else
         {
             CloseTips();
-            panel.transform.SetAsLastSibling();
+            // 常驻主页保持在 PanelRoot 下方，避免返回主页后遮住弹窗。
+            if (panel.transform.parent == root) panel.transform.SetAsLastSibling();
         }
         panel.gameObject.SetActive(true);
+        if (toast) toast.transform.SetAsLastSibling();
+    }
+
+    internal void ShowToast(string message)
+    {
+        if (!root || string.IsNullOrWhiteSpace(message)) return;
+        if (!toast)
+        {
+            var template = Resources.Load<GlobalToast>("Panel/GlobalToast");
+            if (!template)
+            {
+                Debug.LogError("Resources/Panel/GlobalToast 缺少全局提示预制体。", Hub);
+                return;
+            }
+            toast = Object.Instantiate(template, root, false);
+        }
+        toast.transform.SetAsLastSibling();
+        toast.Show(message);
     }
 
     internal void ClosePanel(PanelBase panel) => panel.gameObject.SetActive(false);

@@ -18,6 +18,7 @@ namespace UFrame
     public class PlayerPrefsCheckWindow : EditorWindow
     {
         public static string path = "BawAsset/PlayerPrefs/";
+        private const string ClearOnExitKey = "DigAdventure.ClearPlayerDataOnExit";
         
         public enum PrefType
         {
@@ -56,6 +57,52 @@ namespace UFrame
             myWindow.Show();
         }
 
+        [MenuItem("ZNG/清档", false, 1100)]
+        private static void ConfirmClearPlayerData()
+        {
+            bool playing = EditorApplication.isPlayingOrWillChangePlaymode;
+            string message = (playing ? "将先停止运行，再清空存档。\n\n" : "") +
+                "确定清空本项目的玩家存档吗？关卡进度、体力及恢复计时、金币、仓库物品和出战背包都会被清除。\n\n" +
+                "下次运行将按新玩家初始化。此操作无法撤销。";
+            if (!EditorUtility.DisplayDialog("清档", message, playing ? "停止并清档" : "清档", "取消"))
+                return;
+
+            if (playing)
+            {
+                // 等运行时的仓库和背包退出后再清档，跨脚本域重载保留本次请求。
+                SessionState.SetBool(ClearOnExitKey, true);
+                EditorApplication.ExitPlaymode();
+                return;
+            }
+
+            ClearPlayerData();
+        }
+
+        [InitializeOnLoadMethod]
+        private static void RegisterClearOnExit()
+        {
+            EditorApplication.playModeStateChanged += state =>
+            {
+                if (state != PlayModeStateChange.EnteredEditMode || !SessionState.GetBool(ClearOnExitKey, false))
+                    return;
+
+                SessionState.EraseBool(ClearOnExitKey);
+                ClearPlayerData();
+            };
+        }
+
+        private static void ClearPlayerData()
+        {
+            // 单例首次访问会解析旧存档，先用未加载的实例删除，损坏的存档也能清除。
+            new PlayerData().DeleteAll();
+            PlayerData.I.Load();
+            foreach (var window in Resources.FindObjectsOfTypeAll<PlayerPrefsCheckWindow>())
+            {
+                Analysis(window);
+                window.Repaint();
+            }
+            Debug.Log("已清空玩家存档，下次运行将按新玩家初始化。");
+        }
 
         public static void Analysis(PlayerPrefsCheckWindow myWindow)
         {
@@ -343,12 +390,8 @@ namespace UFrame
                     Analysis(this);
                 }
 
-                if (GL.Button("删除关卡存档") &&
-                    EditorUtility.DisplayDialog("删除关卡存档", "确定要删除已保存的关卡进度？", "删除", "取消"))
-                {
-                    PlayerData.I.DeleteAll();
-                    Analysis(this);
-                }
+                if (GL.Button("清档"))
+                    ConfirmClearPlayerData();
             }
         }
     }
