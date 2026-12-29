@@ -42,6 +42,8 @@ public class DigAdventureGameBoard : MonoBehaviour
     private float mapHeightRatio = 0.6f;
     private Transform backgroundTransform;
     private Vector2 backgroundSize;
+    private Rect backgroundGridRect;
+    private bool hasBackgroundLayout;
     private Camera levelCamera;
     private Vector3 originalCameraPosition;
     private float originalCameraSize;
@@ -122,6 +124,19 @@ public class DigAdventureGameBoard : MonoBehaviour
             return false;
         }
 
+        hasBackgroundLayout = false;
+        if (!string.IsNullOrEmpty(level.BackgroundKey))
+        {
+            var layouts = Resources.Load<BackgroundLayoutCatalog>("BackgroundLayoutCatalog");
+            var entry = layouts ? layouts.FindByKey(level.BackgroundKey) : null;
+            if (entry == null || !entry.sprite || !layouts.TryFit(entry.sprite, level.Width, level.Height, out backgroundGridRect))
+            {
+                Debug.LogError("关卡背景轮廓无效，无法在背景中放置网格。", this);
+                return false;
+            }
+            fightBackground = entry.sprite;
+            hasBackgroundLayout = true;
+        }
         if (!FitGrid(camera)) return false;
         CreateFightBackground();
         if (level.BoarCount > 0 && !boarPrefab)
@@ -371,6 +386,19 @@ public class DigAdventureGameBoard : MonoBehaviour
     private void FitFightBackground(float viewWidth, float minimumHeight)
     {
         if (!backgroundTransform) return;
+        if (hasBackgroundLayout)
+        {
+            // 轮廓和网格使用同一坐标变换，镜头变化不会改变它们的相对位置。
+            float w = level.Width / backgroundGridRect.width;
+            float h = level.Height / backgroundGridRect.height;
+            var imageBounds = fightBackground.bounds;
+            var imageScale = new Vector3(w / imageBounds.size.x, h / imageBounds.size.y, 1f);
+            backgroundTransform.localScale = imageScale;
+            backgroundTransform.localPosition = new Vector3(
+                (0.5f - backgroundGridRect.center.x) * w,
+                (backgroundGridRect.center.y - 0.5f) * h, 0f) - Vector3.Scale(imageBounds.center, imageScale);
+            return;
+        }
         // 按完整地图的格数反推背景尺寸，镜头范围只用于防止露底。
         float width = Mathf.Max(viewWidth, level.Width / Mathf.Clamp(mapWidthRatio, 0.01f, 1f));
         float height = Mathf.Max(minimumHeight, level.Height / Mathf.Clamp(mapHeightRatio, 0.01f, 1f));
@@ -401,9 +429,9 @@ public class DigAdventureGameBoard : MonoBehaviour
         float height = max.y - min.y;
         // 在目标中心两侧各留出半张地图；端点比例则贴边显示一个完整网格。
         float cellSize = Mathf.Min(width / level.Width, height / level.Height);
-        if (screenX > 0f && screenX < 1f)
+        if (!hasBackgroundLayout && screenX > 0f && screenX < 1f)
             cellSize = Mathf.Min(cellSize, 2f * width * Mathf.Min(screenX, 1f - screenX) / level.Width);
-        if (screenY > 0f && screenY < 1f)
+        if (!hasBackgroundLayout && screenY > 0f && screenY < 1f)
             cellSize = Mathf.Min(cellSize, 2f * height * Mathf.Min(screenY, 1f - screenY) / level.Height);
         if (camera.orthographic)
         {
@@ -417,7 +445,8 @@ public class DigAdventureGameBoard : MonoBehaviour
         }
         float halfWidth = Mathf.Min(width, level.Width * cellSize) * 0.5f;
         float halfHeight = Mathf.Min(height, level.Height * cellSize) * 0.5f;
-        transform.position = new Vector3(
+        transform.position = hasBackgroundLayout ? new Vector3((min.x + max.x) * 0.5f,
+            (min.y + max.y) * 0.5f, transform.position.z) : new Vector3(
             Mathf.Clamp(Mathf.Lerp(min.x, max.x, screenX), min.x + halfWidth, max.x - halfWidth),
             Mathf.Clamp(Mathf.Lerp(min.y, max.y, screenY), min.y + halfHeight, max.y - halfHeight),
             transform.position.z);

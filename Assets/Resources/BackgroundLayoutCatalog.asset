@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2496f8de30ca4beb9d1b5a34cf75d280, type: 3}
+  m_Name: BackgroundLayoutCatalog
+  m_EditorClassIdentifier: 
+  entries:
+  - key: "85f3a287f9cab5e46b03240d498bfc6a:\u68EE\u6797\u7A7A\u5730\u80CC\u666F"
+    sprite: {fileID: 21300000, guid: 85f3a287f9cab5e46b03240d498bfc6a, type: 3}
+    outline:
+    - {x: 0.16529493, y: 0.24965708}
+    - {x: 0.25637862, y: 0.14869684}
+    - {x: 0.73155004, y: 0.14759946}
+    - {x: 0.8237311, y: 0.21344309}
+    - {x: 0.8292181, y: 0.7303155}
+    - {x: 0.7194787, y: 0.84224963}
+    - {x: 0.2750343, y: 0.83786017}
+    - {x: 0.14773664, y: 0.72373116}

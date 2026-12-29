@@ -1,6 +1,8 @@
 {
+    "backgroundKey": "",
     "width": 11,
     "height": 14,
+    "missingCellBits": [],
     "sceneElements": [
         {
             "cell": {
@@ -8,7 +10,12 @@
                 "y": 0
             },
             "element": 37,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -18,7 +25,12 @@
                 "y": 0
             },
             "element": 10,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -33,7 +45,12 @@
                 "y": 0
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -43,7 +60,12 @@
                 "y": 0
             },
             "element": 39,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -53,7 +75,12 @@
                 "y": 0
             },
             "element": 38,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -63,7 +90,12 @@
                 "y": 0
             },
             "element": 5,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -78,7 +110,12 @@
                 "y": 0
             },
             "element": 37,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -88,7 +125,12 @@
                 "y": 0
             },
             "element": 36,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -98,7 +140,12 @@
                 "y": 0
             },
             "element": 39,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -108,7 +155,12 @@
                 "y": 0
             },
             "element": 38,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -118,7 +170,12 @@
                 "y": 0
             },
             "element": 5,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -133,7 +190,12 @@
                 "y": 0
             },
             "element": 37,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -143,7 +205,12 @@
                 "y": 0
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -153,7 +220,12 @@
                 "y": 0
             },
             "element": 39,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -163,7 +235,12 @@
                 "y": 0
             },
             "element": 10,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -178,7 +255,12 @@
                 "y": 1
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -188,7 +270,12 @@
                 "y": 1
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -198,7 +285,12 @@
                 "y": 1
             },
             "element": 8,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -213,7 +305,12 @@
                 "y": 1
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -223,7 +320,12 @@
                 "y": 1
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -233,7 +335,12 @@
                 "y": 1
             },
             "element": 36,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -243,7 +350,12 @@
                 "y": 1
             },
             "element": 36,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -253,7 +365,12 @@
                 "y": 1
             },
             "element": 36,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -263,7 +380,12 @@
                 "y": 1
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -273,7 +395,12 @@
                 "y": 1
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -283,7 +410,12 @@
                 "y": 1
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -293,7 +425,12 @@
                 "y": 1
             },
             "element": 8,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -308,7 +445,12 @@
                 "y": 1
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -318,7 +460,12 @@
                 "y": 2
             },
             "element": 39,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -328,7 +475,12 @@
                 "y": 2
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -338,7 +490,12 @@
                 "y": 2
             },
             "element": 33,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -348,7 +505,12 @@
                 "y": 2
             },
             "element": 38,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -358,7 +520,12 @@
                 "y": 2
             },
             "element": 35,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -368,7 +535,12 @@
                 "y": 2
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -378,7 +550,12 @@
                 "y": 2
             },
             "element": 8,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -393,7 +570,12 @@
                 "y": 2
             },
             "element": 33,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -403,7 +585,12 @@
                 "y": 2
             },
             "element": 38,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -413,7 +600,12 @@
                 "y": 2
             },
             "element": 35,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -423,7 +615,12 @@
                 "y": 2
             },
             "element": 36,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -433,7 +630,12 @@
                 "y": 2
             },
             "element": 37,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -443,7 +645,12 @@
                 "y": 3
             },
             "element": 38,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -453,7 +660,12 @@
                 "y": 3
             },
             "element": 21,
-            "scale": 1.55,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.5499999523162842,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -468,7 +680,12 @@
                 "y": 3
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -478,7 +695,12 @@
                 "y": 3
             },
             "element": 34,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -488,7 +710,12 @@
                 "y": 3
             },
             "element": 36,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -498,7 +725,12 @@
                 "y": 3
             },
             "element": 34,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -508,7 +740,12 @@
                 "y": 3
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -518,7 +755,12 @@
                 "y": 3
             },
             "element": 8,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -533,7 +775,12 @@
                 "y": 3
             },
             "element": 34,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -543,7 +790,12 @@
                 "y": 3
             },
             "element": 36,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -553,7 +805,12 @@
                 "y": 3
             },
             "element": 34,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -563,7 +820,12 @@
                 "y": 3
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -573,7 +835,12 @@
                 "y": 3
             },
             "element": 38,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -583,7 +850,12 @@
                 "y": 3
             },
             "element": 21,
-            "scale": 1.55,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.5499999523162842,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -598,7 +870,12 @@
                 "y": 4
             },
             "element": 37,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -608,7 +885,12 @@
                 "y": 4
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -618,7 +900,12 @@
                 "y": 4
             },
             "element": 35,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -628,7 +915,12 @@
                 "y": 4
             },
             "element": 38,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -638,7 +930,12 @@
                 "y": 4
             },
             "element": 37,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -648,7 +945,12 @@
                 "y": 4
             },
             "element": 10,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -663,7 +965,12 @@
                 "y": 4
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -673,7 +980,12 @@
                 "y": 4
             },
             "element": 10,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -688,7 +1000,12 @@
                 "y": 4
             },
             "element": 39,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -698,7 +1015,12 @@
                 "y": 4
             },
             "element": 10,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -713,7 +1035,12 @@
                 "y": 4
             },
             "element": 38,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -723,7 +1050,12 @@
                 "y": 4
             },
             "element": 33,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -733,7 +1065,12 @@
                 "y": 4
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -743,7 +1080,12 @@
                 "y": 4
             },
             "element": 39,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -753,7 +1095,12 @@
                 "y": 5
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -763,7 +1110,12 @@
                 "y": 5
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -773,7 +1125,12 @@
                 "y": 5
             },
             "element": 8,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -788,7 +1145,12 @@
                 "y": 5
             },
             "element": 36,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -798,7 +1160,12 @@
                 "y": 5
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -808,7 +1175,12 @@
                 "y": 5
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -818,7 +1190,12 @@
                 "y": 5
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -828,7 +1205,12 @@
                 "y": 5
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -838,7 +1220,12 @@
                 "y": 5
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -848,7 +1235,12 @@
                 "y": 5
             },
             "element": 36,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -858,7 +1250,12 @@
                 "y": 5
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -868,7 +1265,12 @@
                 "y": 5
             },
             "element": 8,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -883,7 +1285,12 @@
                 "y": 5
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -893,7 +1300,12 @@
                 "y": 6
             },
             "element": 39,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -903,7 +1315,12 @@
                 "y": 6
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -913,7 +1330,12 @@
                 "y": 6
             },
             "element": 33,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -923,7 +1345,12 @@
                 "y": 6
             },
             "element": 34,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -933,7 +1360,12 @@
                 "y": 6
             },
             "element": 35,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -943,7 +1375,12 @@
                 "y": 6
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -953,7 +1390,12 @@
                 "y": 6
             },
             "element": 5,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -968,7 +1410,12 @@
                 "y": 6
             },
             "element": 33,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -978,7 +1425,12 @@
                 "y": 6
             },
             "element": 34,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -988,7 +1440,12 @@
                 "y": 6
             },
             "element": 35,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -998,7 +1455,12 @@
                 "y": 6
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1008,7 +1470,12 @@
                 "y": 6
             },
             "element": 37,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1018,7 +1485,12 @@
                 "y": 7
             },
             "element": 38,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1028,7 +1500,12 @@
                 "y": 7
             },
             "element": 10,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -1043,7 +1520,12 @@
                 "y": 7
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1053,7 +1535,12 @@
                 "y": 7
             },
             "element": 21,
-            "scale": 1.55,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.5499999523162842,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -1068,7 +1555,12 @@
                 "y": 7
             },
             "element": 38,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1078,7 +1570,12 @@
                 "y": 7
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1088,7 +1585,12 @@
                 "y": 7
             },
             "element": 34,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1098,7 +1600,12 @@
                 "y": 7
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1108,7 +1615,12 @@
                 "y": 7
             },
             "element": 34,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1118,7 +1630,12 @@
                 "y": 7
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1128,7 +1645,12 @@
                 "y": 7
             },
             "element": 38,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1138,7 +1660,12 @@
                 "y": 7
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1148,7 +1675,12 @@
                 "y": 7
             },
             "element": 21,
-            "scale": 1.55,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.5499999523162842,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -1163,7 +1695,12 @@
                 "y": 7
             },
             "element": 38,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1173,7 +1710,12 @@
                 "y": 7
             },
             "element": 10,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -1188,7 +1730,12 @@
                 "y": 8
             },
             "element": 37,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1198,7 +1745,12 @@
                 "y": 8
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1208,7 +1760,12 @@
                 "y": 8
             },
             "element": 39,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1218,7 +1775,12 @@
                 "y": 8
             },
             "element": 38,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1228,7 +1790,12 @@
                 "y": 8
             },
             "element": 8,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -1243,7 +1810,12 @@
                 "y": 8
             },
             "element": 33,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1253,7 +1825,12 @@
                 "y": 8
             },
             "element": 36,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1263,7 +1840,12 @@
                 "y": 8
             },
             "element": 35,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1273,7 +1855,12 @@
                 "y": 8
             },
             "element": 38,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1283,7 +1870,12 @@
                 "y": 8
             },
             "element": 8,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -1298,7 +1890,12 @@
                 "y": 8
             },
             "element": 37,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1308,7 +1905,12 @@
                 "y": 8
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1318,7 +1920,12 @@
                 "y": 8
             },
             "element": 39,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1328,7 +1935,12 @@
                 "y": 9
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1338,7 +1950,12 @@
                 "y": 9
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1348,7 +1965,12 @@
                 "y": 9
             },
             "element": 36,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1358,7 +1980,12 @@
                 "y": 9
             },
             "element": 36,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1368,7 +1995,12 @@
                 "y": 9
             },
             "element": 36,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1378,7 +2010,12 @@
                 "y": 9
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1388,7 +2025,12 @@
                 "y": 9
             },
             "element": 36,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1398,7 +2040,12 @@
                 "y": 9
             },
             "element": 36,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1408,7 +2055,12 @@
                 "y": 9
             },
             "element": 36,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1418,7 +2070,12 @@
                 "y": 9
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1428,7 +2085,12 @@
                 "y": 9
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1438,7 +2100,12 @@
                 "y": 10
             },
             "element": 39,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1448,7 +2115,12 @@
                 "y": 10
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1458,7 +2130,12 @@
                 "y": 10
             },
             "element": 5,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -1473,7 +2150,12 @@
                 "y": 10
             },
             "element": 33,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1483,7 +2165,12 @@
                 "y": 10
             },
             "element": 38,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1493,7 +2180,12 @@
                 "y": 10
             },
             "element": 39,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1503,7 +2195,12 @@
                 "y": 10
             },
             "element": 10,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -1518,7 +2215,12 @@
                 "y": 10
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1528,7 +2230,12 @@
                 "y": 10
             },
             "element": 10,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -1543,7 +2250,12 @@
                 "y": 10
             },
             "element": 37,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1553,7 +2265,12 @@
                 "y": 10
             },
             "element": 10,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -1568,7 +2285,12 @@
                 "y": 10
             },
             "element": 38,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1578,7 +2300,12 @@
                 "y": 10
             },
             "element": 35,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1588,7 +2315,12 @@
                 "y": 10
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1598,7 +2330,12 @@
                 "y": 10
             },
             "element": 5,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -1613,7 +2350,12 @@
                 "y": 10
             },
             "element": 37,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1623,7 +2365,12 @@
                 "y": 11
             },
             "element": 38,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1633,7 +2380,12 @@
                 "y": 11
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1643,7 +2395,12 @@
                 "y": 11
             },
             "element": 34,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1653,7 +2410,12 @@
                 "y": 11
             },
             "element": 36,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1663,7 +2425,12 @@
                 "y": 11
             },
             "element": 34,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1673,7 +2440,12 @@
                 "y": 11
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1683,7 +2455,12 @@
                 "y": 11
             },
             "element": 5,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -1698,7 +2475,12 @@
                 "y": 11
             },
             "element": 34,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1708,7 +2490,12 @@
                 "y": 11
             },
             "element": 36,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1718,7 +2505,12 @@
                 "y": 11
             },
             "element": 34,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1728,7 +2520,12 @@
                 "y": 11
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1738,7 +2535,12 @@
                 "y": 11
             },
             "element": 38,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1748,7 +2550,12 @@
                 "y": 12
             },
             "element": 37,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1758,7 +2565,12 @@
                 "y": 12
             },
             "element": 10,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -1773,7 +2585,12 @@
                 "y": 12
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1783,7 +2600,12 @@
                 "y": 12
             },
             "element": 8,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -1798,7 +2620,12 @@
                 "y": 12
             },
             "element": 39,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1808,7 +2635,12 @@
                 "y": 12
             },
             "element": 38,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1818,7 +2650,12 @@
                 "y": 12
             },
             "element": 33,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1828,7 +2665,12 @@
                 "y": 12
             },
             "element": 36,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1838,7 +2680,12 @@
                 "y": 12
             },
             "element": 35,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1848,7 +2695,12 @@
                 "y": 12
             },
             "element": 38,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1858,7 +2710,12 @@
                 "y": 12
             },
             "element": 37,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1868,7 +2725,12 @@
                 "y": 12
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1878,7 +2740,12 @@
                 "y": 12
             },
             "element": 8,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -1893,7 +2760,12 @@
                 "y": 12
             },
             "element": 39,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1903,7 +2775,12 @@
                 "y": 12
             },
             "element": 10,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -1918,7 +2795,12 @@
                 "y": 13
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1928,7 +2810,12 @@
                 "y": 13
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1938,7 +2825,12 @@
                 "y": 13
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1948,7 +2840,12 @@
                 "y": 13
             },
             "element": 5,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -1963,7 +2860,12 @@
                 "y": 13
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1973,7 +2875,12 @@
                 "y": 13
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1983,7 +2890,12 @@
                 "y": 13
             },
             "element": 36,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -1993,7 +2905,12 @@
                 "y": 13
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -2003,7 +2920,12 @@
                 "y": 13
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -2013,7 +2935,12 @@
                 "y": 13
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -2023,7 +2950,12 @@
                 "y": 13
             },
             "element": 5,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": true,
             "occupiedCells": [
                 {
@@ -2038,7 +2970,12 @@
                 "y": 13
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
             "occupiedCells": []
         },
@@ -2048,13 +2985,4492 @@
                 "y": 13
             },
             "element": 40,
-            "scale": 1,
+            "positionOffset": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "autoSeam": false,
+            "scale": 1.0,
             "hasBakedOccupancy": false,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 0
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.052481114864349368
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 0,
+                "y": 1
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": -0.14493870735168458,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 0,
+                "y": 1
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": 0.23048290610313416,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 1
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.25240278244018557,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 1
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": 0.15235912799835206,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 3,
+                "y": 0
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.13863803446292878
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 3,
+                "y": 1
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": -0.248063325881958,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 3,
+                "y": 1
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": 0.23948240280151368,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 7,
+                "y": 0
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.32165461778640749
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 7,
+                "y": 0
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.26153862476348879
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 1
+            },
+            "element": 1013,
+            "positionOffset": {
+                "x": -0.005621433258056641,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 7,
+                "y": 1
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": 0.1353445053100586,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 0
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.35589900612831118
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 0
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.32472097873687746
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 8,
+                "y": 1
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.32186269760131838,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 8,
+                "y": 1
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": 0.22382068634033204,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 10,
+                "y": 0
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.17988920211791993
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 1
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.23404502868652345,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 1
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": 0.2934865951538086,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 10,
+                "y": 1
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": -0.3677330017089844,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 10,
+                "y": 1
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": 0.3195676803588867,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 0,
+                "y": 2
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": 0.06242719292640686,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 2
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": -0.32524245977401736,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 2
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": 0.2669614553451538,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 2,
+                "y": 2
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": 0.13847565650939942,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 3,
+                "y": 2
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.1807708740234375,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 1
+            },
+            "element": 1012,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.32050979137420657
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 1
+            },
+            "element": 1015,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.25750482082366946
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 4,
+                "y": 2
+            },
+            "element": 1013,
+            "positionOffset": {
+                "x": 0.24924659729003907,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 1
+            },
+            "element": 1014,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.1390451192855835
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 1
+            },
+            "element": 1012,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.2486562728881836
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 2
+            },
+            "element": 1012,
+            "positionOffset": {
+                "x": -0.13504457473754884,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 2
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": 0.17086124420166017,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 7,
+                "y": 1
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.21345806121826173
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 2
+            },
+            "element": 1015,
+            "positionOffset": {
+                "x": -0.10997438430786133,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 8,
+                "y": 1
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.16538405418395997
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 1
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.15054023265838624
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 10,
+                "y": 2
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": -0.22327709197998048,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 2
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.06502127647399903
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 0,
+                "y": 3
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": -0.2671789526939392,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 0,
+                "y": 3
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": 0.14146655797958375,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 2,
+                "y": 2
+            },
+            "element": 1012,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.2405850887298584
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 3
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": -0.1429750919342041,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 2,
+                "y": 3
+            },
+            "element": 1014,
+            "positionOffset": {
+                "x": -0.26696324348449709,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 2,
+                "y": 3
+            },
+            "element": 1014,
+            "positionOffset": {
+                "x": 0.12619853019714356,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 4,
+                "y": 2
+            },
+            "element": 1012,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.19336414337158204
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 3,
+                "y": 3
+            },
+            "element": 1012,
+            "positionOffset": {
+                "x": -0.29767560958862307,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 3,
+                "y": 3
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": 0.19440627098083497,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 3
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.20315837860107423,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 3
+            },
+            "element": 1012,
+            "positionOffset": {
+                "x": -0.3655252456665039,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 3
+            },
+            "element": 1014,
+            "positionOffset": {
+                "x": 0.20525503158569337,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 8,
+                "y": 2
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.21338152885437013
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 8,
+                "y": 2
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.14288043975830079
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 7,
+                "y": 3
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.266359806060791,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 7,
+                "y": 3
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": 0.1337900161743164,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 2
+            },
+            "element": 1014,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.23447489738464356
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 2
+            },
+            "element": 1014,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.2079932689666748
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 8,
+                "y": 3
+            },
+            "element": 1013,
+            "positionOffset": {
+                "x": 0.13782310485839845,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 3
+            },
+            "element": 1014,
+            "positionOffset": {
+                "x": -0.1338815689086914,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 3
+            },
+            "element": 1014,
+            "positionOffset": {
+                "x": 0.3496742248535156,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 10,
+                "y": 3
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.04992389678955078,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 2,
+                "y": 3
+            },
+            "element": 1014,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.21929621696472169
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 2,
+                "y": 3
+            },
+            "element": 1013,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.22380876541137696
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 4
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.174984872341156,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 4
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": 0.2726863622665405,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 4,
+                "y": 3
+            },
+            "element": 1012,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.3087139129638672
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 4,
+                "y": 3
+            },
+            "element": 1013,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.3337249755859375
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 3,
+                "y": 4
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.0652923583984375,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 4
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": -0.17911052703857423,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 4
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": 0.34992218017578127,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 7,
+                "y": 3
+            },
+            "element": 1012,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.1610243320465088
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 4
+            },
+            "element": 1014,
+            "positionOffset": {
+                "x": 0.1973257064819336,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 7,
+                "y": 4
+            },
+            "element": 1014,
+            "positionOffset": {
+                "x": 0.13667678833007813,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 8,
+                "y": 4
+            },
+            "element": 1013,
+            "positionOffset": {
+                "x": -0.32570695877075198,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 8,
+                "y": 4
+            },
+            "element": 1015,
+            "positionOffset": {
+                "x": 0.20931625366210938,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 4
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.20019197463989259
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 0,
+                "y": 5
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.35059431195259097,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 0,
+                "y": 5
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": 0.18950246274471284,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 2,
+                "y": 4
+            },
+            "element": 1014,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.16109132766723634
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 2,
+                "y": 5
+            },
+            "element": 1015,
+            "positionOffset": {
+                "x": -0.3167787790298462,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 2,
+                "y": 5
+            },
+            "element": 1014,
+            "positionOffset": {
+                "x": 0.3353147506713867,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 3,
+                "y": 5
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.2587733268737793,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 3,
+                "y": 5
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": 0.3139364719390869,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 4
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.12681198120117188
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 5
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": -0.34723424911499026,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 5
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": 0.17910432815551759,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 7,
+                "y": 4
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.047690391540527347
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 5
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.2192063331604004,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 5
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": 0.3479452133178711,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 8,
+                "y": 4
+            },
+            "element": 1013,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.22804737091064454
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 8,
+                "y": 4
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.20972824096679688
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 7,
+                "y": 5
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.2706747055053711,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 7,
+                "y": 5
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": 0.19469738006591798,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 8,
+                "y": 5
+            },
+            "element": 1015,
+            "positionOffset": {
+                "x": -0.3118128776550293,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 8,
+                "y": 5
+            },
+            "element": 1015,
+            "positionOffset": {
+                "x": 0.17535972595214845,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 10,
+                "y": 4
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.21207880973815919
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 10,
+                "y": 4
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.23734092712402345
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 5
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": 0.12469100952148438,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 10,
+                "y": 5
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.29333019256591799,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 10,
+                "y": 5
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": 0.22075653076171876,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 5
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.2764592170715332
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 5
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.2653169631958008
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 2,
+                "y": 5
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.3322000503540039
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 2,
+                "y": 5
+            },
+            "element": 1013,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.2761244773864746
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 3,
+                "y": 5
+            },
+            "element": 1014,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.2825803756713867
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 3,
+                "y": 5
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.1689620018005371
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 2,
+                "y": 6
+            },
+            "element": 1013,
+            "positionOffset": {
+                "x": -0.31777751445770266,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 2,
+                "y": 6
+            },
+            "element": 1015,
+            "positionOffset": {
+                "x": 0.20460867881774903,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 4,
+                "y": 5
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.18953752517700196
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 4,
+                "y": 5
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.2808527946472168
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 5
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.03597211837768555
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 4,
+                "y": 6
+            },
+            "element": 1014,
+            "positionOffset": {
+                "x": -0.31838464736938479,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 4,
+                "y": 6
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": 0.28707122802734377,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 6
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.1702260971069336,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 6
+            },
+            "element": 1015,
+            "positionOffset": {
+                "x": -0.07144737243652344,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 7,
+                "y": 6
+            },
+            "element": 1013,
+            "positionOffset": {
+                "x": -0.18086528778076173,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 7,
+                "y": 6
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": 0.23984336853027345,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 5
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.3499932289123535
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 5
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.1695103645324707
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 6
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": -0.10548973083496094,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 6
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.16463756561279298
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 0,
+                "y": 7
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": -0.0882943868637085,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 2,
+                "y": 6
+            },
+            "element": 1012,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.3510298728942871
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 2,
+                "y": 6
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.1654677391052246
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 7
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": 0.10209536552429199,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 3,
+                "y": 6
+            },
+            "element": 1012,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.299314022064209
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 3,
+                "y": 6
+            },
+            "element": 1013,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.21698379516601563
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 2,
+                "y": 7
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": 0.22341012954711915,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 6
+            },
+            "element": 1012,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.13769960403442384
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 6
+            },
+            "element": 1015,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.2908210754394531
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 6
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.3268265724182129
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 6
+            },
+            "element": 1014,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.3697071075439453
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 7
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": 0.16402006149291993,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 7
+            },
+            "element": 1013,
+            "positionOffset": {
+                "x": -0.2498149871826172,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 7
+            },
+            "element": 1013,
+            "positionOffset": {
+                "x": 0.21429967880249024,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 8,
+                "y": 6
+            },
+            "element": 1012,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.15935516357421876
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 8,
+                "y": 7
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.12834882736206056,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 10,
+                "y": 6
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.005457878112792969
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 7
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.17609310150146485
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 7
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.37070369720458987
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 2,
+                "y": 7
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.13549566268920899
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 8
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.19422829151153565,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 8
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": 0.31714391708374026,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 4,
+                "y": 7
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.24926185607910157
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 3,
+                "y": 8
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": -0.10163426399230957,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 4,
+                "y": 8
+            },
+            "element": 1014,
+            "positionOffset": {
+                "x": -0.19094634056091309,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 4,
+                "y": 8
+            },
+            "element": 1012,
+            "positionOffset": {
+                "x": 0.1892690658569336,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 7
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.26807546615600588
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 7
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.2874116897583008
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 8
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": -0.25302934646606448,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 8
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": 0.16152095794677735,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 7,
+                "y": 7
+            },
+            "element": 1012,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.2679414749145508
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 7,
+                "y": 7
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.22656822204589845
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 8
+            },
+            "element": 1015,
+            "positionOffset": {
+                "x": 0.23825788497924806,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 8,
+                "y": 7
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.08685302734375
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 7,
+                "y": 8
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": 0.10349225997924805,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 8,
+                "y": 8
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.15294313430786134,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 8,
+                "y": 8
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": 0.3634004592895508,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 8
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": -0.058791160583496097,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 10,
+                "y": 8
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": 0.11175251007080078,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 8
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.036093711853027347
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 9
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": -0.35911792516708376,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 9
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": 0.3734828233718872,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 3,
+                "y": 8
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.048705101013183597
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 2,
+                "y": 9
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": -0.20348858833312989,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 2,
+                "y": 9
+            },
+            "element": 1013,
+            "positionOffset": {
+                "x": 0.294586181640625,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 4,
+                "y": 8
+            },
+            "element": 1012,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.13440179824829102
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 3,
+                "y": 9
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": 0.02520275115966797,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 8
+            },
+            "element": 1014,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.30283212661743166
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 8
+            },
+            "element": 1013,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.22284793853759767
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 4,
+                "y": 9
+            },
+            "element": 1013,
+            "positionOffset": {
+                "x": -0.2646057605743408,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 4,
+                "y": 9
+            },
+            "element": 1013,
+            "positionOffset": {
+                "x": 0.27262306213378909,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 9
+            },
+            "element": 1015,
+            "positionOffset": {
+                "x": -0.22060918807983399,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 9
+            },
+            "element": 1014,
+            "positionOffset": {
+                "x": 0.3705406188964844,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 8,
+                "y": 8
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.20787525177001954
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 8,
+                "y": 9
+            },
+            "element": 1012,
+            "positionOffset": {
+                "x": 0.020793914794921876,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 10,
+                "y": 8
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.16565990447998048
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 9
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": -0.19127368927001954,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 10,
+                "y": 9
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.28675174713134768,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 10,
+                "y": 9
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": 0.22149085998535157,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 0,
+                "y": 10
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": -0.363436758518219,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 0,
+                "y": 10
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": 0.16236770153045655,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 10
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": -0.18442440032958985,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 10
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": 0.2546193599700928,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 3,
+                "y": 9
+            },
+            "element": 1013,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.1551980972290039
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 2,
+                "y": 10
+            },
+            "element": 1014,
+            "positionOffset": {
+                "x": 0.0016074180603027344,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 3,
+                "y": 10
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.28415536880493166,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 3,
+                "y": 10
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": 0.3701038360595703,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 9
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.19345378875732423
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 4,
+                "y": 10
+            },
+            "element": 1014,
+            "positionOffset": {
+                "x": -0.03341245651245117,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 9
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.2614288330078125
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 9
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.3524169921875
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 10
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.2265758514404297,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 10
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": 0.1866154670715332,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 7,
+                "y": 9
+            },
+            "element": 1012,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.10291290283203125
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 8,
+                "y": 9
+            },
+            "element": 1013,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.15006065368652345
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 9
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.2035226821899414
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 9
+            },
+            "element": 1015,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.23436355590820313
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 8,
+                "y": 10
+            },
+            "element": 1013,
+            "positionOffset": {
+                "x": 0.052974700927734378,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 10
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.23741722106933595
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 0,
+                "y": 11
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": 0.17634138464927674,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 2,
+                "y": 10
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.1283740997314453
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 11
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": 0.06360852718353272,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 3,
+                "y": 10
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.11798954010009766
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 2,
+                "y": 11
+            },
+            "element": 1013,
+            "positionOffset": {
+                "x": 0.22122502326965333,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 4,
+                "y": 10
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.150909423828125
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 4,
+                "y": 10
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.3406257629394531
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 3,
+                "y": 11
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.3725252151489258,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 3,
+                "y": 11
+            },
+            "element": 1015,
+            "positionOffset": {
+                "x": 0.2517585754394531,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 10
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.11519336700439453
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 4,
+                "y": 11
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": 0.2259516716003418,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 11
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": -0.1968550682067871,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 11
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": 0.19197654724121095,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 7,
+                "y": 10
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.22630691528320313
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 7,
+                "y": 10
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.3577747344970703
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 8,
+                "y": 10
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.24152851104736329
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 8,
+                "y": 10
+            },
+            "element": 1015,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.3133544921875
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 7,
+                "y": 11
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": 0.08990287780761719,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 10
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.12850475311279298
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 8,
+                "y": 11
+            },
+            "element": 1012,
+            "positionOffset": {
+                "x": 0.08076190948486328,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 10,
+                "y": 10
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.17798709869384767
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 11
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": -0.2877206802368164,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 11
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": 0.23854923248291017,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 0,
+                "y": 12
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": 0.17348656058311463,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 12
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.3216930627822876,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 12
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": 0.2614222764968872,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 3,
+                "y": 11
+            },
+            "element": 1012,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.06198692321777344
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 2,
+                "y": 12
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.3202580213546753,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 2,
+                "y": 12
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": 0.20683979988098145,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 4,
+                "y": 11
+            },
+            "element": 1014,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.11343193054199219
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 11
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.18093299865722657
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 4,
+                "y": 12
+            },
+            "element": 1013,
+            "positionOffset": {
+                "x": 0.16549301147460938,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 11
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.23969078063964845
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 11
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.31334877014160159
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 12
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": -0.07168912887573242,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 7,
+                "y": 11
+            },
+            "element": 1014,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.19617462158203126
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 12
+            },
+            "element": 1012,
+            "positionOffset": {
+                "x": -0.19796991348266602,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 12
+            },
+            "element": 1013,
+            "positionOffset": {
+                "x": 0.3180551528930664,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 8,
+                "y": 11
+            },
+            "element": 1013,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.1824789047241211
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 8,
+                "y": 11
+            },
+            "element": 1014,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.3420677185058594
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 7,
+                "y": 12
+            },
+            "element": 1014,
+            "positionOffset": {
+                "x": -0.22076416015625,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 7,
+                "y": 12
+            },
+            "element": 1012,
+            "positionOffset": {
+                "x": 0.1733393669128418,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 11
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.04674530029296875
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 10,
+                "y": 11
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.3165102005004883
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 10,
+                "y": 11
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.27635955810546877
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 12
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.32492923736572268,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 12
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": 0.1781463623046875,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 12
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.1274118423461914
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 0,
+                "y": 13
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.21164928376674653,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 0,
+                "y": 13
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": 0.15863019227981568,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 2,
+                "y": 12
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.13110923767089845
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 2,
+                "y": 12
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.31656646728515627
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 3,
+                "y": 12
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.026531219482421876
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 2,
+                "y": 13
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": -0.358079195022583,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 2,
+                "y": 13
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": 0.18460464477539063,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 12
+            },
+            "element": 1015,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.23845958709716798
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 12
+            },
+            "element": 1012,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.13767719268798829
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 13
+            },
+            "element": 1014,
+            "positionOffset": {
+                "x": -0.3157944679260254,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 13
+            },
+            "element": 1013,
+            "positionOffset": {
+                "x": 0.2465658187866211,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 13
+            },
+            "element": 1014,
+            "positionOffset": {
+                "x": -0.22895431518554688,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 13
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": 0.16631364822387696,
+                "y": -0.5
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 8,
+                "y": 12
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.1884479522705078
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 12
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.24478912353515626
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 10,
+                "y": 12
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.32532215118408205
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 10,
+                "y": 12
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.3643522262573242
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 13
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.15748023986816407
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 13
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.31777381896972659
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 2,
+                "y": 13
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.20063400268554688
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 2,
+                "y": 13
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.33087730407714846
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 3,
+                "y": 13
+            },
+            "element": 1010,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.1810903549194336
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 3,
+                "y": 13
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.30661487579345705
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 4,
+                "y": 13
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.18375492095947267
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 4,
+                "y": 13
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.18749046325683595
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 13
+            },
+            "element": 1014,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.08255290985107422
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 13
+            },
+            "element": 1014,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.2794313430786133
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 13
+            },
+            "element": 1013,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.3294076919555664
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 7,
+                "y": 13
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.22164440155029298
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 7,
+                "y": 13
+            },
+            "element": 1011,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.1519012451171875
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 13
+            },
+            "element": 1009,
+            "positionOffset": {
+                "x": -0.5,
+                "y": -0.22899436950683595
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
+            "occupiedCells": []
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 13
+            },
+            "element": 1008,
+            "positionOffset": {
+                "x": -0.5,
+                "y": 0.29927921295166018
+            },
+            "autoSeam": true,
+            "scale": 0.30000001192092898,
+            "hasBakedOccupancy": true,
             "occupiedCells": []
         }
     ],
-    "manualOccupancy": [],
+    "manualOccupancy": [
+        {
+            "cell": {
+                "x": 0,
+                "y": 0
+            },
+            "blocked": true,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 1
+            },
+            "blocked": true,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 2
+            },
+            "blocked": true,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 3
+            },
+            "blocked": true,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 4
+            },
+            "blocked": true,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 4,
+                "y": 4
+            },
+            "blocked": true,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 4
+            },
+            "blocked": true,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 1
+            },
+            "blocked": true,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 10,
+                "y": 0
+            },
+            "blocked": true,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 10,
+                "y": 3
+            },
+            "blocked": true,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 10,
+                "y": 7
+            },
+            "blocked": true,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 7
+            },
+            "blocked": true,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 10,
+                "y": 12
+            },
+            "blocked": true,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 12
+            },
+            "blocked": true,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 6,
+                "y": 10
+            },
+            "blocked": true,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 10
+            },
+            "blocked": true,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 4,
+                "y": 10
+            },
+            "blocked": true,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 0,
+                "y": 12
+            },
+            "blocked": true,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 12
+            },
+            "blocked": true,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 7
+            },
+            "blocked": true,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 0,
+                "y": 7
+            },
+            "blocked": true,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 0,
+                "y": 3
+            },
+            "blocked": true,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 3,
+                "y": 0
+            },
+            "blocked": false,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 7,
+                "y": 0
+            },
+            "blocked": false,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 6
+            },
+            "blocked": false,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 10
+            },
+            "blocked": false,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 5,
+                "y": 11
+            },
+            "blocked": false,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 10
+            },
+            "blocked": false,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 2,
+                "y": 13
+            },
+            "blocked": false,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 8,
+                "y": 13
+            },
+            "blocked": false,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 3,
+                "y": 8
+            },
+            "blocked": true,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 7,
+                "y": 8
+            },
+            "blocked": true,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 1,
+                "y": 5
+            },
+            "blocked": true,
+            "blocksSight": true
+        },
+        {
+            "cell": {
+                "x": 9,
+                "y": 5
+            },
+            "blocked": true,
+            "blocksSight": true
+        }
+    ],
     "blockedEdges": [],
+    "sightEdges": [],
     "slimeCount": 0,
     "wolfCount": 1,
     "chestCounts": [
@@ -2579,6 +7995,8 @@
     },
     "entranceDoor": 51,
     "exitDoor": 51,
-    "entranceScale": 1.4049279689788818,
-    "exitScale": 1.4049279689788818
+    "entranceScale": 1.4049279689788819,
+    "exitScale": 1.4049279689788819,
+    "seamMinimum": 0,
+    "seamMaximum": 2
 }

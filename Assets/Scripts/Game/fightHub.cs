@@ -18,6 +18,7 @@ public class fightHub : MonoBehaviour
     internal DigAdventureGameManager Game { get; private set; }
     private DigAdventureGameBoard board;
     private ChestCatalog itemCatalog;
+    private MonsterPatrolView[] introductionMonsters;
     private readonly RunSettlement settlement = new RunSettlement();
     internal bool CanLeave => isActiveAndEnabled && !panels.HasPopup && Adventurer &&
         board.IsExitCell(Adventurer.CurrentCell) && itemCatalog &&
@@ -73,12 +74,14 @@ public class fightHub : MonoBehaviour
 
     private void LateUpdate()
     {
+        CheckMonsterIntroductions();
         var player = Adventurer;
         if (pad) pad.SetDigProgress(player && !HasPopup ? player.PadDigProgress : 0f);
     }
 
     internal void BeginFight(DigAdventureGameBoard current, int level)
     {
+        introductionMonsters = current.GetComponentsInChildren<MonsterPatrolView>();
         board = current;
         settlement.Clear();
         board.Panels = panels;
@@ -110,6 +113,7 @@ public class fightHub : MonoBehaviour
 
     internal void EndFight(bool completed, List<Warehouse.Entry> gained, List<Warehouse.Entry> consumed)
     {
+        introductionMonsters = null;
         if (completed && board)
         {
             consumed.AddRange(settlement.Consumed);
@@ -164,6 +168,29 @@ public class fightHub : MonoBehaviour
     public void OnTaskClick()
     {
         if (!panels.HasPopup) panels.ShowPanel(ViewManager.Task);
+    }
+
+    private void CheckMonsterIntroductions()
+    {
+        if (!board || panels.HasPopup || Time.timeScale <= 0f || introductionMonsters == null) return;
+        Camera camera = Camera.main;
+        if (!camera) return;
+        Vector2 limits = PlayAreaY;
+        foreach (var monster in introductionMonsters)
+        {
+            if (!monster || !monster.isActiveAndEnabled || !monster.IntroductionIllustration ||
+                PlayerPrefs.GetInt(monster.IntroductionKey, 0) != 0) continue;
+            var renderer = monster.GetComponent<SpriteRenderer>();
+            if (!renderer || !renderer.enabled) continue;
+            Bounds bounds = renderer.bounds;
+            Vector3 min = camera.WorldToViewportPoint(bounds.min);
+            Vector3 max = camera.WorldToViewportPoint(bounds.max);
+            if (max.z < camera.nearClipPlane || min.z > camera.farClipPlane ||
+                max.x < 0f || min.x > 1f || max.y < limits.x || min.y > limits.y) continue;
+            var panel = panels.GetPanel(ViewManager.MonsterIntro);
+            if (panel) panel.ShowMonster(monster);
+            return;
+        }
     }
 
     private void Update()

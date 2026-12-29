@@ -190,7 +190,12 @@ public class AdventurerView : MonoBehaviour
         digOnArrival = false;
         if (shouldDig && TryStartDig())
             return;
-        PlayAnimation("Idle");
+        if (responsivePadTurning && padDirection != Vector2Int.zero && !IsPopupOpen)
+        {
+            facing = padDirection;
+            PlayAnimation("Move");
+        }
+        else PlayAnimation("Idle");
     }
 
     public bool TryEquipShovel(ItemQuality quality)
@@ -363,7 +368,12 @@ public class AdventurerView : MonoBehaviour
     private bool IsPopupOpen => board && board.Panels != null && board.Panels.HasPopup;
 
     #region 轮盘操作
+    [SerializeField, Tooltip("启用摇杆灵敏转向和遇障碍时的备用方向。")] private bool responsivePadTurning = true;
+    [SerializeField, Range(1f, 44f), Tooltip("主方向两侧的直行区域角度。")] private float padTurnAngle = 20f;
     private Vector2Int padDirection;
+    private Vector2 padInput;
+    private Vector2Int padRegionAxis;
+    private bool padInOuterRegion;
     private bool padDigging;
 
     internal float PadDigProgress
@@ -409,12 +419,16 @@ public class AdventurerView : MonoBehaviour
         if (direction.sqrMagnitude < 0.01f)
         {
             padDirection = Vector2Int.zero;
+            padInput = Vector2.zero;
+            padRegionAxis = Vector2Int.zero;
+            padInOuterRegion = false;
             path.Clear();
             moveTarget = null;
             return;
         }
         EndPadDig();
-        var next = PadGridDirection(direction);
+        padInput = direction;
+        var next = responsivePadTurning ? ResolvePadDirection(direction, movingToStep ? stepCell : cell) : PadGridDirection(direction);
         if (next == padDirection) return;
         padDirection = next;
         path.Clear();
@@ -423,6 +437,35 @@ public class AdventurerView : MonoBehaviour
         CancelShovelAction();
     }
 
+    private bool PadCanMove(Vector2Int from, Vector2Int direction) =>
+        direction != Vector2Int.zero && level.HasPassage(from, from + direction) && level.IsCellWalkable(from + direction);
+
+    private Vector2Int ResolvePadDirection(Vector2 input, Vector2Int from)
+    {
+        Vector2Int primary = PadGridDirection(input);
+        Vector2Int secondary = primary.x != 0
+            ? new Vector2Int(0, input.y > 0 ? -1 : input.y < 0 ? 1 : 0)
+            : new Vector2Int(input.x > 0 ? 1 : input.x < 0 ? -1 : 0, 0);
+        float angle = Vector2.Angle(input, new Vector2(primary.x, -primary.y));
+        bool outer = angle > Mathf.Clamp(padTurnAngle, 1f, 44f) && secondary != Vector2Int.zero;
+        Vector2Int result;
+        if (!outer)
+            result = primary;
+        else if (!padInOuterRegion && padRegionAxis == primary && padDirection == primary)
+            result = secondary;
+        else if (padDirection == primary || padDirection == secondary)
+            result = padDirection;
+        else
+            result = primary;
+        if (outer && !PadCanMove(from, result))
+        {
+            Vector2Int alternative = result == primary ? secondary : primary;
+            if (PadCanMove(from, alternative)) result = alternative;
+        }
+        padRegionAxis = primary;
+        padInOuterRegion = outer;
+        return result;
+    }
     internal void BeginPadDig()
     {
         if (IsPopupOpen) return;
@@ -449,6 +492,8 @@ public class AdventurerView : MonoBehaviour
         }
         if (padDigging && !digging) TryDigCurrentCell();
         if (padDirection == Vector2Int.zero || movingToStep || path.Count != 0) return;
+        if (responsivePadTurning)
+            padDirection = ResolvePadDirection(padInput, cell);
         QueuePadStep(cell, padDirection);
     }
     #endregion

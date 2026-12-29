@@ -4,6 +4,15 @@ using UnityEngine;
 [RequireComponent(typeof(Animator))]
 public abstract class MonsterPatrolView : MonoBehaviour
 {
+    [Header("怪物介绍")]
+    [SerializeField] private string introductionName;
+    [SerializeField] private Sprite introductionIllustration;
+    [SerializeField, TextArea(2, 5)] private string introductionTrait;
+    internal string IntroductionKey => "DigAdventure.MonsterIntroduction." + AnimationPrefix;
+    internal string IntroductionName => string.IsNullOrWhiteSpace(introductionName) ? AnimationPrefix : introductionName;
+    internal Sprite IntroductionIllustration => introductionIllustration;
+    internal string IntroductionTrait => introductionTrait;
+
     [SerializeField, Min(0)] private int visionRange = 3;
     [SerializeField, Min(0)] private int hearingRange = 3;
     [SerializeField, Min(0)] private int smellRange = 3;
@@ -220,6 +229,14 @@ public abstract class MonsterPatrolView : MonoBehaviour
             // 恰好经过格角时，两侧都阻挡才封住这条斜向视线。
             if (nextX == nextY && level.BlocksSight(current + stepX) && level.BlocksSight(current + stepY))
                 return false;
+            if (nextX == nextY)
+            {
+                var diagonal=current+stepX+stepY;
+                bool viaX=!level.EdgeBlocksSight(current,current+stepX) && !level.EdgeBlocksSight(current+stepX,diagonal) && !level.BlocksSight(current+stepX);
+                bool viaY=!level.EdgeBlocksSight(current,current+stepY) && !level.EdgeBlocksSight(current+stepY,diagonal) && !level.BlocksSight(current+stepY);
+                if(!viaX && !viaY) return false;
+            }
+            else if(level.EdgeBlocksSight(current,current+(nextX<nextY?stepX:stepY))) return false;
             if (nextX <= nextY) { current += stepX; x++; }
             if (nextY <= nextX) { current += stepY; y++; }
             if (level.BlocksSight(current)) return false;

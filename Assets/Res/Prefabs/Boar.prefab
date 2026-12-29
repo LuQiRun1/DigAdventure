@@ -119,6 +119,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cb918c068f9842ec9d4286bbcafad724, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  introductionName: 獠牙野猪
+  introductionIllustration: {fileID: 21300000, guid: 6d505f18d0f16db4d9475b637ec78f60, type: 3}
+  introductionTrait: 发现你后会锁定方向，随后直线冲撞。
   visionRange: 3
   hearingRange: 0
   smellRange: 0

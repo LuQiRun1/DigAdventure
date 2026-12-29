@@ -118,6 +118,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1d607e577c9ff794d95c3467b40491d1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  introductionName: 苍狼
+  introductionIllustration: {fileID: 21300000, guid: 3777eda89c91da841bdd5b1ca32572d6, type: 3}
+  introductionTrait: 发现你后会加速追击，可利用障碍物躲避。
   visionRange: 3
   hearingRange: 2
   smellRange: 1

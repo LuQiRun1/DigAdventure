@@ -7,6 +7,11 @@ using ItemQuality = GameDataConfig.ItemQuality;
 
 public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
 {
+    [SerializeField] private string backgroundKey = "";
+    public string BackgroundKey => backgroundKey;
+#if UNITY_EDITOR
+    public void SetBackgroundKey(string key) => backgroundKey = key ?? "";
+#endif
     [SerializeField, Min(GameDataConfig.MinLevelGridSize)] private int width = GameDataConfig.DefaultLevelWidth;
     [SerializeField, Min(GameDataConfig.MinLevelGridSize)] private int height = GameDataConfig.DefaultLevelHeight;
     // 按行存储被挖空的格子，每 32 格一个整数。旧关卡没有此字段，默认是完整矩形。
@@ -19,6 +24,26 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
     // x、y 为左侧或上侧格，z 为 0 时连接右格，为 1 时连接下格。
     [SerializeField] private List<Vector3Int> blockedEdges = new List<Vector3Int>();
     private HashSet<Vector3Int> edgeIndex;
+    [SerializeField] private List<Vector3Int> sightEdges = new List<Vector3Int>();
+    public bool EdgeBlocksSight(Vector3Int edge) => sightEdges.Contains(edge);
+    public bool EdgeBlocksSight(Vector2Int a, Vector2Int b) => sightEdges.Contains(EdgeKey(a,b));
+    public bool SetEdge(Vector2Int a, Vector2Int b, bool blocked, bool sight)
+    {
+        if (!ContainsCell(a) || !ContainsCell(b) || Math.Abs(a.x-b.x)+Math.Abs(a.y-b.y)!=1) return false;
+        var key=EdgeKey(a,b);
+        if (blockedEdges.Contains(key)==blocked && sightEdges.Contains(key)==(blocked && sight)) return false;
+        blockedEdges.Remove(key); sightEdges.Remove(key);
+        if(blocked) blockedEdges.Add(key);
+        if(blocked && sight) sightEdges.Add(key);
+        edgeIndex=null;
+        return true;
+    }
+    public bool RemoveDecoration(int index)
+    {
+        if(index<0 || index>=sceneElements.Count || sceneElements[index].IsGeology) return false;
+        sceneElements.RemoveAt(index);
+        return true;
+    }
     public IReadOnlyList<Vector3Int> BlockedEdges => blockedEdges;
 
     private static Vector3Int EdgeKey(Vector2Int a, Vector2Int b) =>
@@ -470,6 +495,7 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
                 mark.cell += shift;
                 manualOccupancy[i] = mark;
             }
+            for (int i = 0; i < sightEdges.Count; i++) sightEdges[i] += new Vector3Int(shift.x, shift.y, 0);
             for (int i = 0; i < blockedEdges.Count; i++)
                 blockedEdges[i] += new Vector3Int(shift.x, shift.y, 0);
         }
@@ -494,6 +520,7 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
             var from = new Vector2Int(edge.x, edge.y);
             return !ContainsCell(from) || !ContainsCell(from + (edge.z == 0 ? Vector2Int.right : Vector2Int.up));
         });
+        sightEdges.RemoveAll(edge => !blockedEdges.Contains(edge));
         edgeIndex = null;
         RebuildSeams();
 

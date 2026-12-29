@@ -119,6 +119,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4175b61d4a373e242bcbc9b305ad053a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  introductionName: 史莱姆
+  introductionIllustration: {fileID: 21300000, guid: afd9207f58e5b9244b5ddb059b66f44d, type: 3}
+  introductionTrait: 发现你后会追踪你的位置。
   visionRange: 3
   hearingRange: 0
   smellRange: 0

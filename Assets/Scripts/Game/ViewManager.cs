@@ -1,6 +1,8 @@
 // 每个面板脚本按 Panel + 预制体名命名。
 internal static class ViewManager
 {
+    internal static readonly PanelConfig<PanelPopupModeIntro> ModeIntro = new PanelConfig<PanelPopupModeIntro>("PopupModeIntro");
+    internal static readonly PanelConfig<PanelPopupMonsterIntro> MonsterIntro = new PanelConfig<PanelPopupMonsterIntro>("PopupMonsterIntro");
     internal static readonly PanelConfig<PanelPopupSetting> Setting = new PanelConfig<PanelPopupSetting>("PopupSetting");
     internal static readonly PanelConfig<PanelPopupEnergy> Energy = new PanelConfig<PanelPopupEnergy>("PopupEnergy");
     internal static readonly PanelConfig<PanelShop> Shop = new PanelConfig<PanelShop>("Shop");
