@@ -141,88 +141,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 85c2b8b937b76f647b8c3c5a3aa3b251, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  screenX: 0.5
-  screenY: 0.5
-  visibleColumns: 11
-  fightBackground: {fileID: 21300000, guid: 85f3a287f9cab5e46b03240d498bfc6a, type: 3}
-  mapWidthRatio: 0.52
-  mapHeightRatio: 0.52
-  forestProps:
-  - {fileID: 6193333152745713171, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
-  - {fileID: -2477123989917232314, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
-  - {fileID: -7900381856164457716, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
-  - {fileID: -542289210678299659, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
-  - {fileID: 2836830654940855777, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
-  - {fileID: 3062663441883079128, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
-  - {fileID: 7103720439997332891, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
-  - {fileID: 259555851463668524, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
-  - {fileID: 7815247504280239286, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
-  - {fileID: -4531004460649851095, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
-  - {fileID: 1500337337976261278, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
-  - {fileID: -3410208321300235190, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
-  - {fileID: -6380608113756764042, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
-  - {fileID: -997295874257411501, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
-  - {fileID: 5697640005204266523, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
-  - {fileID: -8050077371854569858, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
-  cellDetails:
-  - {fileID: 1068239163850741967, guid: 95aa9b56984d249429b2b099fb612d2e, type: 3}
-  - {fileID: -3586881092604442437, guid: 95aa9b56984d249429b2b099fb612d2e, type: 3}
-  - {fileID: -6432020535759923781, guid: 95aa9b56984d249429b2b099fb612d2e, type: 3}
-  - {fileID: -344720844882824885, guid: 95aa9b56984d249429b2b099fb612d2e, type: 3}
-  - {fileID: -8637484384793297185, guid: 95aa9b56984d249429b2b099fb612d2e, type: 3}
-  - {fileID: -868544440379837872, guid: 95aa9b56984d249429b2b099fb612d2e, type: 3}
-  - {fileID: -8830235339033848459, guid: 95aa9b56984d249429b2b099fb612d2e, type: 3}
-  - {fileID: -6408165879569097622, guid: 95aa9b56984d249429b2b099fb612d2e, type: 3}
-  - {fileID: -1021420697359465770, guid: 95aa9b56984d249429b2b099fb612d2e, type: 3}
-  - {fileID: -5612869251414793500, guid: 95aa9b56984d249429b2b099fb612d2e, type: 3}
-  - {fileID: 585615586380732448, guid: 95aa9b56984d249429b2b099fb612d2e, type: 3}
-  - {fileID: -4218084763635322637, guid: 95aa9b56984d249429b2b099fb612d2e, type: 3}
-  - {fileID: 2239477640293970883, guid: 95aa9b56984d249429b2b099fb612d2e, type: 3}
-  - {fileID: 1349409336079058080, guid: 95aa9b56984d249429b2b099fb612d2e, type: 3}
-  - {fileID: -124613781280551927, guid: 95aa9b56984d249429b2b099fb612d2e, type: 3}
-  - {fileID: 904517358841884345, guid: 95aa9b56984d249429b2b099fb612d2e, type: 3}
-  seamDetails:
-  - {fileID: 1179021915387473439, guid: 64920ae680fa4af4fa7076d3fcb601fd, type: 3}
-  - {fileID: -537671608069753806, guid: 64920ae680fa4af4fa7076d3fcb601fd, type: 3}
-  - {fileID: 1763610621346811741, guid: 64920ae680fa4af4fa7076d3fcb601fd, type: 3}
-  - {fileID: 4597978289139061623, guid: 64920ae680fa4af4fa7076d3fcb601fd, type: 3}
-  - {fileID: -850535609043667776, guid: 64920ae680fa4af4fa7076d3fcb601fd, type: 3}
-  - {fileID: -4881319220689322019, guid: 64920ae680fa4af4fa7076d3fcb601fd, type: 3}
-  - {fileID: 3909052666773022157, guid: 64920ae680fa4af4fa7076d3fcb601fd, type: 3}
-  - {fileID: -7377505641244752305, guid: 64920ae680fa4af4fa7076d3fcb601fd, type: 3}
-  - {fileID: 2598502881296425077, guid: 64920ae680fa4af4fa7076d3fcb601fd, type: 3}
-  - {fileID: -8597161428374568289, guid: 64920ae680fa4af4fa7076d3fcb601fd, type: 3}
-  - {fileID: 5514201253332418070, guid: 64920ae680fa4af4fa7076d3fcb601fd, type: 3}
-  - {fileID: -3244922655752682229, guid: 64920ae680fa4af4fa7076d3fcb601fd, type: 3}
-  - {fileID: -7903755291722807607, guid: 64920ae680fa4af4fa7076d3fcb601fd, type: 3}
-  - {fileID: 2791856617873025001, guid: 64920ae680fa4af4fa7076d3fcb601fd, type: 3}
-  - {fileID: -7907988661734421697, guid: 64920ae680fa4af4fa7076d3fcb601fd, type: 3}
-  - {fileID: -3556089313237773342, guid: 64920ae680fa4af4fa7076d3fcb601fd, type: 3}
-  cornerSprites:
-  - {fileID: 4364972067298309067, guid: 9849835fd01b2cf45abf64a160585107, type: 3}
-  - {fileID: 9062216850530011497, guid: 9849835fd01b2cf45abf64a160585107, type: 3}
-  - {fileID: 4309315006779097793, guid: 9849835fd01b2cf45abf64a160585107, type: 3}
-  - {fileID: -671084800732078069, guid: 9849835fd01b2cf45abf64a160585107, type: 3}
-  geologyRoot: {fileID: 5737762534592951073}
-  geologyTilePrefab: {fileID: 1377630355468094666, guid: 3b66e7e5ce1395d4baec3a3dd5fb1aca, type: 3}
-  sceneryRoot: {fileID: 7466029226116178415}
-  monsterRoot: {fileID: 2689603075869292387}
-  slimePrefab: {fileID: 114000001, guid: c02055f5bc219994d8e2b6a59a676ae6, type: 3}
-  wolfPrefab: {fileID: 114000001, guid: 773a2568e9ea2564a9dbe9c7685489dd, type: 3}
-  boarPrefab: {fileID: 114000002, guid: 068097ad66a92904a810ad22df74b762, type: 3}
-  adventurerPrefab: {fileID: 114000001, guid: f15b60b679b58d244b7783b8359b0fe9, type: 3}
-  chestPrefabs:
-  - {fileID: 4043508280175264365, guid: 8349b83c391a52b49a536971d5f39836, type: 3}
-  - {fileID: 8057172425166785235, guid: 9352c2b2bc4a10d4e99e7183d862c2d7, type: 3}
-  - {fileID: 2266596218287065910, guid: 5d3aa3fda05090e46a6f72d03d7518ab, type: 3}
-  - {fileID: 5825765928528080764, guid: 1e997a34ee2b6f648901e0917a24c47d, type: 3}
-  - {fileID: 1244203205906979485, guid: d5873030348e6af4e86e97cb9a77c70d, type: 3}
   digSprites:
   - {fileID: 23968534, guid: 23efec3639fde9c41845e9a89a9e0208, type: 3}
   - {fileID: -621329142, guid: 23efec3639fde9c41845e9a89a9e0208, type: 3}
   - {fileID: -1768168192, guid: 23efec3639fde9c41845e9a89a9e0208, type: 3}
   - {fileID: -1619794858, guid: 23efec3639fde9c41845e9a89a9e0208, type: 3}
   - {fileID: -1198676091, guid: 23efec3639fde9c41845e9a89a9e0208, type: 3}
+  occludedSceneryAlpha: 0.4
+  screenX: 0.7
+  screenY: 0.7
+  visibleColumns: 11
+  cameraDeadZoneCells: {x: 5, y: 5}
+  cameraSmoothTime: 0.2
+  fightBackground: {fileID: 21300000, guid: 85f3a287f9cab5e46b03240d498bfc6a, type: 3}
+  mapWidthRatio: 0.7
+  mapHeightRatio: 0.7
   elementSprites:
   - {fileID: 0}
   - {fileID: 2836830654940855777, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
@@ -282,6 +215,77 @@ MonoBehaviour:
   - {fileID: -1768168192, guid: 23efec3639fde9c41845e9a89a9e0208, type: 3}
   - {fileID: -1619794858, guid: 23efec3639fde9c41845e9a89a9e0208, type: 3}
   - {fileID: -1198676091, guid: 23efec3639fde9c41845e9a89a9e0208, type: 3}
+  geologyRoot: {fileID: 5737762534592951073}
+  geologyTilePrefab: {fileID: 1377630355468094666, guid: 3b66e7e5ce1395d4baec3a3dd5fb1aca, type: 3}
+  sceneryRoot: {fileID: 7466029226116178415}
+  monsterRoot: {fileID: 2689603075869292387}
+  slimePrefab: {fileID: 114000001, guid: c02055f5bc219994d8e2b6a59a676ae6, type: 3}
+  wolfPrefab: {fileID: 114000001, guid: 773a2568e9ea2564a9dbe9c7685489dd, type: 3}
+  boarPrefab: {fileID: 114000002, guid: 068097ad66a92904a810ad22df74b762, type: 3}
+  adventurerPrefab: {fileID: 114000001, guid: f15b60b679b58d244b7783b8359b0fe9, type: 3}
+  chestPrefabs:
+  - {fileID: 4043508280175264365, guid: 8349b83c391a52b49a536971d5f39836, type: 3}
+  - {fileID: 8057172425166785235, guid: 9352c2b2bc4a10d4e99e7183d862c2d7, type: 3}
+  - {fileID: 2266596218287065910, guid: 5d3aa3fda05090e46a6f72d03d7518ab, type: 3}
+  - {fileID: 5825765928528080764, guid: 1e997a34ee2b6f648901e0917a24c47d, type: 3}
+  - {fileID: 1244203205906979485, guid: d5873030348e6af4e86e97cb9a77c70d, type: 3}
+  forestProps:
+  - {fileID: 6193333152745713171, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
+  - {fileID: -2477123989917232314, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
+  - {fileID: -7900381856164457716, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
+  - {fileID: -542289210678299659, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
+  - {fileID: 2836830654940855777, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
+  - {fileID: 3062663441883079128, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
+  - {fileID: 7103720439997332891, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
+  - {fileID: 259555851463668524, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
+  - {fileID: 7815247504280239286, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
+  - {fileID: -4531004460649851095, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
+  - {fileID: 1500337337976261278, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
+  - {fileID: -3410208321300235190, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
+  - {fileID: -6380608113756764042, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
+  - {fileID: -997295874257411501, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
+  - {fileID: 5697640005204266523, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
+  - {fileID: -8050077371854569858, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
+  cellDetails:
+  - {fileID: 1068239163850741967, guid: 95aa9b56984d249429b2b099fb612d2e, type: 3}
+  - {fileID: -3586881092604442437, guid: 95aa9b56984d249429b2b099fb612d2e, type: 3}
+  - {fileID: -6432020535759923781, guid: 95aa9b56984d249429b2b099fb612d2e, type: 3}
+  - {fileID: -344720844882824885, guid: 95aa9b56984d249429b2b099fb612d2e, type: 3}
+  - {fileID: -8637484384793297185, guid: 95aa9b56984d249429b2b099fb612d2e, type: 3}
+  - {fileID: -868544440379837872, guid: 95aa9b56984d249429b2b099fb612d2e, type: 3}
+  - {fileID: -8830235339033848459, guid: 95aa9b56984d249429b2b099fb612d2e, type: 3}
+  - {fileID: -6408165879569097622, guid: 95aa9b56984d249429b2b099fb612d2e, type: 3}
+  - {fileID: -1021420697359465770, guid: 95aa9b56984d249429b2b099fb612d2e, type: 3}
+  - {fileID: -5612869251414793500, guid: 95aa9b56984d249429b2b099fb612d2e, type: 3}
+  - {fileID: 585615586380732448, guid: 95aa9b56984d249429b2b099fb612d2e, type: 3}
+  - {fileID: -4218084763635322637, guid: 95aa9b56984d249429b2b099fb612d2e, type: 3}
+  - {fileID: 2239477640293970883, guid: 95aa9b56984d249429b2b099fb612d2e, type: 3}
+  - {fileID: 1349409336079058080, guid: 95aa9b56984d249429b2b099fb612d2e, type: 3}
+  - {fileID: -124613781280551927, guid: 95aa9b56984d249429b2b099fb612d2e, type: 3}
+  - {fileID: 904517358841884345, guid: 95aa9b56984d249429b2b099fb612d2e, type: 3}
+  seamDetails:
+  - {fileID: 1179021915387473439, guid: 64920ae680fa4af4fa7076d3fcb601fd, type: 3}
+  - {fileID: -537671608069753806, guid: 64920ae680fa4af4fa7076d3fcb601fd, type: 3}
+  - {fileID: 1763610621346811741, guid: 64920ae680fa4af4fa7076d3fcb601fd, type: 3}
+  - {fileID: 4597978289139061623, guid: 64920ae680fa4af4fa7076d3fcb601fd, type: 3}
+  - {fileID: -850535609043667776, guid: 64920ae680fa4af4fa7076d3fcb601fd, type: 3}
+  - {fileID: -4881319220689322019, guid: 64920ae680fa4af4fa7076d3fcb601fd, type: 3}
+  - {fileID: 3909052666773022157, guid: 64920ae680fa4af4fa7076d3fcb601fd, type: 3}
+  - {fileID: -7377505641244752305, guid: 64920ae680fa4af4fa7076d3fcb601fd, type: 3}
+  - {fileID: 2598502881296425077, guid: 64920ae680fa4af4fa7076d3fcb601fd, type: 3}
+  - {fileID: -8597161428374568289, guid: 64920ae680fa4af4fa7076d3fcb601fd, type: 3}
+  - {fileID: 5514201253332418070, guid: 64920ae680fa4af4fa7076d3fcb601fd, type: 3}
+  - {fileID: -3244922655752682229, guid: 64920ae680fa4af4fa7076d3fcb601fd, type: 3}
+  - {fileID: -7903755291722807607, guid: 64920ae680fa4af4fa7076d3fcb601fd, type: 3}
+  - {fileID: 2791856617873025001, guid: 64920ae680fa4af4fa7076d3fcb601fd, type: 3}
+  - {fileID: -7907988661734421697, guid: 64920ae680fa4af4fa7076d3fcb601fd, type: 3}
+  - {fileID: -3556089313237773342, guid: 64920ae680fa4af4fa7076d3fcb601fd, type: 3}
+  cornerSprites:
+  - {fileID: 4364972067298309067, guid: 9849835fd01b2cf45abf64a160585107, type: 3}
+  - {fileID: 9062216850530011497, guid: 9849835fd01b2cf45abf64a160585107, type: 3}
+  - {fileID: 4309315006779097793, guid: 9849835fd01b2cf45abf64a160585107, type: 3}
+  - {fileID: -671084800732078069, guid: 9849835fd01b2cf45abf64a160585107, type: 3}
+  cornerWidthRatio: 0.5
 --- !u!1 &7133991167949516648
 GameObject:
   m_ObjectHideFlags: 0

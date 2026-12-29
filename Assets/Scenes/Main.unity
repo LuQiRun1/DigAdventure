@@ -384,6 +384,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1075999639742427089, guid: 1e54a9f823e623f4e8121f118c8f7cda, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1075999639742427089, guid: 1e54a9f823e623f4e8121f118c8f7cda, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1075999639742427089, guid: 1e54a9f823e623f4e8121f118c8f7cda, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1075999639742427089, guid: 1e54a9f823e623f4e8121f118c8f7cda, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7837296987356642318, guid: 1e54a9f823e623f4e8121f118c8f7cda, type: 3}
       propertyPath: m_Name
       value: Canvas

@@ -9,6 +9,10 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
 {
     [SerializeField, Min(GameDataConfig.MinLevelGridSize)] private int width = GameDataConfig.DefaultLevelWidth;
     [SerializeField, Min(GameDataConfig.MinLevelGridSize)] private int height = GameDataConfig.DefaultLevelHeight;
+    // 按行存储被挖空的格子，每 32 格一个整数。旧关卡没有此字段，默认是完整矩形。
+    [SerializeField, HideInInspector] private int[] missingCellBits = Array.Empty<int>();
+    private int? cellCount;
+    public int CellCount => cellCount ??= CountCells();
     [SerializeField] private List<ElementPlacement> sceneElements = new List<ElementPlacement>();
     [SerializeField] private List<ManualOccupancy> manualOccupancy = new List<ManualOccupancy>();
     private Dictionary<Vector2Int, int> manualOccupancyIndices;
@@ -22,6 +26,7 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
 
     public bool HasPassage(Vector2Int a, Vector2Int b)
     {
+        if (!ContainsCell(a) || !ContainsCell(b)) return false;
         if (blockedEdges.Count == 0) return true;
         if (edgeIndex == null) edgeIndex = new HashSet<Vector3Int>(blockedEdges);
         return !edgeIndex.Contains(EdgeKey(a, b));
@@ -99,15 +104,8 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
     [SerializeField] private GeologyElement entranceDoor = GeologyElement.DoorHorizontal;
     [SerializeField] private GeologyElement exitDoor = GeologyElement.DoorVertical;
     private Vector2Int LastCell => new Vector2Int(width - 1, height - 1);
-    public Vector2Int Entrance => Vector2Int.Min(Vector2Int.Max(entrance, Vector2Int.zero), LastCell);
-    public Vector2Int Exit
-    {
-        get
-        {
-            var candidate = ContainsCell(exit) ? exit : LastCell;
-            return candidate != Entrance ? candidate : Entrance == Vector2Int.zero ? LastCell : Vector2Int.zero;
-        }
-    }
+    public Vector2Int Entrance => entrance;
+    public Vector2Int Exit => exit == new Vector2Int(-1, -1) ? LastCell : exit;
     public GeologyElement EntranceDoor => entranceDoor;
     public GeologyElement ExitDoor => exitDoor;
     [SerializeField] private float entranceScale = 1f;
@@ -207,24 +205,12 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
             requestedCount += GetChestCount((ItemQuality)quality);
 
         var blocked = new HashSet<Vector2Int>(GetManuallyBlockedCells());
-        var rules = SceneElementRules.Shared;
-        foreach (var placement in sceneElements)
-        {
-            if (!CanOccupyCells(placement) ||
-                (rules && (rules.Get(placement.Element) & SceneElementRules.Traits.Passable) != 0))
-                continue;
-
-            // 即使格子被手动标记为可通行，宝箱也避开不可穿过元素的完整占格。
-            foreach (Vector2Int offset in placement.OccupiedCellsFromAnchor)
-                blocked.Add(placement.Cell + offset);
-        }
-
         var candidates = new List<Vector2Int>();
         for (int y = 0; y < height; y++)
         for (int x = 0; x < width; x++)
         {
             var cell = new Vector2Int(x, y);
-            if (!blocked.Contains(cell))
+            if (ContainsCell(cell) && !blocked.Contains(cell))
                 candidates.Add(cell);
         }
 
@@ -275,6 +261,10 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
         [SerializeField] private Vector2Int cell;
         // Keep the original serialized field name and IDs used by existing levels.
         [SerializeField] private int element;
+        [SerializeField] private Vector2 positionOffset;
+        [SerializeField] internal bool autoSeam;
+        public bool AutoSeam => autoSeam;
+        public Vector2 Position => (Vector2)cell + positionOffset;
         [SerializeField] private float scale;
         [SerializeField] private bool hasBakedOccupancy;
         [SerializeField] private Vector2Int[] occupiedCells;
@@ -293,7 +283,7 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
             get
             {
                 Vector2 size = Vector2.one * (GameDataConfig.SceneElementDefaultSizeInCells * Scale);
-                Vector2 center = (Vector2)cell + Vector2.one * 0.5f;
+                Vector2 center = Position + Vector2.one * 0.5f;
                 return new Rect(center - size * 0.5f, size);
             }
         }
@@ -302,11 +292,20 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
         {
             this.cell = cell;
             this.element = element;
+            positionOffset = Vector2.zero;
+            autoSeam = false;
             this.scale = scale;
             hasBakedOccupancy = occupiedCells != null;
             this.occupiedCells = occupiedCells;
         }
 
+        internal ElementPlacement WithPosition(Vector2 position)
+        {
+            var copy = this;
+            copy.cell = Vector2Int.FloorToInt(position + Vector2.one * 0.5f);
+            copy.positionOffset = position - (Vector2)copy.cell;
+            return copy;
+        }
         internal ElementPlacement WithCell(Vector2Int newCell)
         {
             var moved = this;
@@ -315,81 +314,208 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
         }
     }
 
-    public bool ExpandGrid(Vector2Int direction)
+    [SerializeField] private int seamMinimum = 0;
+    [SerializeField] private int seamMaximum = 2;
+    public int SeamMinimum => seamMinimum;
+    public int SeamMaximum => seamMaximum;
+
+    public void SetSeamRange(int minimum, int maximum)
     {
-        return ResizeGridEdge(direction, 1);
+        seamMinimum = Mathf.Max(0, minimum);
+        seamMaximum = Mathf.Max(seamMinimum, maximum);
+        RebuildSeams();
     }
 
-    public bool ShrinkGrid(Vector2Int direction)
+    private bool seamsPending;
+    public void FlushSeams() { if (seamsPending) RebuildSeams(); }
+
+    public void RebuildSeams()
     {
-        return ResizeGridEdge(direction, -1);
+        seamsPending = false;
+        sceneElements.RemoveAll(item => item.AutoSeam);
+        var terrain = new Dictionary<Vector2Int, int>();
+        foreach (var item in sceneElements)
+        {
+            if (!ContainsCell(item.Cell) || !item.IsGeology || GameDataConfig.IsDoor(item.ElementId)) continue;
+            int type = (item.ElementId - (int)GeologyElement.GrassTile1) / 4;
+            terrain[item.Cell] = type < 2 ? type : 5 - type;
+        }
+        foreach (var pair in terrain)
+        for (int axis = 0; axis < 2; axis++)
+        {
+            var next = pair.Key + (axis == 0 ? Vector2Int.right : Vector2Int.up);
+            if (!terrain.TryGetValue(next, out int otherType)) continue;
+            int seed = unchecked(pair.Key.x * 73856093 ^ pair.Key.y * 19349663 ^ axis * 83492791 ^ pair.Value * 397 ^ otherType);
+            var random = new System.Random(seed);
+            int count = (int)(seamMinimum + random.NextDouble() * ((long)seamMaximum - seamMinimum + 1));
+            for (int i = 0; i < count; i++)
+            {
+                int type = random.Next(2) == 0 ? pair.Value : otherType;
+                int id = GameDataConfig.SeamStart + type * 4 + random.Next(4);
+                float along = (i + 0.25f + (float)random.NextDouble() * 0.5f) / count - 0.5f;
+                Vector2 position = (Vector2)pair.Key + (axis == 0 ? new Vector2(0.5f, along) : new Vector2(along, 0.5f));
+                var decoration = new ElementPlacement(pair.Key, id, 0.3f, Array.Empty<Vector2Int>()).WithPosition(position);
+                decoration.autoSeam = true;
+                sceneElements.Add(decoration);
+            }
+        }
     }
+
+    private int CountCells()
+    {
+        int count = width * height;
+        foreach (int word in missingCellBits)
+            for (uint bits = (uint)word; bits != 0; bits &= bits - 1)
+                count--;
+        return count;
+    }
+
+    public bool ContainsCell(Vector2Int cell)
+    {
+        if (cell.x < 0 || cell.x >= width || cell.y < 0 || cell.y >= height) return false;
+        int index = cell.y * width + cell.x;
+        return missingCellBits.Length == 0 || (missingCellBits[index / 32] & (1 << (index % 32))) == 0;
+    }
+
+    // 同一段笔画只清理一次被删除的格子。出入口始终需要两个不同的位置。
+    public bool SetCellsPresent(IReadOnlyList<Vector2Int> cells, bool present)
+    {
+        int previousCount = CellCount;
+        int count = previousCount;
+        foreach (var cell in cells)
+        {
+            if (!present && count <= 2) break;
+            if (cell.x < 0 || cell.x >= width || cell.y < 0 || cell.y >= height || ContainsCell(cell) == present)
+                continue;
+
+            if (missingCellBits.Length == 0) missingCellBits = new int[(width * height + 31) / 32];
+            int index = cell.y * width + cell.x;
+            missingCellBits[index / 32] ^= 1 << (index % 32);
+            count += present ? 1 : -1;
+        }
+        if (count == previousCount) return false;
+        cellCount = count;
+        if (count == width * height) missingCellBits = Array.Empty<int>();
+        if (!present) CleanGrid();
+        return true;
+    }
+
+    public void FillGrid()
+    {
+        missingCellBits = Array.Empty<int>();
+        cellCount = width * height;
+    }
+
+    public void KeepOnlyDoors()
+    {
+        var start = Entrance;
+        var end = Exit;
+        int size = width * height;
+        missingCellBits = new int[(size + 31) / 32];
+        for (int i = 0; i < size; i++)
+            missingCellBits[i / 32] |= 1 << (i % 32);
+        cellCount = 0;
+        SetCellsPresent(new[] { start, end }, true);
+        CleanGrid();
+    }
+
+    public bool ExpandGrid(Vector2Int direction) => ResizeGridEdge(direction, 1);
+    public bool ShrinkGrid(Vector2Int direction) => ResizeGridEdge(direction, -1);
 
     private bool ResizeGridEdge(Vector2Int direction, int change)
     {
-        bool horizontal = direction.y == 0 && (direction.x == -1 || direction.x == 1);
-        bool vertical = direction.x == 0 && (direction.y == -1 || direction.y == 1);
-        int size = horizontal ? width : height;
-        int newSize = size + change;
-        if (newSize == 1 && (horizontal ? height : width) == 1) return false;
-        if ((!horizontal && !vertical) || newSize < GameDataConfig.MinLevelGridSize ||
-            newSize > GameDataConfig.MaxLevelGridSize)
+        if (Math.Abs(direction.x) + Math.Abs(direction.y) != 1) return false;
+        var shift = new Vector2Int(direction.x < 0 ? change : 0, direction.y < 0 ? change : 0);
+        return ResizeGrid(width + (direction.x != 0 ? change : 0), height + (direction.y != 0 ? change : 0), shift);
+    }
+
+    public bool ResizeGrid(int newWidth, int newHeight) => ResizeGrid(newWidth, newHeight, Vector2Int.zero);
+
+    private bool ResizeGrid(int newWidth, int newHeight, Vector2Int shift)
+    {
+        if (newWidth < GameDataConfig.MinLevelGridSize || newWidth > GameDataConfig.MaxLevelGridSize ||
+            newHeight < GameDataConfig.MinLevelGridSize || newHeight > GameDataConfig.MaxLevelGridSize ||
+            (width == newWidth && height == newHeight))
             return false;
 
-        // Rows increase downwards. The top and left edges are at index zero.
-        int edge = direction.x < 0 || direction.y < 0 ? 0 : Mathf.Min(size, newSize);
-        if (change < 0)
-            sceneElements.RemoveAll(placement => (horizontal ? placement.Cell.x : placement.Cell.y) == edge);
-
-        var shift = horizontal ? new Vector2Int(change, 0) : new Vector2Int(0, change);
-        for (int i = blockedEdges.Count - 1; i >= 0; i--)
+        // 宽高输入和四向增减使用相同的裁切规则。新增行列有效，原有的空洞跟随内容平移。
+        int count = newWidth * newHeight;
+        int[] mask = Array.Empty<int>();
+        if (missingCellBits.Length > 0)
         {
-            var key = blockedEdges[i];
-            int start = horizontal ? key.x : key.y;
-            int end = start + ((horizontal && key.z == 0 || vertical && key.z == 1) ? 1 : 0);
-            if (change < 0 && start <= edge && edge <= end) blockedEdges.RemoveAt(i);
-            else if (start >= edge) blockedEdges[i] = key + new Vector3Int(shift.x, shift.y, 0);
-        }
-        edgeIndex = null;
-        for (int i = 0; i < sceneElements.Count; i++)
-        {
-            ElementPlacement placement = sceneElements[i];
-            int coordinate = horizontal ? placement.Cell.x : placement.Cell.y;
-            if (coordinate >= edge)
-                sceneElements[i] = placement.WithCell(placement.Cell + shift);
-        }
-
-        if (change < 0)
-            manualOccupancy.RemoveAll(mark => (horizontal ? mark.cell.x : mark.cell.y) == edge);
-        for (int i = 0; i < manualOccupancy.Count; i++)
-        {
-            ManualOccupancy mark = manualOccupancy[i];
-            int coordinate = horizontal ? mark.cell.x : mark.cell.y;
-            if (coordinate >= edge)
+            mask = new int[(count + 31) / 32];
+            for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
             {
+                var cell = new Vector2Int(x, y);
+                if (ContainsCell(cell)) continue;
+                cell += shift;
+                if (cell.x < 0 || cell.x >= newWidth || cell.y < 0 || cell.y >= newHeight) continue;
+                int index = cell.y * newWidth + cell.x;
+                mask[index / 32] |= 1 << (index % 32);
+                count--;
+            }
+        }
+        if (count < 2) return false;
+
+        if (shift != Vector2Int.zero)
+        {
+            for (int i = 0; i < sceneElements.Count; i++)
+                sceneElements[i] = sceneElements[i].WithCell(sceneElements[i].Cell + shift);
+            for (int i = 0; i < chestPlacements.Count; i++)
+                chestPlacements[i] = chestPlacements[i].WithCell(chestPlacements[i].Cell + shift);
+            for (int i = 0; i < manualOccupancy.Count; i++)
+            {
+                var mark = manualOccupancy[i];
                 mark.cell += shift;
                 manualOccupancy[i] = mark;
             }
+            for (int i = 0; i < blockedEdges.Count; i++)
+                blockedEdges[i] += new Vector3Int(shift.x, shift.y, 0);
         }
-        manualOccupancyIndices = null;
-
-        if (change < 0)
-            chestPlacements.RemoveAll(placement => (horizontal ? placement.Cell.x : placement.Cell.y) == edge);
-        for (int i = 0; i < chestPlacements.Count; i++)
-        {
-            ChestPlacement placement = chestPlacements[i];
-            int coordinate = horizontal ? placement.Cell.x : placement.Cell.y;
-            if (coordinate >= edge)
-                chestPlacements[i] = placement.WithCell(placement.Cell + shift);
-        }
-
-        var oldEntrance = Entrance;
-        var oldExit = Exit;
-        entrance = oldEntrance + ((horizontal ? oldEntrance.x : oldEntrance.y) >= edge ? shift : Vector2Int.zero);
-        exit = oldExit + ((horizontal ? oldExit.x : oldExit.y) >= edge ? shift : Vector2Int.zero);
-        width += shift.x;
-        height += shift.y;
+        entrance = Entrance + shift;
+        exit = Exit + shift;
+        width = newWidth;
+        height = newHeight;
+        missingCellBits = count == width * height ? Array.Empty<int>() : mask;
+        cellCount = count;
+        CleanGrid();
         return true;
+    }
+
+    private void CleanGrid()
+    {
+        sceneElements.RemoveAll(item => item.IsGeology && !ContainsCell(item.Cell));
+        chestPlacements.RemoveAll(chest => !ContainsCell(chest.Cell));
+        manualOccupancy.RemoveAll(mark => !ContainsCell(mark.cell));
+        manualOccupancyIndices = null;
+        blockedEdges.RemoveAll(edge =>
+        {
+            var from = new Vector2Int(edge.x, edge.y);
+            return !ContainsCell(from) || !ContainsCell(from + (edge.z == 0 ? Vector2Int.right : Vector2Int.up));
+        });
+        edgeIndex = null;
+        RebuildSeams();
+
+        var end = Exit;
+        if (!ContainsCell(entrance)) entrance = NearestCell(entrance, end);
+        if (!ContainsCell(end) || end == entrance) exit = NearestCell(end, entrance);
+    }
+
+    private Vector2Int NearestCell(Vector2Int origin, Vector2Int otherDoor)
+    {
+        origin = Vector2Int.Min(Vector2Int.Max(origin, Vector2Int.zero), LastCell);
+        // 按曼哈顿距离由近到远搜索，避免每删一格都遍历整张地图。
+        for (int distance = 0; distance < width + height; distance++)
+        for (int dx = -distance; dx <= distance; dx++)
+        {
+            int dy = distance - Math.Abs(dx);
+            var cell = new Vector2Int(origin.x + dx, origin.y - dy);
+            if (cell != otherDoor && ContainsCell(cell)) return cell;
+            cell.y += 2 * dy;
+            if (cell != otherDoor && ContainsCell(cell)) return cell;
+        }
+        throw new InvalidOperationException("关卡至少需要两个有效格子。");
     }
 
     public bool SetSceneElement(Vector2Int cell, SceneElement element, float scale = 1f, Vector2Int[] occupiedCells = null)
@@ -400,7 +526,7 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
         if (element == SceneElement.None)
             return RemoveTopElement(cell);
 
-        if (occupiedCells == null || !Enum.IsDefined(typeof(SceneElement), element))
+        if (!GameDataConfig.IsSeam((int)element) && !Enum.IsDefined(typeof(SceneElement), element))
             return false;
 
         sceneElements.Add(new ElementPlacement(cell, (int)element, scale, occupiedCells));
@@ -422,6 +548,7 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
         else
             sceneElements[index] = placement;
 
+        seamsPending = true;
         return true;
     }
 
@@ -435,10 +562,18 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
             (existing.HasBakedOccupancy && existing.Scale.Equals(scale)))
             return false;
 
-        sceneElements[placementIndex] = new ElementPlacement(existing.Cell, existing.ElementId, scale, occupiedCells);
+        sceneElements[placementIndex] = new ElementPlacement(existing.Cell, existing.ElementId, scale, occupiedCells).WithPosition(existing.Position);
         return true;
     }
 
+    public bool MoveDecoration(int index, Vector2 position)
+    {
+        if (index < 0 || index >= sceneElements.Count || sceneElements[index].IsGeology) return false;
+        var decoration = sceneElements[index].WithPosition(position);
+        decoration.autoSeam = false;
+        sceneElements[index] = decoration;
+        return true;
+    }
     public bool MoveSceneElement(int placementIndex, Vector2Int cell)
     {
         if (!ContainsCell(cell) || placementIndex < 0 || placementIndex >= sceneElements.Count)
@@ -459,22 +594,9 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
         return index >= 0;
     }
 
-    public bool ContainsCell(Vector2Int cell)
-    {
-        return cell.x >= 0 && cell.x < width && cell.y >= 0 && cell.y < height;
-    }
-
     public IEnumerable<Vector2Int> GetOccupiedCells(ElementPlacement placement)
     {
-        if (!CanOccupyCells(placement))
-            yield break;
-
-        foreach (var relativeCell in placement.OccupiedCellsFromAnchor)
-        {
-            Vector2Int cell = placement.Cell + relativeCell;
-            if (ContainsCell(cell) && (!TryGetManualOccupancy(cell, out bool blocked) || blocked))
-                yield return cell;
-        }
+        yield break;
     }
 
     [Flags]
@@ -490,19 +612,28 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
     {
         if (!ContainsCell(cell)) return true;
         if (GetManualOccupancyIndices().TryGetValue(cell, out int index)) return manualOccupancy[index].blocksSight;
-        return HasElementTrait(cell, SceneElementRules.Traits.BlocksSight);
+        return false;
     }
 
     public bool BlocksSmell(Vector2Int cell) =>
-        !ContainsCell(cell) || HasElementTrait(cell, SceneElementRules.Traits.BlocksSmell);
+        !ContainsCell(cell);
 
     public bool BlocksHearing(Vector2Int cell) =>
-        !ContainsCell(cell) || HasElementTrait(cell, SceneElementRules.Traits.BlocksHearing);
+        !ContainsCell(cell);
 
     public bool SetManualOccupancy(Vector2Int cell, bool blocked)
     {
         var type = blocked ? CellType.BlockMovement : CellType.Open;
         return SetCellType(cell, BlocksSight(cell) ? type | CellType.BlockSight : type);
+    }
+
+    public bool ClearCellType(Vector2Int cell)
+    {
+        if (!ContainsCell(cell)) return false;
+        int removed = manualOccupancy.RemoveAll(mark => mark.cell == cell);
+        if (removed == 0) return false;
+        manualOccupancyIndices = null;
+        return true;
     }
 
     public bool SetCellType(Vector2Int cell, CellType type)
@@ -552,19 +683,19 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
 
     public bool IsCellWalkableIgnoring(Vector2Int cell, SceneElement ignoredElement)
     {
-        if (cell == Entrance || cell == Exit) return true;
         if (!ContainsCell(cell))
             return false;
+        if (cell == Entrance || cell == Exit) return true;
 
         if (TryGetManualOccupancy(cell, out bool blocked))
             return !blocked;
 
-        return !HasElementTrait(cell, SceneElementRules.Traits.Passable, false, ignoredElement);
+        return true;
     }
 
     public bool CanMonsterEnter(Vector2Int cell, bool allowPassableElements)
     {
-        return IsCellWalkable(cell) && (allowPassableElements || !HasElementTrait(cell, SceneElementRules.Traits.Passable));
+        return IsCellWalkable(cell);
     }
 
     private bool HasElementTrait(Vector2Int cell, SceneElementRules.Traits trait, bool expected = true,
@@ -628,7 +759,9 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
         if (index < 0)
             return false;
 
+        bool geology = sceneElements[index].IsGeology;
         sceneElements.RemoveAt(index);
+        if (geology) seamsPending = true;
         return true;
     }
 
@@ -645,13 +778,19 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
 
     private void OnValidate()
     {
-        manualOccupancyIndices = null;
         width = Mathf.Clamp(width, GameDataConfig.MinLevelGridSize, GameDataConfig.MaxLevelGridSize);
         height = Mathf.Clamp(height, GameDataConfig.MinLevelGridSize, GameDataConfig.MaxLevelGridSize);
         if (width == 1 && height == 1) width = 2;
-        blockedEdges.RemoveAll(e => e.x < 0 || e.y < 0 || e.x + (e.z == 0 ? 1 : 0) >= width ||
-            e.y + (e.z == 1 ? 1 : 0) >= height);
-        edgeIndex = null;
+        cellCount = null;
+        int size = width * height;
+        if (missingCellBits == null || missingCellBits.Length != (size + 31) / 32)
+            FillGrid();
+        else
+        {
+            if (size % 32 != 0) missingCellBits[missingCellBits.Length - 1] &= (int)((1u << (size % 32)) - 1u);
+            if (CellCount < 2) FillGrid();
+        }
+        CleanGrid();
     }
 
     void ISerializationCallbackReceiver.OnBeforeSerialize()
@@ -660,6 +799,7 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
 
     void ISerializationCallbackReceiver.OnAfterDeserialize()
     {
+        cellCount = null;
         edgeIndex = null;
         manualOccupancyIndices = null;
     }

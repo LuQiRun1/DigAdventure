@@ -8,7 +8,7 @@ using UnityEngine;
 public sealed class DesignInfoEditor : EditorWindow
 {
     private static string Folder => Path.Combine(Path.GetDirectoryName(Application.dataPath), "DesignNotes");
-    private static readonly string[] Defaults = { "场景元素", "怪物", "地质", "物品" };
+    private static readonly string[] Defaults = { "场景元素", "缝隙装饰物", "怪物", "地质", "物品" };
     private readonly List<string> categories = new List<string>();
     private readonly Dictionary<string, List<KeyValuePair<string, string>>> entries = new Dictionary<string, List<KeyValuePair<string, string>>>();
     [SerializeField] private List<string> expanded = new List<string>();
@@ -66,6 +66,9 @@ public sealed class DesignInfoEditor : EditorWindow
             if (File.Exists(NotePath(category)) || selected == category || !Defaults.Contains(category))
                 entries[category].Add(new KeyValuePair<string, string>(category, "栏目笔记"));
         }
+        foreach (var pair in sprites)
+            if (GameDataConfig.IsSeam(pair.Key))
+                AddEntry("缝隙装饰物", pair.Key.ToString(), pair.Value.name, pair.Value);
         foreach (GameDataConfig.SceneElement element in Enum.GetValues(typeof(GameDataConfig.SceneElement)))
         {
             if (element == GameDataConfig.SceneElement.None) continue;
@@ -659,23 +662,7 @@ public sealed class DesignInfoEditor : EditorWindow
         if (!rules) return;
         var previous = rules.Get(element);
         var updated = SceneElementRules.Traits.None;
-        void Toggle(string label, SceneElementRules.Traits trait)
-        {
-            bool enabled = (previous & trait) != 0;
-            using (new EditorGUILayout.HorizontalScope())
-            {
-                GUILayout.Label(label, GUILayout.ExpandWidth(true));
-                if (GUILayout.Toggle(enabled, "是", EditorStyles.radioButton, GUILayout.Width(44)))
-                    enabled = true;
-                if (GUILayout.Toggle(!enabled, "否", EditorStyles.radioButton, GUILayout.Width(44)))
-                    enabled = false;
-            }
-            if (enabled) updated |= trait;
-        }
-        Toggle("可穿过", SceneElementRules.Traits.Passable);
-        Toggle("阻挡视觉", SceneElementRules.Traits.BlocksSight);
-        Toggle("阻挡嗅觉", SceneElementRules.Traits.BlocksSmell);
-        Toggle("阻挡听觉", SceneElementRules.Traits.BlocksHearing);
+        EditorGUILayout.HelpBox("装饰物不影响网格属性，请在关卡编辑器中编辑网格类型。", MessageType.Info);
         bool showInEditor = EditorGUILayout.Toggle("在关卡编辑器中显示",
             (previous & SceneElementRules.Traits.HideInLevelEditor) == 0);
         if (!showInEditor) updated |= SceneElementRules.Traits.HideInLevelEditor;

@@ -131,6 +131,8 @@
         DoorVertical = 52
     }
 
+    public const int SeamStart = 1000;
+    public static bool IsSeam(int id) => id >= SeamStart && id < SeamStart + 16;
     public static bool IsGeology(int elementId)
     {
         return elementId >= (int)GeologyElement.GrassTile1 && elementId <= (int)GeologyElement.MossyDirtTile4 || IsDoor(elementId);

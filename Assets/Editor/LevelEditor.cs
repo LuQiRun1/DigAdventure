@@ -29,6 +29,7 @@ public sealed class LevelEditor : EditorWindow
     [SerializeField] private LevelData selectedLevel;
     [SerializeField] private string selectedLevelName;
     [SerializeField] private bool gridEditingExpanded = true;
+    [SerializeField] private bool levelListExpanded = true;
     [SerializeField] private bool monstersExpanded;
     [SerializeField] private bool chestsExpanded;
     [SerializeField] private bool placingExit;
@@ -38,27 +39,88 @@ public sealed class LevelEditor : EditorWindow
     [SerializeField] private int selectedElement;
 
     [SerializeField] private float gridZoom = 1f;
-    [SerializeField] private bool showAllOccupiedCells;
-    private bool editingGridOccupancy;
-    private bool placingElements;
+    [Flags]
+    private enum PreviewLayers
+    {
+        None = 0, Grid = 1, Geology = 2, SceneElements = 4, Seams = 8, Chests = 16, Environment = 32,
+        All = Grid | Geology | SceneElements | Seams | Chests | Environment
+    }
+    [SerializeField] private PreviewLayers previewLayers = PreviewLayers.All;
+    private bool Shows(PreviewLayers layer) => (previewLayers & layer) != 0;
+    private bool PlacementVisible(LevelData.ElementPlacement placement) =>
+        Shows(GameDataConfig.IsSeam(placement.ElementId) ? PreviewLayers.Seams :
+            placement.IsGeology ? PreviewLayers.Geology : PreviewLayers.SceneElements);
+
+    private void SetPreviewLayers(PreviewLayers layers)
+    {
+        FinishElementMove();
+        FinishGridStroke();
+        previewLayers = layers;
+        if (!Shows(PreviewLayers.Chests)) selectedChestIndex = -1;
+        if (DoorSelected ? !Shows(PreviewLayers.SceneElements) :
+            editingPlacementIndex >= 0 && selectedLevel &&
+            editingPlacementIndex < selectedLevel.SceneElements.Count &&
+            !PlacementVisible(selectedLevel.SceneElements[editingPlacementIndex]))
+            editingPlacementIndex = -1;
+        Repaint();
+    }
+
+    private sealed class PreviewLayersPopup : PopupWindowContent
+    {
+        private readonly LevelEditor owner;
+        internal PreviewLayersPopup(LevelEditor owner) => this.owner = owner;
+        public override Vector2 GetWindowSize() => new Vector2(240f, 187f);
+        public override void OnGUI(Rect rect)
+        {
+            if (!owner) { editorWindow.Close(); return; }
+            GUILayout.Space(5f);
+            Toggle("显示全部", PreviewLayers.All);
+            GUILayout.Space(3f);
+            Toggle("显示网格（有效格与网格类型）", PreviewLayers.Grid);
+            Toggle("背景环境", PreviewLayers.Environment);
+            Toggle("显示地质", PreviewLayers.Geology);
+            Toggle("显示场景元素", PreviewLayers.SceneElements);
+            Toggle("显示缝隙装饰物", PreviewLayers.Seams);
+            Toggle("显示宝箱", PreviewLayers.Chests);
+        }
+        private void Toggle(string label, PreviewLayers layer)
+        {
+            bool before = (owner.previewLayers & layer) == layer;
+            bool after = EditorGUILayout.ToggleLeft(label, before);
+            if (before != after)
+                owner.SetPreviewLayers(after ? owner.previewLayers | layer : owner.previewLayers & ~layer);
+        }
+    }
+    private enum GridTool { Select, Place, Occupancy }
+    private GridTool tool;
     [SerializeField] private bool editingPassages;
+    [SerializeField] private int selectedCellBrush = 2;
+    private int strokeCellBrush;
+    private static readonly string[] CellBrushNames = { "空", "可穿过不可阻挡视野", "不可穿过不阻挡视野", "不可穿过阻挡视野" };
     [SerializeField] private float sidebarWidth = DefaultSidebarWidth;
     private readonly List<LevelData> levels = new List<LevelData>();
     private readonly Dictionary<string, string> levelSnapshots = new Dictionary<string, string>();
     private readonly Dictionary<string, string> loadedJson = new Dictionary<string, string>();
     private readonly Dictionary<int, Sprite> elementSprites = new Dictionary<int, Sprite>();
+    private Sprite environmentSprite;
+    private float environmentWidthRatio = 1f, environmentHeightRatio = 1f;
     private readonly List<int> scenePalette = new List<int>();
     private readonly List<int> geologyPalette = new List<int>();
     private readonly Dictionary<int, SceneElementFootprint> footprints = new Dictionary<int, SceneElementFootprint>();
 
-    private Vector2 listScroll;
+    [SerializeField] private Vector2 sidebarScroll;
+    [SerializeField] private Vector2 levelListScroll;
     private Vector2 detailsScroll;
     private Vector2 gridScroll;
-    private Vector2 paletteScroll;
-    private Vector2 geologyPaletteScroll;
+    private Vector2 gridPan;
+    private int panControlId;
+    private int panButton;
+    private bool showShortcuts = true;
+    private Vector2 shortcutsScroll;
     private float dragStartX;
     private float dragStartWidth;
     private readonly HashSet<Vector2Int> strokeCells = new HashSet<Vector2Int>();
+    private readonly List<Vector2Int> shapeCells = new List<Vector2Int>();
     private readonly HashSet<Vector2Int> highlightedOccupancy = new HashSet<Vector2Int>();
     private LevelData strokeLevel;
     private Vector2Int? lastStrokeCell;
@@ -72,13 +134,15 @@ public sealed class LevelEditor : EditorWindow
     private int strokeButton;
     private int strokeControlId;
     private int strokeUndoGroup;
-    private bool strokeEditsOccupancy;
+    private GridTool strokeTool;
     private string strokeUndoName;
     private bool strokeChanged;
     private int moveControlId;
     private LevelData moveLevel;
     private Vector2 moveStartPointer;
-    private Vector2Int moveStartCell;
+    private Vector2 moveStartCell;
+    private bool seamsExpanded;
+    private readonly List<int> seamPalette = new List<int>();
     private bool moveChanged;
 
     private float GridCellSize => BaseCellSize * gridZoom;
@@ -90,24 +154,50 @@ public sealed class LevelEditor : EditorWindow
     {
         var window = GetWindow<LevelEditor>("关卡编辑器");
         window.minSize = new Vector2(696, 300);
-        window.editingGridOccupancy = false;
-        window.placingElements = false;
+        window.tool = GridTool.Select;
     }
+
+    [Serializable]
+    private class LevelDraft
+    {
+        public string name, json, baseline;
+    }
+    [SerializeField] private List<LevelDraft> drafts = new List<LevelDraft>();
 
     private void OnEnable()
     {
-        editingGridOccupancy = false;
-        placingElements = false;
+        tool = GridTool.Select;
+        wantsMouseMove = true;
         chestCatalog = Resources.Load<ChestCatalog>("ChestCatalog");
         ReloadSceneElements();
         ReloadLevels();
+        foreach (var draft in drafts)
+        {
+            var old = levels.Find(item => item.name == draft.name);
+            if (old) { levels.Remove(old); DestroyImmediate(old); }
+            var restored = LevelData.FromJson(draft.json, draft.name);
+            levels.Add(restored);
+            if (draft.baseline != null) levelSnapshots[draft.name] = draft.baseline;
+            else levelSnapshots.Remove(draft.name);
+        }
+        drafts.Clear();
+        selectedLevel = levels.Find(item => item.name == selectedLevelName);
+        RefreshUnsavedState();
         Undo.undoRedoPerformed += OnUndoRedo;
     }
 
     private void OnDisable()
     {
+        EditorApplication.delayCall -= SaveSelectedLevel;
         FinishElementMove();
         FinishGridStroke();
+        drafts.Clear();
+        foreach (var level in levels)
+            if (IsLevelDirty(level))
+            {
+                levelSnapshots.TryGetValue(level.name, out string baseline);
+                drafts.Add(new LevelDraft { name = level.name, json = JsonUtility.ToJson(level, true), baseline = baseline });
+            }
         Undo.undoRedoPerformed -= OnUndoRedo;
         foreach (var level in levels)
             DestroyImmediate(level);
@@ -121,18 +211,19 @@ public sealed class LevelEditor : EditorWindow
     {
         FinishElementMove();
         FinishGridStroke();
+        EndGridPan();
     }
 
     private void OnUndoRedo()
     {
         selectedChestIndex = -1;
         editingPlacementIndex = -1;
-        placingElements = false;
-        editingGridOccupancy = false;
+        if (tool == GridTool.Place) tool = GridTool.Select;
         foreach (var level in levels)
             if (levelSnapshots.TryGetValue(level.name, out string snapshot) &&
                 snapshot != JsonUtility.ToJson(level, true))
-                SaveLevel(level);
+                StageLevel(level);
+        RefreshUnsavedState();
         Repaint();
     }
 
@@ -146,6 +237,16 @@ public sealed class LevelEditor : EditorWindow
 
     private void ReloadSceneElements()
     {
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(BoardPrefab);
+        var board = prefab ? prefab.GetComponentInChildren<DigAdventureGameBoard>(true) : null;
+        environmentSprite = null;
+        if (board)
+        {
+            var settings = new SerializedObject(board);
+            environmentSprite = settings.FindProperty("fightBackground").objectReferenceValue as Sprite;
+            environmentWidthRatio = Mathf.Clamp(settings.FindProperty("mapWidthRatio").floatValue, 0.01f, 1f);
+            environmentHeightRatio = Mathf.Clamp(settings.FindProperty("mapHeightRatio").floatValue, 0.01f, 1f);
+        }
         elementSprites.Clear();
         scenePalette.Clear();
         geologyPalette.Clear();
@@ -153,6 +254,13 @@ public sealed class LevelEditor : EditorWindow
         var rules = SceneElementRules.Shared;
         if (rules) scenePalette.RemoveAll(id => !GameDataConfig.IsDoor(id) &&
             !rules.ShowInLevelEditor((SceneElement)id));
+        // 多个旧树木编号可能指向同一张图，面板只显示第一个可用的树木。
+        // 编号到图片的完整映射仍保留，已有的关卡不需要迁移。
+        var treeSprites = new HashSet<Sprite>();
+        scenePalette.RemoveAll(id => GameDataConfig.IsTree(id) && !treeSprites.Add(elementSprites[id]));
+        seamPalette.Clear();
+        foreach (int id in elementSprites.Keys) if (GameDataConfig.IsSeam(id)) seamPalette.Add(id);
+        seamPalette.Sort();
         scenePalette.Sort();
         geologyPalette.Sort();
         footprints.Clear();
@@ -186,10 +294,10 @@ public sealed class LevelEditor : EditorWindow
             Texture2D imported = sprite.texture;
             float sourceScaleX = (float)image.width / imported.width;
             float sourceScaleY = (float)image.height / imported.height;
-            foreach (int element in scenePalette)
+            foreach (int element in elementSprites.Keys)
             {
                 Sprite candidate = elementSprites[element];
-                if (candidate.texture != imported)
+                if (GameDataConfig.IsGeology(element) || candidate.texture != imported)
                     continue;
 
                 Rect rect = candidate.textureRect;
@@ -222,6 +330,9 @@ public sealed class LevelEditor : EditorWindow
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(BoardPrefab);
         var board = prefab ? prefab.GetComponentInChildren<DigAdventureGameBoard>(true) : null;
         if (!board || board.ElementSprites == null) return;
+        if (board.SeamDetails != null)
+            for (int i = 0; i < board.SeamDetails.Count; i++)
+                if (board.SeamDetails[i]) sprites[GameDataConfig.SeamStart + i] = board.SeamDetails[i];
         for (int id = 1; id < board.ElementSprites.Count; id++)
         {
             var sprite = board.ElementSprites[id];
@@ -234,6 +345,7 @@ public sealed class LevelEditor : EditorWindow
 
     private void ReloadLevels()
     {
+        dirtyCache.Clear();
         var previous = new Dictionary<string, LevelData>();
         foreach (var level in levels)
             previous.Add(level.name, level);
@@ -246,12 +358,12 @@ public sealed class LevelEditor : EditorWindow
                 {
                     string json = File.ReadAllText(path);
                     if (previous.TryGetValue(name, out var existing) &&
-                        loadedJson.TryGetValue(name, out string snapshot) && snapshot == json)
+                        (IsLevelDirty(existing) || (loadedJson.TryGetValue(name, out string snapshot) && snapshot == json)))
                     {
                         levels.Add(existing);
                         previous.Remove(name);
                         var catalog = Resources.Load<ChestCatalog>("ChestCatalog");
-                        if (catalog && existing.GenerateMissingChestContents(catalog)) SaveLevel(existing);
+                        if (catalog && existing.GenerateMissingChestContents(catalog)) StageLevel(existing);
                     }
                     else
                     {
@@ -261,7 +373,7 @@ public sealed class LevelEditor : EditorWindow
                         loadedJson[name] = json;
                         levelSnapshots[name] = JsonUtility.ToJson(loaded, true);
                         var catalog = Resources.Load<ChestCatalog>("ChestCatalog");
-                        if (catalog && loaded.GenerateMissingChestContents(catalog)) SaveLevel(loaded);
+                        if (catalog && loaded.GenerateMissingChestContents(catalog)) StageLevel(loaded);
                     }
                 }
                 catch (Exception exception) when (exception is IOException || exception is ArgumentException ||
@@ -295,6 +407,7 @@ public sealed class LevelEditor : EditorWindow
 
         foreach (var level in previous.Values)
         {
+            if (IsLevelDirty(level)) { levels.Add(level); continue; }
             if (!levels.Exists(current => current.name == level.name))
             {
                 levelSnapshots.Remove(level.name);
@@ -323,7 +436,43 @@ public sealed class LevelEditor : EditorWindow
 
     private static string GetLevelPath(string name) => $"{LevelFolder}/{name}.json";
 
-    private bool SaveLevel(LevelData level)
+    private readonly Dictionary<LevelData, bool> dirtyCache = new Dictionary<LevelData, bool>();
+    private bool IsLevelDirty(LevelData level)
+    {
+        if (!dirtyCache.TryGetValue(level, out bool dirty))
+        {
+            dirty = !levelSnapshots.TryGetValue(level.name, out string saved) || saved != JsonUtility.ToJson(level, true);
+            dirtyCache[level] = dirty;
+        }
+        return dirty;
+    }
+
+    private void RefreshUnsavedState()
+    {
+        dirtyCache.Clear();
+        hasUnsavedChanges = levels.Exists(IsLevelDirty);
+        saveChangesMessage = "关卡有未保存的修改，是否保存所有修改？";
+    }
+
+    private bool StageLevel(LevelData level)
+    {
+        EditorUtility.SetDirty(level);
+        RefreshUnsavedState();
+        Repaint();
+        return true;
+    }
+
+    public override void SaveChanges()
+    {
+        FinishElementMove();
+        FinishGridStroke();
+        foreach (var level in levels)
+            if (IsLevelDirty(level) && !WriteLevel(level)) return;
+        RefreshUnsavedState();
+        if (!hasUnsavedChanges) base.SaveChanges();
+    }
+
+    private bool WriteLevel(LevelData level)
     {
         var catalog = Resources.Load<ChestCatalog>("ChestCatalog");
         if (catalog) level.GenerateMissingChestContents(catalog);
@@ -348,12 +497,14 @@ public sealed class LevelEditor : EditorWindow
 
     private void SelectLevel(LevelData level)
     {
+        FinishGridStroke();
+        FinishElementMove();
         selectedChestIndex = -1;
-        placingElements = false;
-        editingGridOccupancy = false;
+        tool = GridTool.Select;
         selectedLevel = level;
         selectedLevelName = level ? level.name : null;
         gridScroll = Vector2.zero;
+        gridPan = Vector2.zero;
         detailsScroll = Vector2.zero;
         editingPlacementIndex = -1;
     }
@@ -389,24 +540,111 @@ public sealed class LevelEditor : EditorWindow
         level.SetDoorScale(false, SceneElementRules.DefaultScale((int)level.EntranceDoor));
         level.SetDoorScale(true, SceneElementRules.DefaultScale((int)level.ExitDoor));
         level.name = $"{LevelPrefix}{nextNumber}";
-        if (!SaveLevel(level))
+        if (!StageLevel(level))
         {
             DestroyImmediate(level);
             return;
         }
         levels.Add(level);
+        RefreshUnsavedState();
         SelectLevel(level);
-        listScroll.y = float.MaxValue;
+        sidebarScroll = Vector2.zero;
+        levelListScroll.y = float.MaxValue;
+    }
+
+    private void DeleteSelectedLevel()
+    {
+        if (!selectedLevel) return;
+        FinishGridStroke();
+        FinishElementMove();
+        var level = selectedLevel;
+        string name = level.name;
+        var paths = new List<string>();
+        string jsonPath = GetLevelPath(name);
+        if (File.Exists(jsonPath)) paths.Add(jsonPath);
+        if (AssetDatabase.IsValidFolder(LegacyLevelFolder))
+            foreach (string guid in AssetDatabase.FindAssets("t:LevelData", new[] { LegacyLevelFolder }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                var legacy = AssetDatabase.LoadAssetAtPath<LevelData>(path);
+                if (legacy && legacy.name == name) paths.Add(path);
+            }
+
+        string message = paths.Count == 0
+            ? $"删除未保存的关卡 {name}？此关卡的草稿将被丢弃。"
+            : $"删除关卡 {name}？确认后立即将对应关卡文件移入回收站，无需再点击保存。\n未保存的修改也会丢弃，其他关卡不会重新编号。";
+        if (!EditorUtility.DisplayDialog("删除关卡", message, "删除", "取消")) return;
+
+        foreach (string path in paths)
+            if (!AssetDatabase.MoveAssetToTrash(path))
+            {
+                Debug.LogError($"无法将关卡文件移入回收站：{path}");
+                ShowNotification(new GUIContent("删除未完成，请查看 Console。"));
+                return;
+            }
+
+        int index = levels.IndexOf(level);
+        levels.Remove(level);
+        levelSnapshots.Remove(name);
+        loadedJson.Remove(name);
+        dirtyCache.Remove(level);
+        drafts.RemoveAll(draft => draft.name == name);
+        Undo.ClearUndo(level);
+        SelectLevel(levels.Count > 0 ? levels[Mathf.Clamp(index, 0, levels.Count - 1)] : null);
+        DestroyImmediate(level);
+        RefreshUnsavedState();
+        Repaint();
+    }
+
+    private void SaveSelectedLevel()
+    {
+        if (!this || !selectedLevel) return;
+        FinishGridStroke();
+        FinishElementMove();
+        if (WriteLevel(selectedLevel))
+            ShowNotification(new GUIContent("当前关卡已保存"));
+        RefreshUnsavedState();
+        Repaint();
+    }
+
+    private void HandleKeyboardShortcuts()
+    {
+        Event current = Event.current;
+        if (current.type != EventType.KeyDown || !(current.control || current.command) || current.alt) return;
+        if (current.keyCode == KeyCode.S && !current.shift)
+        {
+            current.Use();
+            GUI.FocusControl(null);
+            // 等待本次 GUI 提交正在输入的字段后，再保存当前关卡。
+            EditorApplication.delayCall -= SaveSelectedLevel;
+            EditorApplication.delayCall += SaveSelectedLevel;
+            return;
+        }
+        // 输入框使用 Unity 自身的文本撤销，地图操作使用关卡的 Undo 记录。
+        if (EditorGUIUtility.editingTextField) return;
+        bool undo = current.keyCode == KeyCode.Z && !current.shift;
+        bool redo = current.keyCode == KeyCode.Y ||
+            (current.keyCode == KeyCode.Z && current.shift);
+        if (!undo && !redo) return;
+        current.Use();
+        FinishElementMove();
+        FinishGridStroke();
+        EndGridPan();
+        Undo.FlushUndoRecordObjects();
+        if (undo) Undo.PerformUndo();
+        else Undo.PerformRedo();
+        Repaint();
     }
 
     private void OnGUI()
     {
+        HandleKeyboardShortcuts();
         if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape)
         {
             FinishGridStroke();
             FinishElementMove();
-            placingElements = false;
-            editingGridOccupancy = false;
+            EndGridPan();
+            tool = GridTool.Select;
             Event.current.Use();
             Repaint();
         }
@@ -421,26 +659,57 @@ public sealed class LevelEditor : EditorWindow
         {
             float currentSidebarWidth = Mathf.Clamp(sidebarWidth, MinSidebarWidth, MaxSidebarWidth);
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox, GUILayout.Width(currentSidebarWidth), GUILayout.ExpandHeight(true)))
+            using (var sidebarView = new EditorGUILayout.ScrollViewScope(sidebarScroll, false, true,
+                GUILayout.ExpandHeight(true), GUILayout.ExpandWidth(true)))
             {
-                EditorGUILayout.LabelField("关卡列表", EditorStyles.boldLabel);
+                sidebarScroll = sidebarView.scrollPosition;
+                bool expanded = EditorGUILayout.Foldout(levelListExpanded, "关卡列表", true);
+                if (expanded != levelListExpanded)
+                {
+                    levelListExpanded = expanded;
+                    GUIUtility.ExitGUI();
+                }
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    using (new EditorGUI.DisabledScope(!selectedLevel || !IsLevelDirty(selectedLevel)))
+                        if (GUILayout.Button("保存当前关卡"))
+                            SaveSelectedLevel();
+                    using (new EditorGUI.DisabledScope(!hasUnsavedChanges))
+                        if (GUILayout.Button("保存全部")) SaveChanges();
+                }
+                if (levelListExpanded)
+                {
                 if (GUILayout.Button("新建关卡"))
                 {
                     CreateLevel();
                     GUIUtility.ExitGUI();
                 }
 
-                using (var scrollView = new EditorGUILayout.ScrollViewScope(listScroll, GUILayout.Height(Mathf.Max(72f, position.height * 0.3f))))
+                using (new EditorGUI.DisabledScope(!selectedLevel))
+                    if (GUILayout.Button("删除当前关卡"))
+                    {
+                        DeleteSelectedLevel();
+                        GUIUtility.ExitGUI();
+                    }
+
+                float listHeight = Mathf.Clamp(levels.Count * (EditorGUIUtility.singleLineHeight + 6f) + 8f,
+                    60f, Mathf.Clamp(position.height * 0.25f, 100f, 240f));
+                using (var listView = new EditorGUILayout.ScrollViewScope(levelListScroll,
+                    false, false, GUILayout.Height(listHeight), GUILayout.ExpandHeight(false)))
                 {
-                    listScroll = scrollView.scrollPosition;
+                    levelListScroll = listView.scrollPosition;
+                    if (levels.Count == 0) EditorGUILayout.LabelField("暂无关卡，请点击新建关卡。", EditorStyles.miniLabel);
                     foreach (LevelData level in levels)
                     {
                         bool isSelected = level == selectedLevel;
-                        if (GUILayout.Toggle(isSelected, level.name, "Button") && !isSelected)
+                        if (GUILayout.Toggle(isSelected, level.name + (IsLevelDirty(level) ? " *" : ""), "Button") && !isSelected)
                         {
                             SelectLevel(level);
                             GUIUtility.ExitGUI();
                         }
                     }
+                }
+
                 }
 
                 if (selectedLevel != null)
@@ -456,15 +725,16 @@ public sealed class LevelEditor : EditorWindow
                             EditorGUILayout.PropertyField(data.FindProperty("slimeCount"), new GUIContent("史莱姆数量"));
                             EditorGUILayout.PropertyField(data.FindProperty("wolfCount"), new GUIContent("狼数量"));
                             EditorGUILayout.PropertyField(data.FindProperty("boarCount"), new GUIContent("野猪数量"));
-                            if (data.ApplyModifiedProperties()) SaveLevel(selectedLevel);
+                            if (data.ApplyModifiedProperties()) StageLevel(selectedLevel);
                         }
                     }
                     chestsExpanded = EditorGUILayout.Foldout(chestsExpanded, "宝箱", true);
                     if (chestsExpanded) DrawChestCounts();
                 }
 
-                DrawElementPalette("场景元素", scenePalette, ref sceneElementsExpanded, ref paletteScroll, currentSidebarWidth);
-                DrawElementPalette("地质元素", geologyPalette, ref geologyElementsExpanded, ref geologyPaletteScroll, currentSidebarWidth);
+                DrawElementPalette("场景元素", scenePalette, ref sceneElementsExpanded, currentSidebarWidth);
+                DrawElementPalette("缝隙装饰物", seamPalette, ref seamsExpanded, currentSidebarWidth);
+                DrawElementPalette("地质元素", geologyPalette, ref geologyElementsExpanded, currentSidebarWidth);
             }
 
             DrawSidebarSplitter(currentSidebarWidth, splitterControlId);
@@ -479,75 +749,30 @@ public sealed class LevelEditor : EditorWindow
                 {
                     using (new EditorGUILayout.HorizontalScope())
                     {
-                        var previewLabel = editingGridOccupancy
-                            ? new GUIContent(editingPassages ? "格间通行编辑" : "网格类型编辑")
-                            : new GUIContent(placingElements ? "放置元素" : "选择元素");
+                        string previewLabel = tool switch
+                        {
+                            GridTool.Occupancy => editingPassages ? "格间通行编辑" : "网格类型编辑",
+                            GridTool.Place => "放置元素",
+                            _ => "选择元素"
+                        };
                         EditorGUILayout.LabelField(previewLabel, EditorStyles.boldLabel, GUILayout.ExpandWidth(false));
                         if (GUILayout.Button("选择", GUILayout.Width(48)))
                         {
                             FinishGridStroke();
-                            placingElements = false;
-                            editingGridOccupancy = false;
+                            tool = GridTool.Select;
                         }
                         GUILayout.FlexibleSpace();
-                        showAllOccupiedCells = GUILayout.Toggle(showAllOccupiedCells,
-                            new GUIContent("显示网格类型", "橙色阻移动，蓝色阻视野，紫色两者都阻。"), GUILayout.ExpandWidth(false));
+                        Rect layersButton = GUILayoutUtility.GetRect(
+                            new GUIContent("显示选项"), EditorStyles.toolbarDropDown, GUILayout.Width(100f));
+                        if (GUI.Button(layersButton, "显示选项", EditorStyles.toolbarDropDown))
+                            PopupWindow.Show(layersButton, new PreviewLayersPopup(this));
                     }
                     Rect viewport = GUILayoutUtility.GetRect(0, 0, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
                     DrawGrid(viewport, selectedLevel.Width, selectedLevel.Height, gridControlId);
                 }
             }
 
-            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox,
-                       GUILayout.Width(currentSidebarWidth), GUILayout.ExpandHeight(true)))
-                DrawLevelDetails();
-        }
-    }
 
-    private void DrawLevelDetails()
-    {
-        EditorGUILayout.LabelField("关卡详情", EditorStyles.boldLabel);
-        if (!selectedLevel)
-        {
-            EditorGUILayout.LabelField("请先选择关卡。");
-            return;
-        }
-
-        var chests = selectedLevel.ChestPlacements;
-        EditorGUILayout.LabelField($"宝箱 · {chests.Count} 个");
-        if (chests.Count == 0)
-        {
-            EditorGUILayout.LabelField("在左侧宝箱栏目点击「生成」。");
-            return;
-        }
-
-        bool chestSelected = selectedChestIndex >= 0 && selectedChestIndex < chests.Count;
-        var details = new StringBuilder(chestSelected ? "选中宝箱" : "点击地图上的宝箱查看箱内物品。");
-        var catalog = Resources.Load<ChestCatalog>("ChestCatalog");
-        for (int i = 0; i < chests.Count; i++)
-        {
-            if (chestSelected && i != selectedChestIndex) continue;
-            var chest = chests[i];
-            int quality = (int)chest.Quality;
-            string qualityName = quality >= 0 && quality < DesignInfoEditor.QualityNames.Length
-                ? DesignInfoEditor.QualityNames[quality] : chest.Quality.ToString();
-            details.AppendLine().Append($"{qualityName}  ({chest.Cell.x}, {chest.Cell.y})  深度 {chest.Depth} 层");
-            details.Append($"  内部空间 {chest.CapacityCells?.Count ?? 0} 格");
-            if (chest.Contents != null && catalog)
-            {
-                if (chest.Contents.Count == 0) details.AppendLine().Append("    空宝箱");
-                foreach (var item in chest.Contents)
-                    details.AppendLine().Append($"    {item.Label(catalog)} × {item.quantity}  占格起点 ({item.anchor.x}, {item.anchor.y})");
-            }
-        }
-        string result = details.ToString();
-        if (GUILayout.Button("复制结果"))
-            EditorGUIUtility.systemCopyBuffer = result;
-
-        using (var scroll = new EditorGUILayout.ScrollViewScope(detailsScroll))
-        {
-            detailsScroll = scroll.scrollPosition;
-            EditorGUILayout.TextArea(result, EditorStyles.wordWrappedLabel);
         }
     }
 
@@ -590,7 +815,7 @@ public sealed class LevelEditor : EditorWindow
     }
 
     private void DrawElementPalette(string label, List<int> palette, ref bool expanded,
-        ref Vector2 scroll, float currentSidebarWidth)
+        float currentSidebarWidth)
     {
         bool isOpen = EditorGUILayout.Foldout(expanded, label, true);
         if (isOpen != expanded)
@@ -602,6 +827,22 @@ public sealed class LevelEditor : EditorWindow
         if (!expanded)
             return;
 
+        if (palette == seamPalette && selectedLevel)
+        {
+            EditorGUILayout.LabelField("装饰物数量范围");
+            EditorGUI.BeginChangeCheck();
+            int minimum = EditorGUILayout.DelayedIntField("最少", selectedLevel.SeamMinimum);
+            int maximum = EditorGUILayout.DelayedIntField("最多", selectedLevel.SeamMaximum);
+            bool changed = EditorGUI.EndChangeCheck();
+            if (changed || GUILayout.Button("更新自动缝隙装饰"))
+            {
+                Undo.RegisterCompleteObjectUndo(selectedLevel, "更新缝隙装饰");
+                selectedLevel.SetSeamRange(minimum, maximum);
+                StageLevel(selectedLevel);
+                Repaint();
+            }
+            EditorGUILayout.HelpBox("每条公共边按范围随机生成，默认缩放 0.3。手动放置或调整的装饰保留。", MessageType.None);
+        }
         if (palette == scenePalette && GameDataConfig.IsDoor(selectedElement))
             placingExit = GUILayout.Toolbar(placingExit ? 1 : 0, new[] { "放置入口", "放置出口" }) == 1;
 
@@ -634,10 +875,9 @@ public sealed class LevelEditor : EditorWindow
         float contentWidth = cardsPerRow * stride - PaletteCardGap;
         float contentHeight = rows * stride - PaletteCardGap;
 
-        using (var scrollView = new EditorGUILayout.ScrollViewScope(scroll, GUILayout.ExpandHeight(true)))
+        using (new EditorGUILayout.VerticalScope())
         {
-            scroll = scrollView.scrollPosition;
-            Rect content = GUILayoutUtility.GetRect(contentWidth, contentHeight, GUILayout.ExpandWidth(true));
+            Rect content = GUILayoutUtility.GetRect(contentWidth, contentHeight, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(false));
             for (int index = 0; index < palette.Count; index++)
             {
                 var card = new Rect(content.x + index % columns * stride, content.y + index / columns * stride,
@@ -653,8 +893,7 @@ public sealed class LevelEditor : EditorWindow
         if (GUI.Button(card, tooltip, GUIStyle.none))
         {
             selectedElement = element;
-            placingElements = true;
-            editingGridOccupancy = false;
+            tool = GridTool.Place;
             editingPlacementIndex = -1;
             Repaint();
         }
@@ -662,7 +901,7 @@ public sealed class LevelEditor : EditorWindow
         if (Event.current.type != EventType.Repaint)
             return;
 
-        bool selected = placingElements && selectedElement == element;
+        bool selected = tool == GridTool.Place && selectedElement == element;
         Color border = selected ? new Color32(102, 173, 228, 255) : new Color32(96, 99, 104, 255);
         Color fill = selected ? new Color32(51, 76, 98, 255) : new Color32(46, 48, 51, 255);
         float borderWidth = selected ? 2f : 1f;
@@ -708,7 +947,7 @@ public sealed class LevelEditor : EditorWindow
                 var count = counts.GetArrayElementAtIndex(i);
                 count.intValue = Mathf.Max(0, EditorGUILayout.DelayedIntField(names[i] + "宝箱数量", count.intValue));
             }
-            if (data.ApplyModifiedProperties()) SaveLevel(selectedLevel);
+            if (data.ApplyModifiedProperties()) StageLevel(selectedLevel);
 
             if (GUILayout.Button("生成"))
                 GenerateChests();
@@ -733,7 +972,7 @@ public sealed class LevelEditor : EditorWindow
             return;
         }
 
-        SaveLevel(selectedLevel);
+        StageLevel(selectedLevel);
         selectedChestIndex = -1;
         Repaint();
     }
@@ -750,36 +989,99 @@ public sealed class LevelEditor : EditorWindow
         if (!gridEditingExpanded)
             return;
 
-        var serializedLevel = new SerializedObject(selectedLevel);
-        SerializedProperty width = serializedLevel.FindProperty("width");
-        SerializedProperty height = serializedLevel.FindProperty("height");
-
         float previousLabelWidth = EditorGUIUtility.labelWidth;
         EditorGUIUtility.labelWidth = 72f;
         EditorGUI.BeginChangeCheck();
-        int newWidth = EditorGUILayout.DelayedIntField("网格宽度", width.intValue);
-        int newHeight = EditorGUILayout.DelayedIntField("网格高度", height.intValue);
+        int newWidth = EditorGUILayout.DelayedIntField("网格宽度", selectedLevel.Width);
+        int newHeight = EditorGUILayout.DelayedIntField("网格高度", selectedLevel.Height);
         EditorGUIUtility.labelWidth = previousLabelWidth;
         if (EditorGUI.EndChangeCheck())
         {
-            width.intValue = Mathf.Clamp(newWidth, GameDataConfig.MinLevelGridSize, GameDataConfig.MaxLevelGridSize);
-            height.intValue = Mathf.Clamp(newHeight, GameDataConfig.MinLevelGridSize, GameDataConfig.MaxLevelGridSize);
-            if (serializedLevel.ApplyModifiedProperties())
-                SaveLevel(selectedLevel);
+            newWidth = Mathf.Clamp(newWidth, GameDataConfig.MinLevelGridSize, GameDataConfig.MaxLevelGridSize);
+            newHeight = Mathf.Clamp(newHeight, GameDataConfig.MinLevelGridSize, GameDataConfig.MaxLevelGridSize);
+            if (newWidth != selectedLevel.Width || newHeight != selectedLevel.Height)
+            {
+                Undo.RecordObject(selectedLevel, "修改网格尺寸");
+                FinishGridResize(selectedLevel.ResizeGrid(newWidth, newHeight));
+            }
         }
 
         DrawGridResizeButtons(true);
         DrawGridResizeButtons(false);
-        var occupancyButton = new GUIContent(editingGridOccupancy ? "网格类型编辑（开启）" : "网格类型编辑",
-            "左键循环切换格子类型，右键设为畅通。手动设置优先。");
-        editingGridOccupancy = GUILayout.Toggle(editingGridOccupancy, occupancyButton, GUI.skin.button);
-        if (editingGridOccupancy) placingElements = false;
-        if (editingGridOccupancy)
+        DrawToolButton(GridTool.Occupancy, "网格编辑模式", "选择颜色后涂绘，空或右键删除格子。");
+        if (tool == GridTool.Occupancy)
+        {
+            EditorGUILayout.LabelField($"有效网格  {selectedLevel.CellCount} / {selectedLevel.Width * selectedLevel.Height}");
+
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                using (new EditorGUI.DisabledScope(selectedLevel.CellCount == selectedLevel.Width * selectedLevel.Height))
+                    if (GUILayout.Button("补全矩形"))
+                    {
+                        Undo.RecordObject(selectedLevel, "补全矩形");
+                        selectedLevel.FillGrid();
+                        FinishGridResize(true);
+                    }
+                using (new EditorGUI.DisabledScope(selectedLevel.CellCount <= 2))
+                    if (GUILayout.Button("仅留出入口") && EditorUtility.DisplayDialog("仅留出入口",
+                        "将移除其余格子及格内内容，方便从空白画布开始绘制。可用 Ctrl+Z 撤销。", "移除", "取消"))
+                    {
+                        Undo.RecordObject(selectedLevel, "仅留出入口");
+                        selectedLevel.KeepOnlyDoors();
+                        FinishGridResize(true);
+                    }
+            }
+        }
+
+        if (tool == GridTool.Occupancy)
         {
             editingPassages = GUILayout.Toolbar(editingPassages ? 1 : 0, new[] { "整格属性", "格间通行" }) == 1;
+            if (!editingPassages)
+            {
+                DrawCellBrushes();
+            }
             EditorGUILayout.HelpBox(editingPassages ? "左键点击两个格子的公共边，切换双向通行。红线表示禁止穿过。" :
-                "左键循环：畅通 → 阻移动（橙）→ 阻视野（蓝）→ 两者都阻（紫）。右键设为畅通。", MessageType.None);
+                "左键按所选颜色涂绘，空或右键直接删格。其他颜色会补回格子并设置属性。删格会清理地质与宝箱，出入口自动移位。", MessageType.None);
         }
+    }
+
+    private static readonly Color[] CellBrushColors =
+    {
+        new Color32(65, 67, 72, 255), new Color32(72, 166, 111, 255),
+        new Color32(220, 143, 49, 255), new Color32(157, 85, 197, 255)
+    };
+    private static readonly string[] CellBrushLabels = { "空", "通行", "阻移动", "全阻挡" };
+
+    private void DrawCellBrushes()
+    {
+        EditorGUILayout.LabelField("涂绘类型");
+        using (new EditorGUILayout.HorizontalScope())
+            for (int i = 0; i < CellBrushNames.Length; i++)
+            {
+                Rect rect = GUILayoutUtility.GetRect(0, 36, GUILayout.ExpandWidth(true));
+                EditorGUI.DrawRect(rect, selectedCellBrush == i ? Color.white : new Color(0.18f, 0.18f, 0.18f));
+                EditorGUI.DrawRect(new Rect(rect.x + 2, rect.y + 2, rect.width - 4, rect.height - 4), CellBrushColors[i]);
+                var style = new GUIStyle(EditorStyles.whiteMiniLabel) { alignment = TextAnchor.MiddleCenter };
+                if (GUI.Button(rect, new GUIContent(CellBrushLabels[i], i == 0 ? "空：删除此位置的网格" : CellBrushNames[i]), style))
+                {
+                    FinishGridStroke();
+                    selectedCellBrush = i;
+                    Repaint();
+                }
+            }
+        EditorGUILayout.LabelField(selectedCellBrush == 0 ? "空 · 此位置没有网格" : CellBrushNames[selectedCellBrush], EditorStyles.miniLabel);
+    }
+
+    private void DrawToolButton(GridTool mode, string label, string tooltip)
+    {
+        bool active = tool == mode;
+        var button = new GUIContent(active ? label + "（开启）" : label, tooltip);
+        if (GUILayout.Toggle(active, button, GUI.skin.button) == active) return;
+        FinishGridStroke();
+        FinishElementMove();
+        tool = active ? GridTool.Select : mode;
+        editingPlacementIndex = selectedChestIndex = -1;
+        GUIUtility.ExitGUI();
     }
 
     private void DrawGridResizeButtons(bool expand)
@@ -808,15 +1110,20 @@ public sealed class LevelEditor : EditorWindow
         }
 
         Undo.RecordObject(selectedLevel, expand ? "扩展网格" : "减少网格");
-        if (expand ? selectedLevel.ExpandGrid(direction) : selectedLevel.ShrinkGrid(direction))
+        FinishGridResize(expand ? selectedLevel.ExpandGrid(direction) : selectedLevel.ShrinkGrid(direction));
+    }
+
+    private void FinishGridResize(bool changed)
+    {
+        if (changed)
         {
-            if (!expand)
-                editingPlacementIndex = -1;
+            editingPlacementIndex = selectedChestIndex = -1;
             EditorUtility.SetDirty(selectedLevel);
-            SaveLevel(selectedLevel);
-            Repaint();
-            GUIUtility.ExitGUI();
+            StageLevel(selectedLevel);
         }
+        else ShowNotification(new GUIContent("请至少保留两格，用于入口和出口。"));
+        Repaint();
+        GUIUtility.ExitGUI();
     }
 
     private void DrawSceneElementTransform()
@@ -828,10 +1135,7 @@ public sealed class LevelEditor : EditorWindow
             return;
         }
 
-        int occupiedCount = 0;
-        foreach (var cell in selectedLevel.GetOccupiedCells(placement))
-            occupiedCount++;
-        EditorGUILayout.LabelField($"已放置元素 · 占用 {occupiedCount} 格", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField("装饰物 · 自由摆放", EditorStyles.boldLabel);
         float initial = SceneElementRules.DefaultScale(placement.ElementId);
         float previousLabelWidth = EditorGUIUtility.labelWidth;
         EditorGUIUtility.labelWidth = 58f;
@@ -842,48 +1146,65 @@ public sealed class LevelEditor : EditorWindow
 
         Undo.RecordObject(selectedLevel, "调整场景元素");
         if (ApplyElementScale(placement.ElementId, scale))
-            SaveLevel(selectedLevel);
+            StageLevel(selectedLevel);
     }
 
     private static void GetGridRects(Rect viewport, Vector2 gridSize, out Rect grid, out Rect visibleArea)
     {
-        float contentWidth = gridSize.x + 1;
-        float contentHeight = gridSize.y + 1;
-        GUIStyle vertical = GUI.skin.verticalScrollbar;
-        GUIStyle horizontal = GUI.skin.horizontalScrollbar;
-        float verticalInset = vertical.fixedWidth + vertical.margin.left;
-        float horizontalInset = horizontal.fixedHeight + horizontal.margin.top;
-        bool needsHorizontal = contentWidth > viewport.width;
-        bool needsVertical = contentHeight > viewport.height - (needsHorizontal ? horizontalInset : 0f);
-        needsHorizontal |= contentWidth > viewport.width - (needsVertical ? verticalInset : 0f);
-        float visibleWidth = viewport.width - (needsVertical ? verticalInset : 0f);
-        float visibleHeight = viewport.height - (needsHorizontal ? horizontalInset : 0f);
-        float gridX = Mathf.Round(Mathf.Max(0f, (visibleWidth - contentWidth) * 0.5f));
-        float gridY = Mathf.Round(Mathf.Max(0f, (visibleHeight - contentHeight) * 0.5f));
-        grid = new Rect(gridX, gridY, gridSize.x, gridSize.y);
-        visibleArea = new Rect(viewport.position, new Vector2(visibleWidth, visibleHeight));
+        grid = new Rect((viewport.size - gridSize) * 0.5f, gridSize);
+        visibleArea = viewport;
     }
 
     private void DrawGrid(Rect viewport, int width, int height, int controlId)
     {
         var dimensions = new Vector2(width, height);
         GetGridRects(viewport, dimensions * GridCellSize, out Rect grid, out Rect visibleArea);
+        grid.position += gridPan;
+        Rect help = new Rect(viewport.xMax - Mathf.Min(340f, viewport.width - 16f) - 8f,
+            viewport.yMax - (showShortcuts ? 270f : 28f) - 8f,
+            Mathf.Min(340f, viewport.width - 16f), showShortcuts ? 246f : 28f);
+        if (help.y < viewport.y) help.y = viewport.y;
+        help.height = Mathf.Min(help.height, viewport.height);
+        if (!showShortcuts) { help.x = viewport.xMax - 36; help.width = 28; }
         Event current = Event.current;
-        if (current.type == EventType.ScrollWheel && viewport.Contains(current.mousePosition))
+        bool overHelp = help.Contains(current.mousePosition);
+        if (panControlId != 0 && GUIUtility.hotControl != panControlId) panControlId = 0;
+        if (current.type == EventType.MouseDown && viewport.Contains(current.mousePosition) && !overHelp &&
+            GUIUtility.hotControl == 0 && (current.button == 2 || (current.button == 0 && current.alt)))
         {
-            if (strokeControlId == 0 && moveControlId == 0)
+            GUIUtility.hotControl = panControlId = controlId;
+            panButton = current.button;
+            current.Use();
+        }
+        if (panControlId == controlId)
+        {
+            if (current.type == EventType.MouseDrag)
+            {
+                gridPan += current.delta;
+                grid.position += current.delta;
+                current.Use();
+                Repaint();
+            }
+            else if (current.type == EventType.MouseUp && current.button == panButton)
+            {
+                EndGridPan();
+                current.Use();
+            }
+        }
+        if (current.type == EventType.ScrollWheel && viewport.Contains(current.mousePosition) && !overHelp)
+        {
+            if (strokeControlId == 0 && moveControlId == 0 && panControlId == 0)
             {
                 Vector2 cursor = current.mousePosition - viewport.position;
                 float scaleFactor = Mathf.Pow(1.12f, -current.delta.y / 3f);
-                if (editingGridOccupancy || !visibleArea.Contains(current.mousePosition) ||
+                if (tool == GridTool.Occupancy || !visibleArea.Contains(current.mousePosition) ||
                     !TryScaleSelectedElement(grid, cursor + gridScroll, scaleFactor, current.control))
                 {
                     Vector2 cellPosition = (cursor + gridScroll - grid.position) / GridCellSize;
                     gridZoom = Mathf.Clamp(gridZoom * scaleFactor, MinGridZoom, MaxGridZoom);
                     GetGridRects(viewport, dimensions * GridCellSize, out grid, out visibleArea);
-                    Vector2 scroll = grid.position + cellPosition * GridCellSize - cursor;
-                    Vector2 maxScroll = Vector2.Max(Vector2.zero, grid.size + Vector2.one - visibleArea.size);
-                    gridScroll = Vector2.Min(Vector2.Max(Vector2.zero, scroll), maxScroll);
+                    gridPan = cursor - cellPosition * GridCellSize - grid.position;
+                    grid.position += gridPan;
                 }
             }
             current.Use();
@@ -893,28 +1214,24 @@ public sealed class LevelEditor : EditorWindow
         float cellSize = GridCellSize;
         float gridX = grid.x;
         float gridY = grid.y;
-        float contentWidth = grid.width + 1;
-        float contentHeight = grid.height + 1;
-        bool mouseInsideViewport = visibleArea.Contains(Event.current.mousePosition);
-        gridScroll = GUI.BeginScrollView(viewport, gridScroll, new Rect(0, 0, contentWidth, contentHeight));
+        bool mouseInsideViewport = visibleArea.Contains(Event.current.mousePosition) && !overHelp && panControlId == 0;
+        gridScroll = Vector2.zero;
+        GUI.BeginGroup(viewport);
+        if (current.type == EventType.MouseMove) Repaint();
 
         if (Event.current.type == EventType.Repaint)
         {
-            var background = new Color32(38, 43, 49, 255);
-            var lineColor = new Color32(91, 102, 114, 255);
-            EditorGUI.DrawRect(grid, background);
-
-            int firstColumn = Mathf.Max(0, Mathf.FloorToInt((gridScroll.x - gridX) / cellSize));
-            int lastColumn = Mathf.Min(width, Mathf.CeilToInt((gridScroll.x + visibleArea.width - gridX) / cellSize));
-            for (int column = firstColumn; column <= lastColumn; column++)
-                EditorGUI.DrawRect(new Rect(gridX + column * cellSize, gridY, 1, contentHeight), lineColor);
-
-            int firstRow = Mathf.Max(0, Mathf.FloorToInt((gridScroll.y - gridY) / cellSize));
-            int lastRow = Mathf.Min(height, Mathf.CeilToInt((gridScroll.y + visibleArea.height - gridY) / cellSize));
-            for (int row = firstRow; row <= lastRow; row++)
-                EditorGUI.DrawRect(new Rect(gridX, gridY + row * cellSize, contentWidth, 1), lineColor);
-
             var visibleContent = new Rect(gridScroll, visibleArea.size);
+            if (Shows(PreviewLayers.Environment) && environmentSprite)
+            {
+                Vector2 size = new Vector2(grid.width / environmentWidthRatio, grid.height / environmentHeightRatio);
+                var target = new Rect(grid.center - size * 0.5f, size);
+                var source = environmentSprite.textureRect;
+                var texture = environmentSprite.texture;
+                GUI.DrawTextureWithTexCoords(target, texture, new Rect(source.x / texture.width,
+                    source.y / texture.height, source.width / texture.width, source.height / texture.height));
+            }
+            if (Shows(PreviewLayers.Grid)) DrawGridBackground(grid, visibleContent);
             DrawGridLayer(grid.position, visibleContent, true);
             DrawGridLayer(grid.position, visibleContent, false);
             DrawGridOccupancy(grid.position, visibleContent);
@@ -922,6 +1239,7 @@ public sealed class LevelEditor : EditorWindow
             DrawDoor(selectedLevel.Exit, selectedLevel.ExitDoor, "出");
             void DrawDoor(Vector2Int cell, GeologyElement door, string label)
             {
+                if (!Shows(PreviewLayers.SceneElements)) return;
                 bool isExit = cell == selectedLevel.Exit;
                 var rect = DoorRect(grid.position, isExit);
                 if (!rect.Overlaps(visibleContent)) return;
@@ -930,9 +1248,8 @@ public sealed class LevelEditor : EditorWindow
                     Handles.DrawSolidRectangleWithOutline(rect, Color.clear, Color.cyan);
                 GUI.Label(rect, label, EditorStyles.whiteBoldLabel);
             }
-            if (chestsExpanded)
-                DrawGridChests(grid.position, visibleContent);
-            if (editingGridOccupancy || showAllOccupiedCells)
+            if (Shows(PreviewLayers.Chests)) DrawGridChests(grid.position, visibleContent);
+            if (Shows(PreviewLayers.Grid))
             {
                 foreach (var edge in selectedLevel.BlockedEdges)
                 {
@@ -942,18 +1259,136 @@ public sealed class LevelEditor : EditorWindow
                     if (visibleContent.Overlaps(line)) EditorGUI.DrawRect(line, Color.red);
                 }
             }
+            if (Shows(PreviewLayers.Grid) && tool == GridTool.Occupancy && mouseInsideViewport && grid.Contains(current.mousePosition))
+            {
+                var cell = Vector2Int.FloorToInt((current.mousePosition - grid.position) / cellSize);
+                var rect = new Rect(grid.position + (Vector2)cell * cellSize, Vector2.one * cellSize);
+                Color color = selectedLevel.ContainsCell(cell)
+                    ? new Color32(255, 168, 90, 255) : new Color32(88, 224, 177, 255);
+                Handles.DrawSolidRectangleWithOutline(rect, new Color(color.r, color.g, color.b, 0.25f), color);
+            }
         }
 
+        if (mouseInsideViewport && Event.current.type == EventType.Repaint && GUIUtility.hotControl == 0)
+            DrawChestHover(grid, new Rect(Vector2.zero, viewport.size));
         HandleGridPointer(grid, mouseInsideViewport, controlId);
 
+        GUI.EndGroup();
+        DrawGridShortcuts(help);
+    }
+
+    private void EndGridPan()
+    {
+        if (panControlId != 0 && GUIUtility.hotControl == panControlId) GUIUtility.hotControl = 0;
+        panControlId = 0;
+    }
+
+    private void DrawGridShortcuts(Rect rect)
+    {
+        if (!showShortcuts)
+        {
+            if (GUI.Button(rect, new GUIContent("+", "展开快捷操作"))) { showShortcuts = true; Repaint(); }
+            return;
+        }
+        GUI.Box(rect, GUIContent.none, EditorStyles.helpBox);
+        // 视口在 Layout 和 Repaint 阶段的尺寸不同，这里全部使用显式坐标，
+        // 避免嵌套 GUILayout 区域将标题和说明布局到裁剪范围之外。
+        GUI.BeginGroup(rect);
+        GUI.Label(new Rect(8f, 5f, Mathf.Max(0f, rect.width - 112f), 20f),
+            "快捷操作", EditorStyles.boldLabel);
+        if (GUI.Button(new Rect(rect.width - 100f, 5f, 68f, 20f),
+            "视图归中", EditorStyles.miniButton))
+        {
+            gridPan = Vector2.zero;
+            gridZoom = 1f;
+            Repaint();
+        }
+        if (GUI.Button(new Rect(rect.width - 28f, 5f, 22f, 20f),
+            new GUIContent("−", "最小化快捷操作"), EditorStyles.miniButton))
+        {
+            showShortcuts = false;
+            Repaint();
+        }
+        const string instructions =
+            "视图  中键拖动 / Alt + 左键拖动平移\n" +
+            "滚轮缩放地图（避开已选装饰物）\n" +
+            "地形  选素材后左键点击 / 拖绘放置\n" +
+            "删除  右键点击 / 拖动删除格内元素\n" +
+            "装饰物  Ctrl + 左键选择，拖动调整位置\n" +
+            "缩放  指向选中物滚轮 / Ctrl + 滚轮\n" +
+            "重叠物  Ctrl + Shift + 左键轮选\n" +
+            "网格  选颜色后左键涂绘，支持连续拖动\n" +
+            "空 / 右键  删格；其他颜色补格并设属性\n" +
+            "格间通行  左键点击公共边切换\n" +
+            "缝隙  编辑地形时自动更新，亦可手动放置\n" +
+            "Esc  退出编辑模式\n" +
+            "Ctrl + S  保存当前关卡\n" +
+            "Ctrl + Z  撤销\n" +
+            "Ctrl + Y / Ctrl + Shift + Z  重做";
+        var style = new GUIStyle(EditorStyles.label) { wordWrap = true, fontSize = 12 };
+        var content = new GUIContent(instructions);
+        Rect scrollArea = new Rect(7f, 30f, Mathf.Max(1f, rect.width - 14f), Mathf.Max(1f, rect.height - 37f));
+        float textWidth = Mathf.Max(1f, scrollArea.width - 18f);
+        float textHeight = style.CalcHeight(content, textWidth);
+        shortcutsScroll = GUI.BeginScrollView(scrollArea, shortcutsScroll,
+            new Rect(0f, 0f, textWidth, textHeight));
+        GUI.Label(new Rect(0f, 0f, textWidth, textHeight), content, style);
         GUI.EndScrollView();
+        GUI.EndGroup();
+    }
+
+    private void DrawGridBackground(Rect grid, Rect visible)
+    {
+        float size = GridCellSize;
+        int left = Mathf.Max(0, Mathf.FloorToInt((visible.xMin - grid.x) / size));
+        int top = Mathf.Max(0, Mathf.FloorToInt((visible.yMin - grid.y) / size));
+        int right = Mathf.Min(selectedLevel.Width, Mathf.CeilToInt((visible.xMax - grid.x) / size));
+        int bottom = Mathf.Min(selectedLevel.Height, Mathf.CeilToInt((visible.yMax - grid.y) / size));
+        bool full = selectedLevel.CellCount == selectedLevel.Width * selectedLevel.Height;
+        bool editing = tool == GridTool.Occupancy;
+        var fill = editing ? new Color32(43, 68, 80, 255) : new Color32(38, 43, 49,
+            Shows(PreviewLayers.Environment) && environmentSprite ? (byte)45 : (byte)255);
+        var line = editing ? new Color32(101, 161, 177, 255) : new Color32(91, 102, 114, 255);
+
+        // 只有绘制形状时才用暗格标出可补回的位置。完整矩形沿用整行、整列绘制。
+        if (full || editing)
+        {
+            var gridLine = full ? line : new Color32(51, 55, 60, 255);
+            EditorGUI.DrawRect(grid, full ? fill : new Color32(28, 30, 33, 255));
+            for (int x = left; x <= right; x++)
+                EditorGUI.DrawRect(new Rect(grid.x + x * size, grid.y, 1, grid.height + 1), gridLine);
+            for (int y = top; y <= bottom; y++)
+                EditorGUI.DrawRect(new Rect(grid.x, grid.y + y * size, grid.width + 1, 1), gridLine);
+            if (full) return;
+        }
+
+        // 合并连续的有效格，避免缩小时为每个格子单独绘制四条边。
+        for (int y = top; y < bottom; y++)
+        for (int x = left; x < right;)
+        {
+            if (!selectedLevel.ContainsCell(new Vector2Int(x, y))) { x++; continue; }
+            int start = x++;
+            while (x < right && selectedLevel.ContainsCell(new Vector2Int(x, y))) x++;
+            float px = grid.x + start * size, py = grid.y + y * size, length = (x - start) * size;
+            EditorGUI.DrawRect(new Rect(px, py, length + 1, size + 1), line);
+            EditorGUI.DrawRect(new Rect(px, py + 1, length, size - 1), fill);
+        }
+        for (int x = left; x < right; x++)
+        for (int y = top; y < bottom;)
+        {
+            if (!selectedLevel.ContainsCell(new Vector2Int(x, y))) { y++; continue; }
+            int start = y++;
+            while (y < bottom && selectedLevel.ContainsCell(new Vector2Int(x, y))) y++;
+            EditorGUI.DrawRect(new Rect(grid.x + x * size, grid.y + start * size, 1, (y - start) * size), line);
+        }
     }
 
     private void DrawGridLayer(Vector2 gridOrigin, Rect visibleContent, bool geology)
     {
         foreach (var placement in selectedLevel.SceneElements)
         {
-            if (placement.IsGeology != geology || !selectedLevel.ContainsCell(placement.Cell))
+            if (!PlacementVisible(placement) || placement.IsGeology != geology ||
+                (placement.IsGeology && !selectedLevel.ContainsCell(placement.Cell)))
                 continue;
 
             Rect target = GetPlacementRect(gridOrigin, placement);
@@ -984,38 +1419,35 @@ public sealed class LevelEditor : EditorWindow
         }
     }
 
-    private void DrawGridOccupancy(Vector2 gridOrigin, Rect visibleContent)
+    private void DrawChestHover(Rect grid, Rect viewport)
     {
-        highlightedOccupancy.Clear();
-        bool hasSelection = TryGetSelectedPlacement(out var selected);
-        if (showAllOccupiedCells || editingGridOccupancy)
-        {
-            foreach (var placement in selectedLevel.SceneElements)
-            {
-                if (!placement.IsGeology)
-                    DrawOccupiedCells(placement, gridOrigin, visibleContent);
-            }
-            foreach (Vector2Int cell in selectedLevel.GetManuallyBlockedCells())
-                DrawOccupiedCell(cell, gridOrigin, visibleContent);
-            foreach (Vector2Int cell in selectedLevel.GetSightBlockingCells())
-                DrawOccupiedCell(cell, gridOrigin, visibleContent);
-        }
-        else if (hasSelection)
-        {
-            DrawOccupiedCells(selected, gridOrigin, visibleContent);
-        }
-
-        if (!hasSelection || editingGridOccupancy)
-            return;
-
-        Vector2 anchor = gridOrigin + (Vector2)selected.Cell * GridCellSize;
-        var anchorRect = new Rect(anchor, Vector2.one * GridCellSize);
-        Handles.DrawSolidRectangleWithOutline(anchorRect, Color.clear, new Color32(102, 173, 228, 255));
+        int index = FindChestIndex(grid, Event.current.mousePosition);
+        if (index < 0) return;
+        var chest = selectedLevel.ChestPlacements[index];
+        var text = new StringBuilder(DesignInfoEditor.QualityNames[(int)chest.Quality] + "宝箱");
+        text.Append(" · 深度 ").Append(chest.Depth).Append(" 层");
+        if (chest.Contents == null || chest.Contents.Count == 0) text.AppendLine().Append("空宝箱");
+        else if (chestCatalog)
+            foreach (var item in chest.Contents)
+                text.AppendLine().Append(item.Label(chestCatalog)).Append(" × ").Append(item.quantity);
+        var style = new GUIStyle(EditorStyles.helpBox) { fontSize = 13, wordWrap = true, padding = new RectOffset(10, 10, 8, 8) };
+        var content = new GUIContent(text.ToString());
+        float width = Mathf.Min(280f, viewport.width);
+        float height = Mathf.Min(style.CalcHeight(content, width), viewport.height);
+        Vector2 mouse = Event.current.mousePosition;
+        var rect = new Rect(Mathf.Clamp(mouse.x + 18, 0, viewport.width - width),
+            Mathf.Clamp(mouse.y + 18, 0, viewport.height - height), width, height);
+        EditorGUI.DrawRect(rect, new Color32(35, 35, 35, 250));
+        GUI.Label(rect, content, style);
     }
 
-    private void DrawOccupiedCells(LevelData.ElementPlacement placement, Vector2 gridOrigin, Rect visibleContent)
+    private void DrawGridOccupancy(Vector2 gridOrigin, Rect visibleContent)
     {
-        foreach (Vector2Int cell in selectedLevel.GetOccupiedCells(placement))
+        if (!Shows(PreviewLayers.Grid)) return;
+        highlightedOccupancy.Clear();
+        foreach (var cell in selectedLevel.GetManuallyBlockedCells())
+            DrawOccupiedCell(cell, gridOrigin, visibleContent);
+        foreach (var cell in selectedLevel.GetSightBlockingCells())
             DrawOccupiedCell(cell, gridOrigin, visibleContent);
     }
 
@@ -1045,7 +1477,7 @@ public sealed class LevelEditor : EditorWindow
 
     private void SelectPlacedElement(Rect grid, Vector2 pointerPosition, bool cycle = false)
     {
-        placingElements = false;
+        tool = GridTool.Select;
         selectedChestIndex = FindChestIndex(grid, pointerPosition);
         if (selectedChestIndex >= 0)
         {
@@ -1054,8 +1486,8 @@ public sealed class LevelEditor : EditorWindow
             Repaint();
             return;
         }
-        bool exitHit = DoorRect(grid.position, true).Contains(pointerPosition);
-        bool entranceHit = DoorRect(grid.position, false).Contains(pointerPosition);
+        bool exitHit = Shows(PreviewLayers.SceneElements) && DoorRect(grid.position, true).Contains(pointerPosition);
+        bool entranceHit = Shows(PreviewLayers.SceneElements) && DoorRect(grid.position, false).Contains(pointerPosition);
         bool chooseExit = exitHit && (!cycle || !DoorSelected);
         if (chooseExit || (entranceHit && (!cycle || editingPlacementIndex != SelectedEntrance)))
         {
@@ -1077,7 +1509,7 @@ public sealed class LevelEditor : EditorWindow
 
     private int FindChestIndex(Rect grid, Vector2 position)
     {
-        if (!chestsExpanded || !grid.Contains(position)) return -1;
+        if (!Shows(PreviewLayers.Chests) || !grid.Contains(position)) return -1;
         var cell = Vector2Int.FloorToInt((position - grid.position) / GridCellSize);
         for (int i = 0; i < selectedLevel.ChestPlacements.Count; i++)
             if (selectedLevel.ChestPlacements[i].Cell == cell) return i;
@@ -1091,12 +1523,12 @@ public sealed class LevelEditor : EditorWindow
             return false;
 
         placement = selectedLevel.SceneElements[editingPlacementIndex];
-        return !placement.IsGeology && selectedLevel.ContainsCell(placement.Cell);
+        return !placement.IsGeology && PlacementVisible(placement);
     }
 
     private bool ApplyElementScale(int element, float scale)
     {
-        Vector2Int[] cells = CalculateOccupancy(element, scale);
+        Vector2Int[] cells = Array.Empty<Vector2Int>();
         if (!selectedLevel.SetSceneElementTransform(editingPlacementIndex, scale, cells))
             return false;
 
@@ -1125,7 +1557,7 @@ public sealed class LevelEditor : EditorWindow
         {
             Undo.RecordObject(selectedLevel, "缩放场景元素");
             if (ApplyElementScale(placement.ElementId, scale))
-                SaveLevel(selectedLevel);
+                StageLevel(selectedLevel);
         }
 
         return true;
@@ -1144,7 +1576,7 @@ public sealed class LevelEditor : EditorWindow
         Undo.RecordObject(selectedLevel, isExit ? "缩放出口" : "缩放入口");
         selectedLevel.SetDoorScale(isExit, scale);
         EditorUtility.SetDirty(selectedLevel);
-        SaveLevel(selectedLevel);
+        StageLevel(selectedLevel);
         Repaint();
     }
 
@@ -1159,7 +1591,7 @@ public sealed class LevelEditor : EditorWindow
         {
             int index = (start + count - step) % count;
             var placement = placements[index];
-            if (placement.IsGeology || !selectedLevel.ContainsCell(placement.Cell) ||
+            if (!PlacementVisible(placement) || placement.IsGeology ||
                 !GetPlacementRect(grid.position, placement).Contains(pointerPosition))
                 continue;
 
@@ -1174,7 +1606,7 @@ public sealed class LevelEditor : EditorWindow
         Event pointer = Event.current;
         EventType eventType = pointer.GetTypeForControl(controlId);
         bool canStart = eventType == EventType.MouseDown && insideViewport && GUIUtility.hotControl == 0;
-        if (editingGridOccupancy && editingPassages && strokeControlId != controlId)
+        if (tool == GridTool.Occupancy && editingPassages && strokeControlId != controlId)
         {
             if (canStart && pointer.button == 0 && grid.Contains(pointer.mousePosition))
             {
@@ -1185,11 +1617,11 @@ public sealed class LevelEditor : EditorWindow
                 {
                     var neighbor = cell + (Mathf.Abs(offset.x) > Mathf.Abs(offset.y)
                         ? new Vector2Int(Math.Sign(offset.x), 0) : new Vector2Int(0, Math.Sign(offset.y)));
-                    if (selectedLevel.ContainsCell(neighbor))
+                    if (selectedLevel.ContainsCell(cell) && selectedLevel.ContainsCell(neighbor))
                     {
                         Undo.RecordObject(selectedLevel, "修改格间通行");
                         selectedLevel.TogglePassage(cell, neighbor);
-                        SaveLevel(selectedLevel);
+                        StageLevel(selectedLevel);
                         Repaint();
                     }
                 }
@@ -1197,12 +1629,13 @@ public sealed class LevelEditor : EditorWindow
             }
             return;
         }
-        if (!editingGridOccupancy && HandleElementMove(grid, pointer, eventType, canStart, controlId))
+        bool editCells = tool == GridTool.Occupancy;
+        if (!editCells && HandleElementMove(grid, pointer, eventType, canStart, controlId))
             return;
 
         bool insideGrid = insideViewport && grid.Contains(pointer.mousePosition);
-        bool canPaint = editingGridOccupancy || (placingElements && elementSprites.ContainsKey(selectedElement));
-        if (!editingGridOccupancy && !placingElements)
+        bool canPaint = editCells || (tool == GridTool.Place && elementSprites.ContainsKey(selectedElement));
+        if (tool == GridTool.Select)
         {
             if (canStart && pointer.button == 0)
             {
@@ -1211,7 +1644,7 @@ public sealed class LevelEditor : EditorWindow
             }
             return;
         }
-        if (!editingGridOccupancy && canStart && pointer.button == 0 && (pointer.shift || !canPaint || !insideGrid))
+        if (tool == GridTool.Place && canStart && pointer.button == 0 && (pointer.shift || !canPaint || !insideGrid))
         {
             SelectPlacedElement(grid, pointer.mousePosition);
             pointer.Use();
@@ -1228,19 +1661,22 @@ public sealed class LevelEditor : EditorWindow
             strokeControlId = controlId;
             strokeLevel = selectedLevel;
             strokeButton = pointer.button;
-            strokeEditsOccupancy = editingGridOccupancy;
-            strokeElement = erase ? (int)SceneElement.None : selectedElement;
+            strokeTool = tool;
+            strokeCellBrush = selectedCellBrush;
+            strokeElement = erase || editCells ? (int)SceneElement.None : selectedElement;
             // 在笔画开始时固定本次缩放，单个实例的编辑不会影响后续放置。
             strokeScale = SceneElementRules.DefaultScale(strokeElement);
-            strokeOccupancy = strokeEditsOccupancy ? null : CalculateOccupancy(strokeElement, strokeScale);
-            strokeUndoName = strokeEditsOccupancy
-                ? (erase ? "设为畅通" : "切换网格类型")
-                : (erase ? "删除网格元素" : "放置网格元素");
+            strokeOccupancy = Array.Empty<Vector2Int>();
+            strokeUndoName = strokeTool switch
+            {
+                GridTool.Occupancy => erase || strokeCellBrush == 0 ? "删除网格" : "涂绘网格类型",
+                _ => erase ? "删除网格元素" : "放置网格元素"
+            };
             Undo.IncrementCurrentGroup();
             strokeUndoGroup = Undo.GetCurrentGroup();
             Undo.SetCurrentGroupName(strokeUndoName);
-            if (!strokeEditsOccupancy)
-                editingPlacementIndex = -1;
+            if (strokeTool == GridTool.Occupancy) selectedChestIndex = -1;
+            editingPlacementIndex = -1;
             ApplyGridStroke(grid, pointer.mousePosition);
             pointer.Use();
             return;
@@ -1277,7 +1713,7 @@ public sealed class LevelEditor : EditorWindow
     {
         if (canStart && pointer.button == 0)
         {
-            if (!placingElements && FindChestIndex(grid, pointer.mousePosition) >= 0)
+            if (tool == GridTool.Select && FindChestIndex(grid, pointer.mousePosition) >= 0)
             {
                 SelectPlacedElement(grid, pointer.mousePosition);
                 pointer.Use();
@@ -1294,7 +1730,7 @@ public sealed class LevelEditor : EditorWindow
                 moveControlId = controlId;
                 moveLevel = selectedLevel;
                 moveStartPointer = pointer.mousePosition;
-                moveStartCell = placement.Cell;
+                moveStartCell = placement.Position;
             }
 
             if (canMove || pointer.control)
@@ -1313,10 +1749,8 @@ public sealed class LevelEditor : EditorWindow
             if ((!released || moveChanged) && TryGetSelectedPlacement(out var placement))
             {
                 Vector2 delta = (pointer.mousePosition - moveStartPointer) / GridCellSize;
-                var cell = new Vector2Int(
-                    Mathf.Clamp(moveStartCell.x + Mathf.RoundToInt(delta.x), 0, moveLevel.Width - 1),
-                    Mathf.Clamp(moveStartCell.y + Mathf.RoundToInt(delta.y), 0, moveLevel.Height - 1));
-                if (cell != placement.Cell)
+                Vector2 cell = moveStartCell + delta;
+                if (cell != placement.Position)
                 {
                     if (!moveChanged)
                     {
@@ -1324,7 +1758,7 @@ public sealed class LevelEditor : EditorWindow
                         Undo.RegisterCompleteObjectUndo(moveLevel, "移动场景元素");
                     }
 
-                    if (moveLevel.MoveSceneElement(editingPlacementIndex, cell))
+                    if ((DoorSelected ? moveLevel.MoveSceneElement(editingPlacementIndex, Vector2Int.RoundToInt(cell)) : moveLevel.MoveDecoration(editingPlacementIndex, cell)))
                     {
                         moveChanged = true;
                         EditorUtility.SetDirty(moveLevel);
@@ -1349,7 +1783,7 @@ public sealed class LevelEditor : EditorWindow
         if (GUIUtility.hotControl == moveControlId)
             GUIUtility.hotControl = 0;
         if (moveChanged && moveLevel != null)
-            SaveLevel(moveLevel);
+            StageLevel(moveLevel);
 
         moveControlId = 0;
         moveLevel = null;
@@ -1365,27 +1799,33 @@ public sealed class LevelEditor : EditorWindow
         if (cell == end && strokeCells.Contains(cell))
             return;
 
-        Undo.RecordObject(strokeLevel, strokeUndoName);
+        if (strokeTool != GridTool.Occupancy)
+            Undo.RecordObject(strokeLevel, strokeUndoName);
         int dx = Mathf.Abs(end.x - cell.x);
         int dy = -Mathf.Abs(end.y - cell.y);
         int stepX = cell.x < end.x ? 1 : -1;
         int stepY = cell.y < end.y ? 1 : -1;
         int error = dx + dy;
         bool changed = false;
+        shapeCells.Clear();
 
         // Rasterize between mouse events so fast motion still visits the intervening cells.
         while (true)
         {
             if (strokeCells.Add(cell))
             {
-                changed |= strokeEditsOccupancy
-                    ? strokeLevel.SetCellType(cell, strokeButton == 1 ? LevelData.CellType.Open
-                        : (LevelData.CellType)(((int)strokeLevel.GetCellType(cell) + 1) % 4))
-                    : GameDataConfig.IsDoor(strokeElement)
-                        ? PlaceDoor(cell)
-                    : GameDataConfig.IsGeology(strokeElement)
-                        ? strokeLevel.SetGeologyElement(cell, (GeologyElement)strokeElement)
-                        : strokeLevel.SetSceneElement(cell, (SceneElement)strokeElement, strokeScale, strokeOccupancy);
+                if (strokeTool == GridTool.Occupancy)
+                {
+                    shapeCells.Add(cell);
+                }
+                else if (strokeLevel.ContainsCell(cell))
+                {
+                    int before = strokeLevel.SceneElements.Count;
+                    changed |= PaintCell(cell);
+                    if (strokeTool == GridTool.Place && strokeButton == 0 && !GameDataConfig.IsGeology(strokeElement) &&
+                        strokeLevel.SceneElements.Count > before)
+                        strokeLevel.MoveDecoration(before, (Vector2)cell + offset - (Vector2)end - Vector2.one * 0.5f);
+                }
             }
             if (cell == end)
                 break;
@@ -1403,12 +1843,37 @@ public sealed class LevelEditor : EditorWindow
             }
         }
 
+        if (shapeCells.Count > 0)
+        {
+            bool present = strokeButton == 0 && strokeCellBrush != 0;
+            if (!strokeChanged)
+                Undo.RegisterCompleteObjectUndo(strokeLevel, strokeUndoName);
+            changed = strokeLevel.SetCellsPresent(shapeCells, present);
+            if (present)
+            {
+                var type = strokeCellBrush == 1 ? LevelData.CellType.Open :
+                    strokeCellBrush == 2 ? LevelData.CellType.BlockMovement : LevelData.CellType.BlockBoth;
+                foreach (var paintedCell in shapeCells)
+                    changed |= strokeLevel.SetCellType(paintedCell, type);
+            }
+            else if (strokeLevel.CellCount == 2 && shapeCells.Exists(strokeLevel.ContainsCell))
+                ShowNotification(new GUIContent("请至少保留两格，用于入口和出口。"));
+        }
+        strokeLevel.FlushSeams();
         if (changed)
         {
             strokeChanged = true;
             EditorUtility.SetDirty(strokeLevel);
             Repaint();
         }
+    }
+
+    private bool PaintCell(Vector2Int cell)
+    {
+        if (GameDataConfig.IsDoor(strokeElement)) return PlaceDoor(cell);
+        if (GameDataConfig.IsGeology(strokeElement))
+            return strokeLevel.SetGeologyElement(cell, (GeologyElement)strokeElement);
+        return strokeLevel.SetSceneElement(cell, (SceneElement)strokeElement, strokeScale, strokeOccupancy);
     }
 
     private void FinishGridStroke()
@@ -1424,7 +1889,7 @@ public sealed class LevelEditor : EditorWindow
         {
             Undo.FlushUndoRecordObjects();
             Undo.CollapseUndoOperations(strokeUndoGroup);
-            SaveLevel(strokeLevel);
+            StageLevel(strokeLevel);
         }
 
         strokeChanged = false;

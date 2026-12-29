@@ -18,6 +18,7 @@ public sealed class SceneElementRules : ScriptableObject
 
     public static float DefaultScale(int id)
     {
+        if (GameDataConfig.IsSeam(id)) return 0.3f;
         var rules = Shared;
         if (!rules || id <= 0 || id >= rules.defaultScales.Length) return 1f;
         float scale = rules.defaultScales[id];
