@@ -8,7 +8,7 @@ using UnityEngine;
 public sealed class DesignInfoEditor : EditorWindow
 {
     private static string Folder => Path.Combine(Path.GetDirectoryName(Application.dataPath), "DesignNotes");
-    private static readonly string[] Defaults = { "场景元素", "缝隙装饰物", "怪物", "地质", "物品" };
+    private static readonly string[] Defaults = { "场景元素", "缝隙装饰物", "怪物", "地质", "物品", "摇杆" };
     private readonly List<string> categories = new List<string>();
     private readonly Dictionary<string, List<KeyValuePair<string, string>>> entries = new Dictionary<string, List<KeyValuePair<string, string>>>();
     [SerializeField] private List<string> expanded = new List<string>();
@@ -20,6 +20,7 @@ public sealed class DesignInfoEditor : EditorWindow
     private GUIStyle noteStyle;
     private static readonly string ChestKey = Path.Combine("物品", nameof(GameDataConfig.ItemType.TreasureChest));
     private static readonly string ShovelKey = Path.Combine("物品", nameof(GameDataConfig.ItemType.Shovel));
+    private static readonly string PadKey = Path.Combine("摇杆", "ForestPad");
     internal static readonly string[] QualityNames = { "白色", "绿色", "蓝色", "紫色", "红色" };
     [SerializeField] private bool chestsExpanded;
     [SerializeField] private bool shovelsExpanded;
@@ -95,6 +96,7 @@ public sealed class DesignInfoEditor : EditorWindow
         AddEntry("物品", nameof(GameDataConfig.ItemType.SpeedPotion), "急速药水", null);
         AddEntry("物品", nameof(GameDataConfig.ItemType.FastGrowthGrassSeed), "急速生长草丛种子", null);
         AddEntry("物品", nameof(GameDataConfig.ItemType.BaitMeat), Langs.BaitMeat, null);
+        entries["摇杆"].Add(new KeyValuePair<string, string>(PadKey, "操作设置"));
         foreach (string guid in AssetDatabase.FindAssets("t:MonsterData", new[] { "Assets" }))
         {
             var monster = AssetDatabase.LoadAssetAtPath<MonsterData>(AssetDatabase.GUIDToAssetPath(guid));
@@ -324,7 +326,8 @@ public sealed class DesignInfoEditor : EditorWindow
                 using (var scroll = new EditorGUILayout.ScrollViewScope(textScroll))
                 {
                     textScroll = scroll.scrollPosition;
-                    if (isChestTier) DrawChestSettings(quality);
+                    if (selected == PadKey) DrawPadSettings();
+                    else if (isChestTier) DrawChestSettings(quality);
                     else if (selectedShovel != null) DrawShovelSettings(selectedShovel);
                     else if (parent == "物品" && selected != ChestKey && selected != ShovelKey &&
                         Enum.TryParse(Path.GetFileName(selected), out GameDataConfig.ItemType itemType))
@@ -671,6 +674,31 @@ public sealed class DesignInfoEditor : EditorWindow
         rules.Set(element, updated);
         EditorUtility.SetDirty(rules);
         AssetDatabase.SaveAssetIfDirty(rules);
+    }
+
+    private static void DrawPadSettings()
+    {
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Res/Prefabs/ForestPad.prefab");
+        var surface = prefab ? prefab.GetComponent<ForestPadSurface>() : null;
+        var pad = prefab ? prefab.GetComponentInChildren<ForestPad>(true) : null;
+        if (!surface || !pad)
+        {
+            EditorGUILayout.HelpBox("请检查 ForestPad 预制体及其摇杆组件。", MessageType.Error);
+            return;
+        }
+
+        using (var input = new SerializedObject(pad))
+        using (var layout = new SerializedObject(surface))
+        {
+            EditorGUILayout.PropertyField(input.FindProperty("holdSeconds"), new GUIContent("长按判定（秒）", "提前松开为轻点，达到此时间开始连续挖掘。"));
+            EditorGUILayout.PropertyField(input.FindProperty("dragThreshold"), new GUIContent("拖动阈值（短边比例）"));
+            EditorGUILayout.PropertyField(layout.FindProperty("screenX"), new GUIContent("水平位置（从左）"));
+            EditorGUILayout.PropertyField(layout.FindProperty("screenY"), new GUIContent("垂直位置（从下）"));
+            EditorGUILayout.PropertyField(layout.FindProperty("padScale"), new GUIContent("轮盘缩放"));
+            if (input.ApplyModifiedProperties() | layout.ApplyModifiedProperties())
+                PrefabUtility.SavePrefabAsset(prefab);
+        }
+        EditorGUILayout.HelpBox("参数自动保存到摇杆预制体。长按每挖一层转一圈，可在「物品 / 铲子」调整每层次数或耗时。", MessageType.Info);
     }
 
     private static void DrawMonsterSenses(MonsterPatrolView monster)

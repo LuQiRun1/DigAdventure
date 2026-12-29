@@ -606,6 +606,12 @@ public class DigAdventureGameBoard : MonoBehaviour
         {
             var caption = new GameObject(label).AddComponent<TextMesh>();
             caption.transform.SetParent(drop.transform, false);
+            var font = Resources.Load<Font>("Fonts/MicrosoftYaHei");
+            if (font)
+            {
+                caption.font = font;
+                caption.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+            }
             caption.anchor = TextAnchor.MiddleCenter;
             caption.text = label;
             var mesh = caption.GetComponent<MeshRenderer>();

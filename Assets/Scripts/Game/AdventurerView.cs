@@ -19,6 +19,9 @@ public class AdventurerView : MonoBehaviour
     private bool digging;
     private bool continueAutomaticDig;
     private bool manualSwingCompletesLayer;
+    private int swingsBeforeCurrent;
+    private float swingProgress;
+    private int layerCompletedFrame = -1;
     private int queuedManualSwings;
     private int digAnimationCycle;
     private float actionEndsAt;
@@ -153,6 +156,7 @@ public class AdventurerView : MonoBehaviour
 
     private void Update()
     {
+        UpdatePadInput();
         if (scanning && Time.time >= actionEndsAt)
         {
             StopScan();
@@ -289,6 +293,9 @@ public class AdventurerView : MonoBehaviour
 
     private void StartManualSwing()
     {
+        // 最后一铲登记时会清空点击计数，动画结束前仍要保留这一层的起点。
+        swingsBeforeCurrent = shovelProgress.GetClicks(cell);
+        swingProgress = 0f;
         manualSwingCompletesLayer = shovelProgress.RegisterClick(cell, shovel.ClicksPerLayer);
         PlayAnimation("Dig");
     }
@@ -300,14 +307,16 @@ public class AdventurerView : MonoBehaviour
         bool swingFinished = state.fullPathHash == animatedState && state.normalizedTime >= 1f;
         if (UsesManualDig)
         {
+            if (state.fullPathHash == animatedState)
+                swingProgress = Mathf.Clamp01(state.normalizedTime);
             if (hasDigAnimation && !swingFinished) return;
 
             if (manualSwingCompletesLayer)
                 CompleteDigLayer();
 
-            if (queuedManualSwings > 0 && shovelProgress.CanDig(cell))
+            if ((queuedManualSwings > 0 || padDigging) && shovelProgress.CanDig(cell))
             {
-                queuedManualSwings--;
+                if (queuedManualSwings > 0) queuedManualSwings--;
                 StartManualSwing();
                 return;
             }
@@ -344,6 +353,7 @@ public class AdventurerView : MonoBehaviour
     private void CompleteDigLayer()
     {
         LastDugChest = shovelProgress.DigLayer(cell);
+        layerCompletedFrame = Time.frameCount;
         if (LastDugChest.HasValue) latestScan = null;
         if (board) board.ShowDigDepth(cell, shovelProgress.GetDepth(cell));
         if (LastDugChest.HasValue && board)
@@ -351,6 +361,97 @@ public class AdventurerView : MonoBehaviour
     }
 
     private bool IsPopupOpen => board && board.Panels != null && board.Panels.HasPopup;
+
+    #region 轮盘操作
+    private Vector2Int padDirection;
+    private bool padDigging;
+
+    internal float PadDigProgress
+    {
+        get
+        {
+            if (!padDigging || !HasShovel) return 0f;
+            // 连挖会在同帧开始下一层，结算帧先显示上一层的满圈。
+            if (layerCompletedFrame == Time.frameCount) return 1f;
+            if (!digging) return 0f;
+            return UsesManualDig
+                ? (swingsBeforeCurrent + swingProgress) / shovel.ClicksPerLayer
+                : Mathf.Clamp01(1f - ActionSecondsRemaining / shovel.DigSecondsPerLayer);
+        }
+    }
+
+    private static Vector2Int PadGridDirection(Vector2 direction) =>
+        Mathf.Abs(direction.x) >= Mathf.Abs(direction.y)
+            ? new Vector2Int(direction.x > 0 ? 1 : -1, 0)
+            : new Vector2Int(0, direction.y > 0 ? -1 : 1);
+
+    internal void StepWithPad(Vector2 direction)
+    {
+        if (IsPopupOpen || direction == Vector2.zero) return;
+        EndPadDig();
+        CancelShovelAction();
+        // 接管地图寻路，保留正在走的一格和之前连点的单步。
+        if (moveTarget.HasValue) path.Clear();
+        moveTarget = null;
+        Vector2Int from = movingToStep ? stepCell : cell;
+        foreach (var pending in path) from = pending;
+        QueuePadStep(from, PadGridDirection(direction));
+    }
+
+    private void QueuePadStep(Vector2Int from, Vector2Int direction)
+    {
+        Vector2Int next = from + direction;
+        if (level.HasPassage(from, next) && level.IsCellWalkable(next)) path.Enqueue(next);
+    }
+
+    internal void SetPadDirection(Vector2 direction)
+    {
+        if (direction.sqrMagnitude < 0.01f)
+        {
+            padDirection = Vector2Int.zero;
+            path.Clear();
+            moveTarget = null;
+            return;
+        }
+        EndPadDig();
+        var next = PadGridDirection(direction);
+        if (next == padDirection) return;
+        padDirection = next;
+        path.Clear();
+        moveTarget = null;
+        digOnArrival = false;
+        CancelShovelAction();
+    }
+
+    internal void BeginPadDig()
+    {
+        if (IsPopupOpen) return;
+        padDigging = true;
+        // 接管正在进行的挖掘，避免触发轻点的自动铲开关或追加手动点击。
+        if (!digging) TryDigCurrentCell();
+        else if (!UsesManualDig) continueAutomaticDig = true;
+    }
+
+    internal void EndPadDig()
+    {
+        if (!padDigging) return;
+        padDigging = false;
+        if (digging && !UsesManualDig) CancelShovelAction();
+    }
+
+    private void UpdatePadInput()
+    {
+        if (IsPopupOpen)
+        {
+            if (padDirection != Vector2Int.zero) SetPadDirection(Vector2.zero);
+            EndPadDig();
+            return;
+        }
+        if (padDigging && !digging) TryDigCurrentCell();
+        if (padDirection == Vector2Int.zero || movingToStep || path.Count != 0) return;
+        QueuePadStep(cell, padDirection);
+    }
+    #endregion
 
     private void UpdatePointerMovement()
     {
@@ -390,7 +491,8 @@ public class AdventurerView : MonoBehaviour
 
         pointerHits.Clear();
         eventSystem.RaycastAll(new PointerEventData(eventSystem) { position = position }, pointerHits);
-        return pointerHits.Count > 0 && pointerHits[0].gameObject.GetComponentInParent<Button>() != null;
+        return pointerHits.Count > 0 && (pointerHits[0].gameObject.GetComponentInParent<Button>() != null ||
+            pointerHits[0].gameObject.GetComponentInParent<ForestPad>() != null);
     }
 
     private void HandlePointerCell(Vector3 screenPosition, bool click)

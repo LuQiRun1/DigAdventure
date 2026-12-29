@@ -25,6 +25,7 @@ public class fightHub : MonoBehaviour
             itemCatalog.GetItem(GameDataConfig.ItemType.Key)) == true;
     private int lastDigRevision;
     private RectTransform bottomBar, levelInfo, canvasRect;
+    private ForestPad pad;
     internal AdventurerView Adventurer => board ? board.Adventurer : null;
 
     internal Vector2 PlayAreaY
@@ -54,8 +55,26 @@ public class fightHub : MonoBehaviour
             (FindButton("LevelInfo/PauseButton"), OnPauseClick)
         };
         panels = new PanelManager(this, panelRoot);
+        pad = GetComponentInChildren<ForestPadSurface>(true).Pad;
+        pad.Tapped += PadTap;
+        pad.DirectionTapped += PadStep;
+        pad.HoldStarted += PadHold;
+        pad.Released += PadRelease;
+        pad.DirectionChanged += PadDirection;
         quickItems.Initialize(panels, false);
         return panels;
+    }
+
+    private void PadTap() { if (!HasPopup && Adventurer) Adventurer.TryDigCurrentCell(); }
+    private void PadStep(Vector2 direction) { if (!HasPopup && Adventurer) Adventurer.StepWithPad(direction); }
+    private void PadHold() { if (!HasPopup && Adventurer) Adventurer.BeginPadDig(); }
+    private void PadRelease() { if (Adventurer) Adventurer.EndPadDig(); }
+    private void PadDirection(Vector2 value) { if (Adventurer) Adventurer.SetPadDirection(HasPopup ? Vector2.zero : value); }
+
+    private void LateUpdate()
+    {
+        var player = Adventurer;
+        if (pad) pad.SetDigProgress(player && !HasPopup ? player.PadDigProgress : 0f);
     }
 
     internal void BeginFight(DigAdventureGameBoard current, int level)
