@@ -19,6 +19,7 @@ public abstract class PanelBase : MonoBehaviour
 
     internal void ShowPanel() => manager.ShowPanel(this);
     internal T GetPanel<T>(PanelConfig<T> config) where T : PanelBase => manager.GetPanel(config);
+    internal T GetPanelIfLoaded<T>(PanelConfig<T> config) where T : PanelBase => manager.GetPanel(config, loadIfMissing: false);
     internal void ShowPanel<T>(PanelConfig<T> config) where T : PanelBase => manager.ShowPanel(config);
     public void Close() => manager.ClosePanel(this);
 

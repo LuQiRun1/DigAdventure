@@ -27,6 +27,7 @@ public sealed class ForestPad : MonoBehaviour, IPointerDownHandler, IDragHandler
     private bool pressed, dragging, holding;
     private float started, pulseUntil;
     private Vector2 origin, tapDirection;
+    internal RectTransform GuideCenter => center;
 
     private void Awake() { rect = (RectTransform)transform; sector.SetAsFirstSibling(); ResetVisuals(); }
     private void OnEnable() { if (rect) ResetVisuals(); }

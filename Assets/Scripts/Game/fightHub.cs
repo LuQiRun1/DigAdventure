@@ -15,6 +15,7 @@ public class fightHub : MonoBehaviour
     internal PanelHomeUI Home => home;
     private PanelManager panels;
     internal bool HasPopup => panels.HasPopup;
+    internal bool IsTreasureGuideActive => panels != null && panels.IsTreasureGuideActive();
     internal DigAdventureGameManager Game { get; private set; }
     private DigAdventureGameBoard board;
     private ChestCatalog itemCatalog;
@@ -24,10 +25,12 @@ public class fightHub : MonoBehaviour
         board.IsExitCell(Adventurer.CurrentCell) && itemCatalog &&
         panels.GetPanel(ViewManager.Backpack, loadIfMissing: false)?.ContainsItem(
             itemCatalog.GetItem(GameDataConfig.ItemType.Key)) == true;
-    private int lastDigRevision;
+    private int lastDigRevision, lastScanRevision;
     private RectTransform bottomBar, levelInfo, canvasRect;
     private ForestPad pad;
     internal AdventurerView Adventurer => board ? board.Adventurer : null;
+    internal RectTransform GuidePadCenter => pad ? pad.GuideCenter : null;
+    internal RectTransform GuidePad => pad ? (RectTransform)pad.GetComponentInParent<ForestPadSurface>().transform : null;
 
     internal Vector2 PlayAreaY
     {
@@ -66,9 +69,9 @@ public class fightHub : MonoBehaviour
         return panels;
     }
 
-    private void PadTap() { if (!HasPopup && Adventurer) Adventurer.TryDigCurrentCell(); }
+    private void PadTap() { if (!HasPopup && Adventurer && !panels.HandleGuidePadTap()) Adventurer.TryDigCurrentCell(); }
     private void PadStep(Vector2 direction) { if (!HasPopup && Adventurer) Adventurer.StepWithPad(direction); }
-    private void PadHold() { if (!HasPopup && Adventurer) Adventurer.BeginPadDig(); }
+    private void PadHold() { if (!HasPopup && Adventurer && !panels.BlockGuidePadHold()) Adventurer.BeginPadDig(); }
     private void PadRelease() { if (Adventurer) Adventurer.EndPadDig(); }
     private void PadDirection(Vector2 value) { if (Adventurer) Adventurer.SetPadDirection(HasPopup ? Vector2.zero : value); }
 
@@ -89,8 +92,14 @@ public class fightHub : MonoBehaviour
         backpack.EquipPrepared(Adventurer);
         quickItems.Bind(backpack);
         lastDigRevision = 0;
+        lastScanRevision = 0;
         levelInfo.Find("LevelText").GetComponent<Text>().text = Langs.Level(level);
         gameObject.SetActive(true);
+        if (level == 1)
+        {
+            var guide = panels.GetPanel(ViewManager.TreasureGuide);
+            if (guide) guide.Begin(Adventurer);
+        }
     }
 
     internal void RecordConsumable(ChestCatalog.Item item) =>
@@ -120,6 +129,8 @@ public class fightHub : MonoBehaviour
             panels.GetPanel(ViewManager.Backpack, loadIfMissing: false)?.DepositOnEscape(itemCatalog, gained, consumed);
         }
         quickItems.Unbind();
+        // 恢复教程临时提升的摇杆层级后，再停用战斗界面。
+        panels.CloseAll();
         gameObject.SetActive(false);
         panels.Release(ViewManager.Backpack);
         board = null;
@@ -196,6 +207,15 @@ public class fightHub : MonoBehaviour
     private void Update()
     {
         var player = Adventurer;
+        if (player && lastScanRevision != player.ScanRevision)
+        {
+            lastScanRevision = player.ScanRevision;
+            if (!panels.HasPopup)
+            {
+                var tips = panels.GetPanel(ViewManager.DigTips);
+                if (tips) tips.ShowAt(player.GuideCellCenter(player.CurrentCell), player.LastScanDistance, player);
+            }
+        }
         if (player && lastDigRevision != player.DigRevision)
         {
             lastDigRevision = player.DigRevision;

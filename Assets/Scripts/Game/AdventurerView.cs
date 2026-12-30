@@ -57,7 +57,197 @@ public class AdventurerView : MonoBehaviour
     private float cellSize = 1f;
     private bool movingToStep;
     public Vector2Int CurrentCell => WorldToCell(transform.position);
+    internal float GuideCellSize => cellSize;
+    internal Vector3 GuideCellCenter(Vector2Int position) => CellCenter(position);
+    private bool guideMovementLocked;
+    private Vector2Int? guideStopCell;
+    private readonly List<Vector2Int> guideRoute = new List<Vector2Int>();
+    internal void SetGuideRoute(IReadOnlyList<Vector2Int> route)
+    {
+        guideRoute.Clear();
+        if (route != null) for (int i = 0; i < route.Count; i++) guideRoute.Add(route[i]);
+    }
+    internal bool GuideIsDigging => digging || padDigging;
+    internal bool GuideIsScanning => scanning;
+    internal int GuideDigDepth => shovelProgress != null ? shovelProgress.GetDepth(CurrentCell) : 0;
+    internal bool GuideIsMoving => movingToStep || path.Count > 0 || padDirection != Vector2Int.zero || following;
+
+    #region 教程寻路
+    internal bool TryGuidePath(Vector2Int from, Vector2Int destination, List<Vector2Int> pathResult)
+    {
+        pathResult.Clear();
+        if (!level || !level.IsCellWalkable(from) || !level.IsCellWalkable(destination)) return false;
+        var parents = new Dictionary<Vector2Int, Vector2Int> { { from, from } };
+        var queue = new Queue<Vector2Int>();
+        queue.Enqueue(from);
+        Vector2Int[] directions = { Vector2Int.down, Vector2Int.right, Vector2Int.left, Vector2Int.up };
+        while (queue.Count > 0)
+        {
+            var current = queue.Dequeue();
+            if (current == destination)
+            {
+                while (current != from) { pathResult.Add(current); current = parents[current]; }
+                pathResult.Add(from);
+                pathResult.Reverse();
+                return true;
+            }
+            foreach (var direction in directions)
+            {
+                var next = current + direction;
+                if (parents.ContainsKey(next) || !level.HasPassage(current, next) || !level.IsCellWalkable(next)) continue;
+                parents.Add(next, current);
+                queue.Enqueue(next);
+            }
+        }
+        return false;
+    }
+
+    internal bool TryGuideTreasurePlan(Vector2Int from, out Vector2Int exploreCell, out Vector2Int chestCell)
+    {
+        exploreCell = from;
+        chestCell = from;
+        if (!HasShovel || !level.IsCellWalkable(from)) return false;
+        var distance = new Dictionary<Vector2Int, int> { { from, 0 } };
+        var queue = new Queue<Vector2Int>();
+        var candidates = new List<Vector2Int>();
+        queue.Enqueue(from);
+        Vector2Int[] directions = { Vector2Int.down, Vector2Int.right, Vector2Int.left, Vector2Int.up };
+        while (queue.Count > 0)
+        {
+            var cellToVisit = queue.Dequeue();
+            if (distance[cellToVisit] == 3) candidates.Add(cellToVisit);
+            foreach (var direction in directions)
+            {
+                var next = cellToVisit + direction;
+                if (distance.ContainsKey(next) || !level.HasPassage(cellToVisit, next) || !level.IsCellWalkable(next)) continue;
+                distance.Add(next, distance[cellToVisit] + 1);
+                queue.Enqueue(next);
+            }
+        }
+        var pathToChest = new List<Vector2Int>();
+        int best = int.MaxValue;
+        foreach (var chest in level.ChestPlacements)
+        {
+            if (chest.Depth <= 0 || chest.Depth > shovel.ScanDepth || !level.IsCellWalkable(chest.Cell)) continue;
+            foreach (var candidate in candidates)
+            {
+                if (candidate == chest.Cell || !TryGuidePath(candidate, chest.Cell, pathToChest)) continue;
+                int horizontal = Mathf.Abs(candidate.x - chest.Cell.x) + Mathf.Abs(candidate.y - chest.Cell.y);
+                int score = pathToChest.Count + (horizontal <= shovel.ScanRadius ? 0 : level.Width * level.Height);
+                if (score >= best) continue;
+                best = score;
+                exploreCell = candidate;
+                chestCell = chest.Cell;
+            }
+        }
+        return best != int.MaxValue;
+    }
+
+    internal void SetGuideStopCell(Vector2Int? destination) => guideStopCell = destination;
+
+    internal void SetGuideMovementLocked(bool locked)
+    {
+        guideMovementLocked = locked;
+        if (!locked) return;
+        padDirection = Vector2Int.zero;
+        padInput = Vector2.zero;
+        padRegionAxis = Vector2Int.zero;
+        padInOuterRegion = false;
+        path.Clear();
+        moveTarget = null;
+        digOnArrival = false;
+        trackingPress = false;
+        following = false;
+        pointerCell = null;
+    }
+
+    internal bool TryGuideMovementTarget(Vector2Int from, int minimumSteps, out Vector2Int result)
+    {
+        result = from;
+        if (!level || !level.IsCellWalkable(from)) return false;
+        minimumSteps = Mathf.Max(1, minimumSteps);
+        var targets = new HashSet<Vector2Int>();
+        foreach (var chest in level.ChestPlacements)
+            if (chest.Cell != from && level.IsCellWalkable(chest.Cell)) targets.Add(chest.Cell);
+        var parents = new Dictionary<Vector2Int, Vector2Int> { { from, from } };
+        var distances = new Dictionary<Vector2Int, int> { { from, 0 } };
+        var queue = new Queue<Vector2Int>();
+        queue.Enqueue(from);
+        Vector2Int[] directions = { Vector2Int.down, Vector2Int.right, Vector2Int.left, Vector2Int.up };
+        Vector2Int candidate = from;
+        while (queue.Count > 0)
+        {
+            var current = queue.Dequeue();
+            int distance = distances[current];
+            if (candidate == from || (distances[candidate] < minimumSteps && distance > distances[candidate]))
+                candidate = current;
+            if (distance >= minimumSteps && targets.Contains(current))
+            {
+                while (distances[current] > minimumSteps) current = parents[current];
+                result = current;
+                return true;
+            }
+            foreach (var direction in directions)
+            {
+                var next = current + direction;
+                if (parents.ContainsKey(next) || !level.HasPassage(current, next) || !level.IsCellWalkable(next)) continue;
+                parents.Add(next, current);
+                distances.Add(next, distance + 1);
+                queue.Enqueue(next);
+            }
+        }
+        result = candidate;
+        return candidate != from;
+    }
+
+    internal bool TryGuideStep(Vector2Int from, Vector2Int? destination, out Vector2Int nextStep)
+    {
+        nextStep = from;
+        if (!level || !level.IsCellWalkable(from)) return false;
+        var targets = new HashSet<Vector2Int>();
+        if (destination.HasValue) targets.Add(destination.Value);
+        else
+            foreach (var chest in level.ChestPlacements)
+                if (chest.Cell != from && level.IsCellWalkable(chest.Cell)) targets.Add(chest.Cell);
+
+        var firstStep = new Dictionary<Vector2Int, Vector2Int>();
+        var queue = new Queue<Vector2Int>();
+        firstStep.Add(from, from);
+        queue.Enqueue(from);
+        Vector2Int[] directions = { Vector2Int.down, Vector2Int.right, Vector2Int.left, Vector2Int.up };
+        while (queue.Count > 0)
+        {
+            var cellToVisit = queue.Dequeue();
+            if (cellToVisit != from && targets.Contains(cellToVisit))
+            {
+                nextStep = firstStep[cellToVisit];
+                return true;
+            }
+            foreach (var direction in directions)
+            {
+                var next = cellToVisit + direction;
+                if (firstStep.ContainsKey(next) || !level.HasPassage(cellToVisit, next) ||
+                    !level.IsCellWalkable(next)) continue;
+                firstStep.Add(next, cellToVisit == from ? next : firstStep[cellToVisit]);
+                queue.Enqueue(next);
+            }
+        }
+        // 自定义关卡没有可达宝箱时，仍选择一个可行走的相邻格作为移动练习。
+        if (destination.HasValue) return false;
+        foreach (var direction in directions)
+        {
+            var next = from + direction;
+            if (!level.HasPassage(from, next) || !level.IsCellWalkable(next)) continue;
+            nextStep = next;
+            return true;
+        }
+        return false;
+    }
+    #endregion
     public int DigRevision { get; private set; }
+    public int DigLayerRevision { get; private set; }
+    public int ScanRevision { get; private set; }
+    public int? LastScanDistance { get; private set; }
     public Vector3 LastDigPosition { get; private set; }
     private Vector2Int lastDigCell;
     public int? NearestChestFromLastDig(bool includeDepth) =>
@@ -161,6 +351,8 @@ public class AdventurerView : MonoBehaviour
         {
             StopScan();
             latestScan = shovelProgress.Scan(cell, shovel);
+            LastScanDistance = shovelProgress.NearestBuriedChestDistance(cell, true, shovel);
+            ScanRevision++;
         }
         if (digging) UpdateDigging();
 
@@ -227,8 +419,9 @@ public class AdventurerView : MonoBehaviour
 
         CancelShovelAction();
         scanning = true;
-        actionEndsAt = Time.time + shovel.ScanSeconds;
-        if (board) board.ShowScanArea(cell, shovel.ScanRadius);
+        bool inGuide = board && board.Panels != null && board.Panels.IsTreasureGuideActive();
+        actionEndsAt = Time.time + (inGuide ? Mathf.Min(shovel.ScanSeconds, 0.25f) : shovel.ScanSeconds);
+        if (board && (board.Panels == null || !board.Panels.IsTreasureGuideActive())) board.ShowScanArea(cell, shovel.ScanRadius);
         return true;
     }
 
@@ -278,6 +471,7 @@ public class AdventurerView : MonoBehaviour
 
     private bool TryStartDig(bool continuous = false)
     {
+        if (board && board.Panels != null && board.Panels.BlockGuideDig()) return false;
         if (!shovelProgress.CanDig(cell))
             return false;
 
@@ -358,6 +552,7 @@ public class AdventurerView : MonoBehaviour
     private void CompleteDigLayer()
     {
         LastDugChest = shovelProgress.DigLayer(cell);
+        DigLayerRevision++;
         layerCompletedFrame = Time.frameCount;
         if (LastDugChest.HasValue) latestScan = null;
         if (board) board.ShowDigDepth(cell, shovelProgress.GetDepth(cell));
@@ -397,7 +592,7 @@ public class AdventurerView : MonoBehaviour
 
     internal void StepWithPad(Vector2 direction)
     {
-        if (IsPopupOpen || direction == Vector2.zero) return;
+        if (IsPopupOpen || guideMovementLocked || direction == Vector2.zero) return;
         EndPadDig();
         CancelShovelAction();
         // 接管地图寻路，保留正在走的一格和之前连点的单步。
@@ -416,6 +611,7 @@ public class AdventurerView : MonoBehaviour
 
     internal void SetPadDirection(Vector2 direction)
     {
+        if (guideMovementLocked && direction.sqrMagnitude >= 0.01f) return;
         if (direction.sqrMagnitude < 0.01f)
         {
             padDirection = Vector2Int.zero;
@@ -491,6 +687,7 @@ public class AdventurerView : MonoBehaviour
             return;
         }
         if (padDigging && !digging) TryDigCurrentCell();
+        if (guideMovementLocked) return;
         if (padDirection == Vector2Int.zero || movingToStep || path.Count != 0) return;
         if (responsivePadTurning)
             padDirection = ResolvePadDirection(padInput, cell);
@@ -500,7 +697,17 @@ public class AdventurerView : MonoBehaviour
 
     private void UpdatePointerMovement()
     {
-        if (IsPopupOpen) { trackingPress = false; return; }
+        if (IsPopupOpen || guideMovementLocked) { trackingPress = false; return; }
+        if (trackingPress && board && board.Panels != null &&
+            board.Panels.BlocksGuideWorldPointer(Input.mousePosition))
+        {
+            path.Clear();
+            moveTarget = null;
+            digOnArrival = false;
+            trackingPress = false;
+            following = false;
+            return;
+        }
         if (Input.GetMouseButtonDown(0))
         {
             if (IsPointerOverButton(Input.mousePosition)) return;
@@ -531,13 +738,15 @@ public class AdventurerView : MonoBehaviour
 
     private bool IsPointerOverButton(Vector2 position)
     {
+        if (board && board.Panels != null && board.Panels.BlocksGuideWorldPointer(position)) return true;
         var eventSystem = EventSystem.current;
         if (!eventSystem) return false;
 
         pointerHits.Clear();
         eventSystem.RaycastAll(new PointerEventData(eventSystem) { position = position }, pointerHits);
         return pointerHits.Count > 0 && (pointerHits[0].gameObject.GetComponentInParent<Button>() != null ||
-            pointerHits[0].gameObject.GetComponentInParent<ForestPad>() != null);
+            pointerHits[0].gameObject.GetComponentInParent<ForestPad>() != null ||
+            pointerHits[0].gameObject.GetComponentInParent<GuideSpotlight>() != null);
     }
 
     private void HandlePointerCell(Vector3 screenPosition, bool click)
@@ -659,6 +868,16 @@ public class AdventurerView : MonoBehaviour
                     return;
 
                 stepCell = path.Dequeue();
+                if (guideRoute.Count > 0)
+                {
+                    int index = guideRoute.IndexOf(cell);
+                    if (index < 0 || index + 1 >= guideRoute.Count || guideRoute[index + 1] != stepCell)
+                    {
+                        path.Clear();
+                        moveTarget = null;
+                        return;
+                    }
+                }
                 movingToStep = true;
                 facing = stepCell - cell;
             }
@@ -673,6 +892,12 @@ public class AdventurerView : MonoBehaviour
             remainingMovement -= distance;
             cell = stepCell;
             movingToStep = false;
+            if (guideStopCell.HasValue && guideStopCell.Value == cell)
+            {
+                guideStopCell = null;
+                SetGuideMovementLocked(true);
+                return;
+            }
         }
     }
 

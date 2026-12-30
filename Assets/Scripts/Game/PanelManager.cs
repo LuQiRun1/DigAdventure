@@ -62,11 +62,16 @@ internal sealed class PanelManager
         if (panel.IsTip)
         {
             if (HasPopup) return;
-            panel.transform.SetAsFirstSibling();
+            // 教程遮罩上方显示探测结果，避免感叹号被暗层压住。
+            var guide = GetPanel(ViewManager.TreasureGuide, loadIfMissing: false);
+            if (panel is PanelPopupDigTips && guide && guide.isActiveAndEnabled)
+                panel.transform.SetAsLastSibling();
+            else panel.transform.SetAsFirstSibling();
         }
         else
         {
-            CloseTips();
+            // 打开背包或图例时保留首关引导，弹窗关闭后继续。
+            CloseTips(true);
             // 常驻主页保持在 PanelRoot 下方，避免返回主页后遮住弹窗。
             if (panel.transform.parent == root) panel.transform.SetAsLastSibling();
         }
@@ -91,7 +96,41 @@ internal sealed class PanelManager
         toast.Show(message);
     }
 
-    internal void ClosePanel(PanelBase panel) => panel.gameObject.SetActive(false);
+    internal bool BlocksGuideWorldPointer(Vector2 screenPosition)
+    {
+        var guide = GetPanel(ViewManager.TreasureGuide, loadIfMissing: false);
+        return guide && guide.isActiveAndEnabled && guide.BlocksWorldPointer(screenPosition);
+    }
+
+    internal bool IsTreasureGuideActive()
+    {
+        var guide = GetPanel(ViewManager.TreasureGuide, loadIfMissing: false);
+        return guide && guide.isActiveAndEnabled;
+    }
+
+    internal bool HandleGuidePadTap()
+    {
+        var guide = GetPanel(ViewManager.TreasureGuide, loadIfMissing: false);
+        return guide && guide.isActiveAndEnabled && guide.HandlePadTap();
+    }
+
+    internal bool BlockGuidePadHold()
+    {
+        var guide = GetPanel(ViewManager.TreasureGuide, loadIfMissing: false);
+        return guide && guide.isActiveAndEnabled && guide.BlockPadHold;
+    }
+
+    internal bool BlockGuideDig()
+    {
+        var guide = GetPanel(ViewManager.TreasureGuide, loadIfMissing: false);
+        return guide && guide.isActiveAndEnabled && guide.BlockDig;
+    }
+
+    internal void ClosePanel(PanelBase panel)
+    {
+        if (panel is PanelPopupTreasureGuide guide) guide.RestorePadBeforeClose();
+        panel.gameObject.SetActive(false);
+    }
 
     internal void OnPanelShown(PanelBase panel)
     {
@@ -118,10 +157,11 @@ internal sealed class PanelManager
         Object.Destroy(panel.gameObject);
     }
 
-    private void CloseTips()
+    private void CloseTips(bool preserveGuide = false)
     {
         foreach (var panel in cache.Values)
-            if (panel && panel.IsTip) ClosePanel(panel);
+            if (panel && panel.IsTip && !(preserveGuide && (panel is PanelPopupTreasureGuide ||
+                (panel is PanelPopupDigTips && IsTreasureGuideActive())))) ClosePanel(panel);
     }
     #endregion
 }

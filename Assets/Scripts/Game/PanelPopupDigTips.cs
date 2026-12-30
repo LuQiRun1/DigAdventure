@@ -21,7 +21,17 @@ public sealed class PanelPopupDigTips : PanelBase
     private float hideAt;
     private float blinkStartedAt;
     private AdventurerView player;
+    private bool keepForGuide;
     public bool IncludeDepth => includeDepth;
+
+    internal bool TryGetMarkScreenPosition(out Vector2 position)
+    {
+        position = default;
+        if (!isActiveAndEnabled || marks.Count == 0 || !marks[0].gameObject.activeInHierarchy) return false;
+        var uiCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+        position = RectTransformUtility.WorldToScreenPoint(uiCamera, marks[0].rectTransform.position);
+        return true;
+    }
 
     protected override void OnInit()
     {
@@ -34,6 +44,7 @@ public sealed class PanelPopupDigTips : PanelBase
     public void ShowAt(Vector3 position, int? distance, AdventurerView adventurer)
     {
         player = adventurer;
+        keepForGuide = Hub && Hub.IsTreasureGuideActive;
         worldCenter = position;
         int count = distance.HasValue ? distance.Value / 3 + (distance.Value % 3 == 0 ? 0 : 1) : 0;
         bool unknown = !distance.HasValue || count > maxMarks;
@@ -69,15 +80,15 @@ public sealed class PanelPopupDigTips : PanelBase
 
     private void LateUpdate()
     {
-        if (!player || !player.isActiveAndEnabled || !player.IsOnCell(worldCenter) ||
-            Time.unscaledTime >= hideAt)
+        if (!player || !player.isActiveAndEnabled || (!keepForGuide &&
+            (!player.IsOnCell(worldCenter) || Time.unscaledTime >= hideAt)))
         {
             Close();
             return;
         }
         float wave = (1f + Mathf.Cos((Time.unscaledTime - blinkStartedAt) * 2f * Mathf.PI /
             Mathf.Max(0.05f, blinkPeriod))) * 0.5f;
-        float alpha = blinkEnabled ? Mathf.Lerp(Mathf.Min(blinkMinAlpha, blinkMaxAlpha),
+        float alpha = blinkEnabled && !keepForGuide ? Mathf.Lerp(Mathf.Min(blinkMinAlpha, blinkMaxAlpha),
             Mathf.Max(blinkMinAlpha, blinkMaxAlpha), wave) : 1f;
         foreach (var mark in marks)
         {
@@ -92,6 +103,7 @@ public sealed class PanelPopupDigTips : PanelBase
     protected override void OnHide()
     {
         player = null;
+        keepForGuide = false;
         foreach (var mark in marks)
         {
             if (!mark) continue;
