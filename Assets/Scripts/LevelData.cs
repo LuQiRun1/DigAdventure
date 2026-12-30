@@ -287,6 +287,8 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
         // Keep the original serialized field name and IDs used by existing levels.
         [SerializeField] private int element;
         [SerializeField] private Vector2 positionOffset;
+        [SerializeField] private int geologyQuarterTurns;
+        public int GeologyQuarterTurns => geologyQuarterTurns;
         [SerializeField] internal bool autoSeam;
         public bool AutoSeam => autoSeam;
         public Vector2 Position => (Vector2)cell + positionOffset;
@@ -318,10 +320,18 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
             this.cell = cell;
             this.element = element;
             positionOffset = Vector2.zero;
+            geologyQuarterTurns = 0;
             autoSeam = false;
             this.scale = scale;
             hasBakedOccupancy = occupiedCells != null;
             this.occupiedCells = occupiedCells;
+        }
+
+        internal ElementPlacement WithGeologyRotation(int turns)
+        {
+            var copy = this;
+            copy.geologyQuarterTurns = turns;
+            return copy;
         }
 
         internal ElementPlacement WithPosition(Vector2 position)
@@ -560,16 +570,16 @@ public sealed class LevelData : ScriptableObject, ISerializationCallbackReceiver
         return true;
     }
 
-    public bool SetGeologyElement(Vector2Int cell, GeologyElement geology)
+    public bool SetGeologyElement(Vector2Int cell, GeologyElement geology, int quarterTurns = 0)
     {
         if (!ContainsCell(cell) || !GameDataConfig.IsGeology((int)geology))
             return false;
 
         int index = FindPlacement(cell, true);
-        if (index >= 0 && sceneElements[index].Geology == geology)
+        if (index >= 0 && sceneElements[index].Geology == geology && sceneElements[index].GeologyQuarterTurns == quarterTurns)
             return false;
 
-        var placement = new ElementPlacement(cell, (int)geology, 1f, null);
+        var placement = new ElementPlacement(cell, (int)geology, 1f, null).WithGeologyRotation(quarterTurns);
         if (index < 0)
             sceneElements.Add(placement);
         else

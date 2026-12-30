@@ -45,6 +45,25 @@ public sealed class WorldPickup : MonoBehaviour
     internal LevelData BaitLevel { get; private set; }
     internal Vector2Int BaitCell { get; private set; }
     private bool eating;
+    private Vector3 droppedCellCenter;
+    private bool fitDroppedSprite;
+
+    internal void FitDroppedSprite(Vector3 cellCenter)
+    {
+        droppedCellCenter = cellCenter;
+        fitDroppedSprite = true;
+        FitCurrentSprite(GetComponent<SpriteRenderer>());
+    }
+
+    private void FitCurrentSprite(SpriteRenderer renderer)
+    {
+        if (!fitDroppedSprite || !renderer || !renderer.sprite) return;
+        Bounds bounds = renderer.sprite.bounds;
+        float scale = .8f / Mathf.Max(.001f, bounds.size.x, bounds.size.y);
+        transform.localScale = Vector3.one * scale;
+        transform.localPosition = droppedCellCenter -
+            transform.localRotation * Vector3.Scale(bounds.center, transform.localScale);
+    }
 
     internal void PlaceBait(LevelData level, Vector2Int cell, ChestCatalog.Bait bait, SpriteRenderer sprite)
     {
@@ -59,7 +78,11 @@ public sealed class WorldPickup : MonoBehaviour
         var interval = new WaitForSeconds(0.15f);
         for (int i = 0; ; i = (i + 1) % frames.Count)
         {
-            if (frames[i]) sprite.sprite = frames[i];
+            if (frames[i])
+            {
+                sprite.sprite = frames[i];
+                FitCurrentSprite(sprite);
+            }
             yield return interval;
         }
     }

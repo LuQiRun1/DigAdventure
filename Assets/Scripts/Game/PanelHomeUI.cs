@@ -24,7 +24,7 @@ public sealed class PanelHomeUI : PanelBase
         top = (RectTransform)transform.Find("top");
         var buttons = top.Find("btns");
         buttons.Find("ButtonSet").GetComponent<Button>().onClick.AddListener(() => ShowPanel(ViewManager.Setting));
-        energy = new BlockEnergy(buttons.Find("energy"), OnEnergyClick);
+        energy = new BlockEnergy(buttons.Find("energy"), OnEnergyClick, OnAddEnergyClick);
         var gold = buttons.Find("gold");
         coins = gold.Find("text").GetComponent<Text>();
         gold.GetComponent<Button>().onClick.AddListener(OnGoldClick);
@@ -38,7 +38,7 @@ public sealed class PanelHomeUI : PanelBase
         select = body.Find("SelectLevelButton").GetComponent<Button>();
         select.transform.Find("Label").GetComponent<Text>().text = Langs.Select;
         select.onClick.AddListener(Game.ShowLevels);
-        foreach (int id in Game.EntertainmentLevels)
+        foreach (int id in GameConfig.isGm ? Game.EntertainmentLevels : System.Array.Empty<int>())
         {
             var survival = Instantiate(select, body, false);
             survival.name = $"SurvivalButton_{id}";
@@ -130,6 +130,29 @@ public sealed class PanelHomeUI : PanelBase
             return;
         }
         Game.ShowToast(Langs.EnergyFull);
+    }
+
+    private void OnAddEnergyClick()
+    {
+        if (!GameConfig.isGm)
+        {
+            Debug.Log("广告");
+            return;
+        }
+
+        long now = DigAdventureGameManager.Now;
+        Game.RefreshEnergy(now);
+        if (Game.Energy >= Game.MaxEnergy)
+        {
+            Game.ShowToast(Langs.EnergyFull);
+            return;
+        }
+
+        var data = PlayerData.I;
+        data.Energy++;
+        if (data.Energy >= Game.MaxEnergy) data.NextEnergyAt = 0;
+        data.Save();
+        UpdateEnergy(now);
     }
 
     private void Update()

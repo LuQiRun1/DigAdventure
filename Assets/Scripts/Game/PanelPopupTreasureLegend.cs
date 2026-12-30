@@ -9,9 +9,14 @@ public sealed class PanelPopupTreasureLegend : PanelBase
     private Text instruction;
     private readonly Outline[] highlights = new Outline[9];
     private RectTransform guideHand;
+    private RectTransform guideArrow;
+    private RectTransform backButton;
+    private float tutorialShownAt;
+    private bool tutorialGuidance;
     protected override void OnInit()
     {
         var window = transform.Find("Window");
+        backButton = (RectTransform)window.Find("Back");
         window.Find("Title").GetComponent<Text>().text = Langs.GuideLegendTitle;
         instruction = window.Find("Instruction").GetComponent<Text>();
         instruction.text = Langs.GuideLegendInstruction;
@@ -31,11 +36,13 @@ public sealed class PanelPopupTreasureLegend : PanelBase
         transform.Find("Window/Back").GetComponent<Button>().onClick.AddListener(Back);
     }
 
-    internal void ShowFromTutorial(System.Action onReturn = null, int? distance = null, GameObject handPrefab = null)
+    internal void ShowFromTutorial(System.Action onReturn = null, int? distance = null, GameObject handPrefab = null,
+        GameObject arrowPrefab = null)
     {
         if (isActiveAndEnabled) return;
         tutorialReturn = onReturn;
-        SetExample(distance, handPrefab);
+        tutorialGuidance = onReturn != null;
+        SetExample(distance, handPrefab, arrowPrefab);
         backText.text = Langs.GuideLegendBack;
         ShowPanel();
     }
@@ -44,12 +51,13 @@ public sealed class PanelPopupTreasureLegend : PanelBase
     {
         if (isActiveAndEnabled) return;
         tutorialReturn = null;
-        SetExample(null, null);
+        tutorialGuidance = false;
+        SetExample(null, null, null);
         backText.text = Langs.GuideLegendBackToTask;
         ShowPanel();
     }
 
-    private void SetExample(int? distance, GameObject handPrefab)
+    private void SetExample(int? distance, GameObject handPrefab, GameObject arrowPrefab)
     {
         int index = distance.HasValue && distance.Value >= 1 && distance.Value <= 9 ? distance.Value - 1 : -1;
         for (int i = 0; i < highlights.Length; i++) highlights[i].enabled = i == index;
@@ -59,16 +67,59 @@ public sealed class PanelPopupTreasureLegend : PanelBase
             guideHand = Instantiate(handPrefab, transform.Find("Window"), false).GetComponent<RectTransform>();
             guideHand.name = "当前距离指引";
         }
-        if (guideHand) guideHand.gameObject.SetActive(index >= 0 && handPrefab);
-        if (index < 0 || !handPrefab || !guideHand) return;
-        guideHand.anchoredPosition = ((RectTransform)highlights[index].transform).anchoredPosition + new Vector2(80f, -35f);
-        guideHand.sizeDelta = new Vector2(100f, 96f);
+        if (guideHand) guideHand.gameObject.SetActive(false);
+        if (!guideArrow && arrowPrefab)
+        {
+            guideArrow = Instantiate(arrowPrefab, transform.Find("Window"), false).GetComponent<RectTransform>();
+            guideArrow.name = "当前距离箭头";
+            guideArrow.sizeDelta = new Vector2(100f, 100f);
+        }
+        if (guideArrow)
+        {
+            guideArrow.gameObject.SetActive(index >= 0 && arrowPrefab && tutorialGuidance);
+            if (index >= 0)
+            {
+                var target = (RectTransform)highlights[index].transform;
+                guideArrow.anchoredPosition = target.anchoredPosition + new Vector2(0f, target.rect.height * .5f);
+                guideArrow.SetAsLastSibling();
+            }
+        }
+        if (!handPrefab || !guideHand) return;
+        guideHand.SetAsLastSibling();
+        var player = Hub.Adventurer;
+        var camera = Camera.main;
+        var parent = guideHand.parent as RectTransform;
+        var canvas = GetComponentInParent<Canvas>().rootCanvas;
+        var uiCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+        if (player && camera && parent &&
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(parent,
+                camera.WorldToScreenPoint(player.GuideCellCenter(player.CurrentCell)), uiCamera, out var center) &&
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(parent,
+                camera.WorldToScreenPoint(player.GuideCellCenter(player.CurrentCell) +
+                    Vector3.right * player.GuideCellSize), uiCamera, out var edge))
+        {
+            float size = Mathf.Abs(edge.x - center.x) * 2f;
+            if (size > 0f) guideHand.sizeDelta = Vector2.one * size;
+        }
     }
 
     protected override void OnShow()
     {
         previousTimeScale = Time.timeScale;
         Time.timeScale = 0f;
+        tutorialShownAt = Time.unscaledTime;
+    }
+
+    private void Update()
+    {
+        if (!tutorialGuidance || Time.unscaledTime - tutorialShownAt < 3f) return;
+        tutorialGuidance = false;
+        if (guideArrow) guideArrow.gameObject.SetActive(false);
+        if (guideHand)
+        {
+            guideHand.gameObject.SetActive(true);
+            guideHand.anchoredPosition = backButton.anchoredPosition + new Vector2(80f, -35f);
+        }
     }
 
     private void Back()
@@ -82,6 +133,9 @@ public sealed class PanelPopupTreasureLegend : PanelBase
     protected override void OnHide()
     {
         tutorialReturn = null;
+        tutorialGuidance = false;
+        if (guideArrow) guideArrow.gameObject.SetActive(false);
+        if (guideHand) guideHand.gameObject.SetActive(false);
         Time.timeScale = previousTimeScale;
     }
 }

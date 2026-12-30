@@ -1,7 +1,9 @@
-﻿public static class GameDataConfig
+public static class GameDataConfig
 {
     /// <summary>首次游戏或重置关卡进度时使用的关卡编号。</summary>
     public const int DefaultPlayerLevel = 1;
+    /// <summary>关卡配表中的玩法模式编号。</summary>
+    public enum LevelMode { Normal = 1, Survival = 2 }
     /// <summary>新建怪物时的默认移动速度。</summary>
     public const float DefaultMonsterSpeed = 1f;
     /// <summary>新建关卡时的默认网格列数。</summary>

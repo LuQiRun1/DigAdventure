@@ -12,6 +12,7 @@ public sealed class DigAdventureGameManager : MonoBehaviour
 
     private readonly List<int> levels = new List<int>();
     private readonly Dictionary<int, TextAsset> maps = new Dictionary<int, TextAsset>();
+    private readonly Dictionary<int, SurvivalChallengeConfig> levelSurvival = new Dictionary<int, SurvivalChallengeConfig>();
     private readonly Dictionary<int, TextAsset> entertainmentMaps = new Dictionary<int, TextAsset>();
     private readonly List<int> entertainmentLevels = new List<int>();
     private fightHub hub;
@@ -23,6 +24,7 @@ public sealed class DigAdventureGameManager : MonoBehaviour
     private bool defeated;
     private bool canRevive;
     private bool activeEntertainment;
+    private bool standaloneEntertainment;
     internal IReadOnlyList<int> Levels => levels;
     internal IReadOnlyList<int> EntertainmentLevels => entertainmentLevels;
     internal int SelectedLevel => PlayerData.I.CurLevel;
@@ -42,15 +44,7 @@ public sealed class DigAdventureGameManager : MonoBehaviour
     {
         hub = FindObjectOfType<fightHub>(true);
         panels = hub.Initialize(this);
-        foreach (var json in Resources.LoadAll<TextAsset>("Levels"))
-        {
-            const string prefix = "Level_";
-            if (!json.name.StartsWith(prefix, StringComparison.Ordinal) ||
-                !int.TryParse(json.name.Substring(prefix.Length), out int id) || id < 1) continue;
-            if (!maps.TryAdd(id, json)) continue;
-            levels.Add(id);
-        }
-        levels.Sort();
+        LoadLevelTable();
         foreach (var json in Resources.LoadAll<TextAsset>("Entertainment/Maps"))
         {
             if (!json.name.StartsWith("Level_", StringComparison.Ordinal) ||
@@ -71,6 +65,38 @@ public sealed class DigAdventureGameManager : MonoBehaviour
         home.gameObject.SetActive(false);
         home.Initialize(panels, false);
         panels.ShowPanel(home);
+    }
+
+    private void LoadLevelTable()
+    {
+        var table = Resources.Load<TextAsset>("LevelSequence");
+        if (!table) { Debug.LogError("缺少关卡配表 Resources/LevelSequence.csv。", this); return; }
+        var lines = table.text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+        for (int i = lines.Length > 1 && lines[1].StartsWith("level,", StringComparison.OrdinalIgnoreCase) ? 2 : 1; i < lines.Length; i++)
+        {
+            var fields = lines[i].Split(',');
+            if (fields.Length != 3 || !int.TryParse(fields[0].Trim(), out int id) || id < 1 || maps.ContainsKey(id))
+            { Debug.LogError($"关卡配表第 {i + 1} 行无效或编号重复。", this); continue; }
+            string modeText = fields[1].Trim();
+            if (modeText == "普通") modeText = "1";
+            else if (modeText == "生存挑战") modeText = "2";
+            bool validMode = int.TryParse(modeText, out int modeValue) &&
+                Enum.IsDefined(typeof(GameDataConfig.LevelMode), modeValue);
+            string name = fields[2].Trim();
+            if (name.EndsWith(".json", StringComparison.OrdinalIgnoreCase)) name = name.Substring(0, name.Length - 5);
+            if (string.IsNullOrEmpty(name) || name.IndexOfAny(new[] { '/', '\\' }) >= 0 ||
+                !validMode)
+            { Debug.LogError($"关卡配表第 {i + 1} 行的模式或文件名无效。", this); continue; }
+            bool survival = (GameDataConfig.LevelMode)modeValue == GameDataConfig.LevelMode.Survival;
+            var map = Resources.Load<TextAsset>((survival ? "Entertainment/Maps/" : "Levels/") + name);
+            var config = survival ? Resources.Load<SurvivalChallengeConfig>("Entertainment/Survival/" + name) : null;
+            if (!map || (survival && !config))
+            { Debug.LogError($"关卡配表第 {i + 1} 行找不到地图或生存挑战参数：{name}。", this); continue; }
+            maps.Add(id, map);
+            if (survival) levelSurvival.Add(id, config);
+            levels.Add(id);
+        }
+        levels.Sort();
     }
 
     #region 体力
@@ -130,17 +156,18 @@ public sealed class DigAdventureGameManager : MonoBehaviour
     internal void StartGame()
     {
         if (board || !home.isActiveAndEnabled || !maps.TryGetValue(SelectedLevel, out var json)) return;
-        StartRun(SelectedLevel, json, null);
+        levelSurvival.TryGetValue(SelectedLevel, out var config);
+        StartRun(SelectedLevel, json, config);
     }
 
     internal void StartSurvival(int id)
     {
         if (board || !home.isActiveAndEnabled || !entertainmentMaps.TryGetValue(id, out var json)) return;
         var config = SurvivalChallengeConfig.Load(id);
-        if (config) StartRun(id, json, config);
+        if (config) StartRun(id, json, config, true);
     }
 
-    private void StartRun(int id, TextAsset json, SurvivalChallengeConfig survival)
+    private void StartRun(int id, TextAsset json, SurvivalChallengeConfig survival, bool standalone = false)
     {
         RefreshEnergy(Now);
         if (Energy < startCost)
@@ -164,6 +191,7 @@ public sealed class DigAdventureGameManager : MonoBehaviour
             {
                 activeLevel = id;
                 activeEntertainment = survival != null;
+                standaloneEntertainment = standalone;
                 levelStartedAt = Time.time;
                 panels.CloseAll();
                 hub.BeginFight(board, id);
@@ -231,7 +259,7 @@ public sealed class DigAdventureGameManager : MonoBehaviour
         if (completed)
         {
             int nextIndex = levels.IndexOf(activeLevel) + 1;
-            bool hasNext = !activeEntertainment && nextIndex > 0 && nextIndex < levels.Count;
+            bool hasNext = !standaloneEntertainment && nextIndex > 0 && nextIndex < levels.Count;
             if (hasNext)
             {
                 PlayerData.I.CurLevel = levels[nextIndex];
@@ -250,6 +278,7 @@ public sealed class DigAdventureGameManager : MonoBehaviour
         panels.ShowPanel(home);
         if (completed) ShowToast(Langs.LootStored);
         activeEntertainment = false;
+        standaloneEntertainment = false;
     }
 
     internal void LeaveVictory(bool startNext)

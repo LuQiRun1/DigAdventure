@@ -15,6 +15,7 @@ public sealed class GuideClickAnimation : RawImage
     private float framesPerSecond = 12f;
     private float startTime;
     private int displayedFrame = -1;
+    public bool Animate { get; set; } = true;
 
     protected override void OnEnable()
     {
@@ -25,7 +26,10 @@ public sealed class GuideClickAnimation : RawImage
         UpdateFrame();
     }
 
-    private void Update() => UpdateFrame();
+    private void Update()
+    {
+        if (Animate) UpdateFrame();
+    }
 
     private void UpdateFrame()
     {

@@ -33,6 +33,7 @@ public sealed class PanelPopupTreasureGuide : PanelBase
     [SerializeField, Tooltip("引导期间拦截高亮区域外的点击。未装备铲子时暂时关闭限制。")]
     private bool restrictOutsideSpotlights = true;
     private Text title, description, stepLabel;
+    private readonly Transform[] stepCards = new Transform[8];
     private AdventurerView player;
     private Vector2Int target;
     private Vector2Int guideChest;
@@ -70,6 +71,8 @@ public sealed class PanelPopupTreasureGuide : PanelBase
     private Vector2Int lastDepthCell;
     private float depthHintUntil;
     private bool legendIntroduced;
+    private float legendArrowElapsed;
+    private bool legendClickReady;
     private int afterLegendStep;
 
     protected override void OnInit()
@@ -93,14 +96,23 @@ public sealed class PanelPopupTreasureGuide : PanelBase
         arrow.sizeDelta = new Vector2(75f, 62f);
         actionRing = CreateIndicator("操作圆环", actionRingSprite, Color.white);
         actionRing.sizeDelta = new Vector2(230f, 230f);
-        hand = CreateIndicator("手指引导", handSprite, Color.white);
-        hand.sizeDelta = new Vector2(145f, 140f);
         if (clickHandPrefab)
         {
+            hand = Instantiate(clickHandPrefab, transform, false).GetComponent<RectTransform>();
+            hand.name = "手指引导";
+            hand.sizeDelta = new Vector2(145f, 140f);
+            var animation = hand.GetComponent<GuideClickAnimation>();
+            if (animation) animation.Animate = false;
+            hand.gameObject.SetActive(false);
             clickHand = Instantiate(clickHandPrefab, transform, false).GetComponent<RectTransform>();
             clickHand.name = "点击手指引导";
             clickHand.sizeDelta = new Vector2(145f, 140f);
             clickHand.gameObject.SetActive(false);
+        }
+        else
+        {
+            hand = CreateIndicator("手指引导", handSprite, Color.white);
+            hand.sizeDelta = new Vector2(145f, 140f);
         }
         if (attentionArrowPrefab)
         {
@@ -112,6 +124,7 @@ public sealed class PanelPopupTreasureGuide : PanelBase
         title = transform.Find("Card/Title").GetComponent<Text>();
         description = transform.Find("Card/Description").GetComponent<Text>();
         stepLabel = transform.Find("Card/Step").GetComponent<Text>();
+        for (int i = 0; i < stepCards.Length; i++) stepCards[i] = transform.Find("Step_" + i);
         BuildDetails();
         transform.Find("Legend/Text").GetComponent<Text>().text = Langs.GuideLegend;
         transform.Find("Close/Text").GetComponent<Text>().text = Langs.GuideClose;
@@ -129,6 +142,8 @@ public sealed class PanelPopupTreasureGuide : PanelBase
         comparison = null;
         depthHintUntil = 0f;
         legendIntroduced = false;
+        legendArrowElapsed = 0f;
+        legendClickReady = false;
         step = 0;
         hasTreasurePlan = player.TryGuideTreasurePlan(player.CurrentCell, out var firstTarget, out guideChest);
         if (hasTreasurePlan) SetTarget(firstTarget);
@@ -143,10 +158,12 @@ public sealed class PanelPopupTreasureGuide : PanelBase
 
     private void OpenLegend()
     {
+        if (step == 7 && !legendClickReady) return;
         if (Hub.Adventurer) Hub.Adventurer.CancelShovelAction();
         var legend = GetPanel(ViewManager.TreasureLegend);
         if (legend) legend.ShowFromTutorial(step == 7 ? (System.Action)ContinueAfterLegend : null,
-            step == 7 ? previousDistance : null, step == 7 ? clickHandPrefab : null);
+            step == 7 ? previousDistance : null, step == 7 ? clickHandPrefab : null,
+            step == 7 ? attentionArrowPrefab : null);
     }
 
     private void ContinueAfterLegend()
@@ -162,6 +179,15 @@ public sealed class PanelPopupTreasureGuide : PanelBase
     private void Update()
     {
         if (!player || !player.isActiveAndEnabled) { Close(); return; }
+        if (step == 7 && !legendClickReady && !Hub.HasPopup && Time.timeScale > 0f)
+        {
+            legendArrowElapsed += Time.unscaledDeltaTime;
+            if (legendArrowElapsed >= 3f)
+            {
+                legendClickReady = true;
+                Refresh();
+            }
+        }
         if (hadShovel != player.HasShovel) { hadShovel = player.HasShovel; Refresh(); }
         if (player.DigLayerRevision != observedDig)
         {
@@ -218,6 +244,11 @@ public sealed class PanelPopupTreasureGuide : PanelBase
         if (next != step)
         {
             step = next;
+            if (step == 7)
+            {
+                legendArrowElapsed = 0f;
+                legendClickReady = false;
+            }
             if (step != 0 && step != 2) { player.SetGuideStopCell(null); player.SetGuideRoute(null); }
             player.SetGuideMovementLocked(step == 1 || step == 3 || step == 4 || step == 7);
             Refresh();
@@ -233,9 +264,9 @@ public sealed class PanelPopupTreasureGuide : PanelBase
         title.text = step == 7 ? Langs.GuideLegendLessonTitle : step == 5 ? Langs.GuideTitles[3] : step == 6 ? Langs.GuideTitles[2] :
             step == 1 || step == 3 ? Langs.GuideExploreTitle :
             step == 4 ? Langs.GuideTitles[1] : Langs.GuideTitles[step == 0 ? 0 : 2];
-        completedMark.SetActive(step == 5);
+        completedMark.SetActive(false);
         stepLabel.gameObject.SetActive(step != 5);
-        description.text = step == 7 ? Langs.GuideLegendLessonPrompt : !player.HasShovel && step < 5 ? Langs.GuideNeedShovel :
+        description.text = step == 7 ? (legendClickReady ? "点击距离图例，查看提示代表的距离" : "观察角色头顶的感叹号，了解附近宝箱的距离") : !player.HasShovel && step < 5 ? Langs.GuideNeedShovel :
             step == 1 || step == 3 ? Langs.GuideExplorePrompt :
             step == 0 ? Langs.GuideMoveTarget :
             step == 2 ? Langs.GuideMoveWithResult(comparison) :
@@ -372,12 +403,12 @@ public sealed class PanelPopupTreasureGuide : PanelBase
         arrow.gameObject.SetActive(show && movingStep && hintDirection != Vector2Int.zero && !player.GuideIsMoving);
         actionRing.gameObject.SetActive(show && step != 7 && !movingStep && !player.GuideIsDigging && !player.GuideIsScanning && actionRingSprite);
         bool clicking = step == 1 || step == 3 || step == 7;
-        bool showHand = show && Hub.GuidePadCenter &&
+        bool showHand = show && (step != 7 || legendClickReady) && Hub.GuidePadCenter &&
             (movingStep ? !player.GuideIsMoving : !player.GuideIsDigging && !player.GuideIsScanning);
-        hand.gameObject.SetActive(showHand && handSprite && (!clicking || !clickHand));
+        hand.gameObject.SetActive(showHand && (clickHandPrefab || handSprite) && (!clicking || !clickHand));
         if (clickHand) clickHand.gameObject.SetActive(showHand && clicking);
         var activeHand = clicking && clickHand ? clickHand : hand;
-        if (attentionArrow && (!show || step != 7 || !activeHand.gameObject.activeSelf))
+        if (attentionArrow && (!show || step != 7 || legendClickReady))
             attentionArrow.gameObject.SetActive(false);
         if (!show) { foreach (var item in routeArrows) item.gameObject.SetActive(false); return; }
         if (movingStep && hasTarget && player.CurrentCell != lastHintCell)
@@ -391,6 +422,18 @@ public sealed class PanelPopupTreasureGuide : PanelBase
         var camera = Camera.main;
         UpdateRouteArrows(camera, show && movingStep && hasTarget);
         UpdateSpotlight(camera);
+        if (camera &&
+            ScreenToLocal(camera.WorldToScreenPoint(player.GuideCellCenter(player.CurrentCell)), out var cellCenter) &&
+            ScreenToLocal(camera.WorldToScreenPoint(player.GuideCellCenter(player.CurrentCell) +
+                Vector3.right * player.GuideCellSize), out var cellEdge))
+        {
+            float handSize = Mathf.Abs(cellEdge.x - cellCenter.x) * 2f;
+            if (handSize > 0f)
+            {
+                hand.sizeDelta = Vector2.one * handSize;
+                if (clickHand) clickHand.sizeDelta = Vector2.one * handSize;
+            }
+        }
         if (marker.gameObject.activeSelf && camera &&
             ScreenToLocal(camera.WorldToScreenPoint(player.GuideCellCenter(target)), out var targetPoint) &&
             ScreenToLocal(camera.WorldToScreenPoint(player.GuideCellCenter(target) + Vector3.right * player.GuideCellSize), out var nextPoint))
@@ -404,12 +447,11 @@ public sealed class PanelPopupTreasureGuide : PanelBase
             float frameWidth = spriteWidth - borderInset * 2f;
             marker.sizeDelta = Vector2.one * (frameWidth > 0f ? cellWidth * spriteWidth / frameWidth : cellWidth);
         }
-        if (!activeHand.gameObject.activeSelf) return;
         var uiCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
         if (step == 7)
         {
             var tips = GetPanelIfLoaded(ViewManager.DigTips);
-            if (attentionArrow && tips && tips.TryGetMarkScreenPosition(out var markPoint) && ScreenToLocal(markPoint, out var localMark))
+            if (!legendClickReady && attentionArrow && tips && tips.TryGetMarkScreenPosition(out var markPoint) && ScreenToLocal(markPoint, out var localMark))
             {
                 attentionArrow.gameObject.SetActive(true);
                 attentionArrow.anchoredPosition = localMark + new Vector2(0f, 40f);
@@ -417,10 +459,11 @@ public sealed class PanelPopupTreasureGuide : PanelBase
             }
             else if (attentionArrow) attentionArrow.gameObject.SetActive(false);
             Vector2 legendPoint = RectTransformUtility.WorldToScreenPoint(uiCamera, transform.Find("Legend").position);
-            if (ScreenToLocal(legendPoint, out var localLegend))
+            if (legendClickReady && activeHand.gameObject.activeSelf && ScreenToLocal(legendPoint, out var localLegend))
                 activeHand.anchoredPosition = localLegend + new Vector2(55f, -35f);
             return;
         }
+        if (!activeHand.gameObject.activeSelf) return;
         Vector2 padPoint = RectTransformUtility.WorldToScreenPoint(uiCamera, Hub.GuidePadCenter.position);
         if (!ScreenToLocal(padPoint, out var localPad)) return;
         float pulse = .5f - .5f * Mathf.Cos(Time.unscaledTime * 4f);
@@ -428,8 +471,10 @@ public sealed class PanelPopupTreasureGuide : PanelBase
         actionRing.anchoredPosition = localPad;
         arrow.anchoredPosition = localPad + direction * (145f + pulse * 15f);
         arrow.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg + 90f);
-        activeHand.anchoredPosition = localPad + new Vector2(45f, -48f) + direction * (18f + pulse * 55f);
-        activeHand.localScale = Vector3.one * (movingStep ? 1f : 1f - .12f * pulse);
+        float dragProgress = Mathf.Repeat(Time.unscaledTime / 1.2f, 1f);
+        activeHand.anchoredPosition = localPad + new Vector2(45f, -48f) +
+            direction * (18f + dragProgress * 55f);
+        activeHand.localScale = Vector3.one;
     }
 
     protected override void OnHide()

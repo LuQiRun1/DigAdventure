@@ -17,7 +17,7 @@
         0
     ],
     "chestPlacements": [],
-    "keyOnGround": false,
+    "keyOnGround": true,
     "boarCount": 0,
     "entrance": {
         "x": 9,

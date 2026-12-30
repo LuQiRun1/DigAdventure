@@ -178,7 +178,9 @@ public class DigAdventureGameBoard : MonoBehaviour
             if (!sprite) continue;
             if (element.IsGeology)
             {
-                FitGridSprite(GetOrCreateGeologyTile(element.Cell).tile, sprite);
+                var geologyTile = GetOrCreateGeologyTile(element.Cell).tile;
+                FitGridSprite(geologyTile, sprite);
+                geologyTile.transform.localRotation = Quaternion.identity;
                 continue;
             }
 
@@ -757,15 +759,14 @@ public class DigAdventureGameBoard : MonoBehaviour
             mesh.sortingOrder = RowOrder(cell.y);
             bounds = mesh.localBounds;
         }
-        if (!prefab)
-        {
-            float scale = 0.8f / Mathf.Max(0.001f, bounds.size.x, bounds.size.y);
-            drop.transform.localScale = Vector3.one * scale;
-        }
+        // 场景道具统一适配一个格子，预制体自身的图片尺寸和缩放不再影响占用范围。
+        float scale = 0.8f / Mathf.Max(0.001f, bounds.size.x, bounds.size.y);
+        drop.transform.localScale = Vector3.one * scale;
         Vector3 centerOffset = drop.transform.localRotation * Vector3.Scale(bounds.center, drop.transform.localScale);
         drop.transform.localPosition = new Vector3(cell.x - gridCenter.x, gridCenter.y - cell.y) - centerOffset;
         if (!drop.TryGetComponent<WorldPickup>(out var pickup))
             pickup = drop.AddComponent<WorldPickup>();
+        pickup.FitDroppedSprite(new Vector3(cell.x - gridCenter.x, gridCenter.y - cell.y));
         pickup.SetDroppedItem(item, label, startingItems, alreadyCollected);
         if (item is ChestCatalog.Bait bait) pickup.PlaceBait(level, cell, bait, renderer);
         renderer.sortingOrder = RowOrder(cell.y);

@@ -407,7 +407,8 @@ public sealed class LevelEditor : EditorWindow
             if (!sprite) continue;
             sprites[id] = sprite;
             var palette = GameDataConfig.IsGeology(id) && !GameDataConfig.IsDoor(id) ? geology : scenes;
-            palette?.Add(id);
+            if (palette != geology || (id - (int)GeologyElement.GrassTile1) % 4 == 0)
+                palette?.Add(id);
         }
     }
 
@@ -769,8 +770,9 @@ public sealed class LevelEditor : EditorWindow
                 GUILayout.ExpandHeight(true), GUILayout.ExpandWidth(true)))
             {
                 sidebarScroll = sidebarView.scrollPosition;
-                bool selectedMode = GUILayout.Toolbar(entertainmentMode ? 1 : 0,
-                    new[] { "普通关卡", "娱乐关卡" }) == 1;
+                int selectedType = EditorGUILayout.Popup("关卡类型", entertainmentMode ? 1 : 0,
+                    new[] { "普通关卡", "娱乐关卡 / 生存挑战" });
+                bool selectedMode = selectedType == 1;
                 if (selectedMode != entertainmentMode)
                 {
                     SwitchLevelMode(selectedMode);
@@ -830,7 +832,7 @@ public sealed class LevelEditor : EditorWindow
                     if (entertainmentMode)
                     {
                         survivalConfigExpanded = EditorGUILayout.Foldout(survivalConfigExpanded,
-                            "生存挑战参数", true);
+                            "生存挑战", true);
                         if (survivalConfigExpanded)
                         {
                             var config = AssetDatabase.LoadAssetAtPath<SurvivalChallengeConfig>(
@@ -839,11 +841,15 @@ public sealed class LevelEditor : EditorWindow
                             else
                             {
                                 var data = new SerializedObject(config);
-                                foreach (string field in new[] { "durationSeconds", "preparationSeconds",
+                                string[] fields = { "durationSeconds", "preparationSeconds",
                                     "monsterIntervalSeconds", "monsterTypes", "startingItems", "dropItems",
                                     "itemIntervalSeconds", "itemLifetimeSeconds", "coinIntervalSeconds",
-                                    "minCoins", "maxCoins" })
-                                    EditorGUILayout.PropertyField(data.FindProperty(field), true);
+                                    "minCoins", "maxCoins" };
+                                string[] labels = { "生存时间（秒）", "准备时间（秒）", "怪物生成间隔（秒）",
+                                    "怪物类型", "初始临时道具", "随机掉落道具", "道具生成间隔（秒）",
+                                    "道具持续时间（秒）", "金币生成间隔（秒）", "金币最少数量", "金币最多数量" };
+                                for (int i = 0; i < fields.Length; i++)
+                                    EditorGUILayout.PropertyField(data.FindProperty(fields[i]), new GUIContent(labels[i]), true);
                                 if (data.ApplyModifiedProperties()) AssetDatabase.SaveAssets();
                             }
                         }
@@ -852,6 +858,8 @@ public sealed class LevelEditor : EditorWindow
                     EditorGUILayout.Space();
                     using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
                         DrawGridEditing();
+                    if (!entertainmentMode)
+                    {
                     monstersExpanded = EditorGUILayout.Foldout(monstersExpanded, "怪物", true);
                     if (monstersExpanded)
                     {
@@ -865,6 +873,7 @@ public sealed class LevelEditor : EditorWindow
                     }
                     chestsExpanded = EditorGUILayout.Foldout(chestsExpanded, "宝箱", true);
                     if (chestsExpanded) DrawChestCounts();
+                    }
                 }
 
                 DrawElementPalette("场景元素", scenePalette, ref sceneElementsExpanded, currentSidebarWidth);
@@ -2041,7 +2050,7 @@ public sealed class LevelEditor : EditorWindow
     {
         if (GameDataConfig.IsDoor(strokeElement)) return PlaceDoor(cell);
         if (GameDataConfig.IsGeology(strokeElement))
-            return strokeLevel.SetGeologyElement(cell, (GeologyElement)strokeElement);
+            return strokeLevel.SetGeologyElement(cell, (GeologyElement)(strokeElement + UnityEngine.Random.Range(0, 4)));
         return strokeLevel.SetSceneElement(cell, (SceneElement)strokeElement, strokeScale, strokeOccupancy);
     }
 
