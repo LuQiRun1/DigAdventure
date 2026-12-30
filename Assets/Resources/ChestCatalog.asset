@@ -186,6 +186,20 @@ MonoBehaviour:
     singleCellCost: 1
     quality: 0
     description: 
+  obstacleStone:
+    sources: 0
+    worldPrefab: {fileID: 0}
+    previewSprite: {fileID: -997295874257411501, guid: 81b1bd4ff4ce4cf4ab1045968a95eb92, type: 3}
+    price: 0
+    sellPrice: 0
+    allowPickup: 1
+    allowDestroy: 1
+    allowOpen: 0
+    allowInteraction: 0
+    shape: 1
+    singleCellCost: 0.2
+    quality: 0
+    description: "放置在相邻格，阻挡怪物移动；不能封闭通路。"
   baitMeat:
     sources: 1
     worldPrefab: {fileID: 0}

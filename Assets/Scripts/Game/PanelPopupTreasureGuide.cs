@@ -12,6 +12,8 @@ public sealed class PanelPopupTreasureGuide : PanelBase
     [SerializeField, Tooltip("指向距离提示的动画箭头预制体。")]
     private GameObject attentionArrowPrefab;
     [SerializeField, Tooltip("移动目标格的地面高亮。")] private Sprite targetSprite;
+    [SerializeField, Min(0f), Tooltip("目标框亮线中心距素材边缘的像素数，用于将亮线对齐格子边缘。")]
+    private float targetBorderInsetPixels = 27f;
     [SerializeField, Tooltip("教程方向箭头。")] private Sprite arrowSprite;
     [SerializeField, Tooltip("挖掘提示中的铲子图标。")] private Sprite shovelSprite;
     [SerializeField, Tooltip("摇杆操作提示的圆环。")] private Sprite actionRingSprite;
@@ -394,7 +396,13 @@ public sealed class PanelPopupTreasureGuide : PanelBase
             ScreenToLocal(camera.WorldToScreenPoint(player.GuideCellCenter(target) + Vector3.right * player.GuideCellSize), out var nextPoint))
         {
             marker.anchoredPosition = targetPoint;
-            marker.sizeDelta = Vector2.one * Mathf.Abs(nextPoint.x - targetPoint.x);
+            float cellWidth = Mathf.Abs(nextPoint.x - targetPoint.x);
+            // Simple 模式下图片的光晕也占据尺寸。以亮线中心为基准放大，
+            // 使亮线对齐格子边缘，同时保留格子外侧的光晕。
+            float spriteWidth = targetSprite ? targetSprite.rect.width : 0f;
+            float borderInset = Mathf.Clamp(targetBorderInsetPixels, 0f, spriteWidth * .49f);
+            float frameWidth = spriteWidth - borderInset * 2f;
+            marker.sizeDelta = Vector2.one * (frameWidth > 0f ? cellWidth * spriteWidth / frameWidth : cellWidth);
         }
         if (!activeHand.gameObject.activeSelf) return;
         var uiCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;

@@ -15,7 +15,8 @@ public sealed class ChestCatalog : ScriptableObject
 
     internal static readonly GameDataConfig.ItemType[] OrdinaryTypes = {
         GameDataConfig.ItemType.SpeedPotion, GameDataConfig.ItemType.FastGrowthGrassSeed,
-        GameDataConfig.ItemType.Key, GameDataConfig.ItemType.BaitMeat, GameDataConfig.ItemType.Coin
+        GameDataConfig.ItemType.Key, GameDataConfig.ItemType.BaitMeat,
+        GameDataConfig.ItemType.ObstacleStone, GameDataConfig.ItemType.Coin
     };
 
     [Serializable]
@@ -223,6 +224,7 @@ public sealed class ChestCatalog : ScriptableObject
 
     [SerializeField] private SpeedBoost speedPotion = new SpeedBoost();
     [SerializeField] private Consumable fastGrowthGrassSeed = new Consumable();
+    [SerializeField] private Consumable obstacleStone = new Consumable();
     [Serializable]
     public sealed class Bait : Consumable
     {
@@ -247,6 +249,7 @@ public sealed class ChestCatalog : ScriptableObject
             case GameDataConfig.ItemType.SpeedPotion: return speedPotion;
             case GameDataConfig.ItemType.FastGrowthGrassSeed: return fastGrowthGrassSeed;
             case GameDataConfig.ItemType.BaitMeat: return baitMeat;
+            case GameDataConfig.ItemType.ObstacleStone: return obstacleStone;
             case GameDataConfig.ItemType.Shovel: return GetShovel(chestQuality);
             case GameDataConfig.ItemType.TreasureChest: return Get(chestQuality);
             default: throw new ArgumentOutOfRangeException(nameof(type));
@@ -270,6 +273,7 @@ public sealed class ChestCatalog : ScriptableObject
                 case GameDataConfig.ItemType.Coin: return "金币";
                 case GameDataConfig.ItemType.SpeedPotion: return "急速药水";
                 case GameDataConfig.ItemType.BaitMeat: return Langs.BaitMeat;
+                case GameDataConfig.ItemType.ObstacleStone: return "障碍石块";
                 default: return "急速生长草丛种子";
             }
         }

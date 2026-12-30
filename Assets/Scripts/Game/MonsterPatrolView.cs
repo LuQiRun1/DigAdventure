@@ -34,6 +34,8 @@ public abstract class MonsterPatrolView : MonoBehaviour
     private Animator animator;
     protected Vector2Int cell;
     protected Vector2Int target;
+    internal Vector2Int CurrentCell => cell;
+    internal Vector2Int TargetCell => target;
     protected Vector2Int facing = Vector2Int.down;
     private Vector2Int lastPatrolDirection;
     private Vector2Int? lastDetectedCell;

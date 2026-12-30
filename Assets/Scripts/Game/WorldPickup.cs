@@ -14,6 +14,7 @@ public sealed class WorldPickup : MonoBehaviour
     public GameDataConfig.ItemQuality Quality => quality;
     private static ChestCatalog catalog;
     private ChestCatalog.Item droppedItem;
+    internal bool Automatic { get; set; }
     private string droppedLabel;
     internal bool StartingItems { get; private set; }
     internal bool AlreadyCollected { get; private set; }

@@ -90,6 +90,7 @@ public static class Langs
             case GameDataConfig.ItemType.Key: return "把钥匙带到出口即可撤离。撤离时消耗，不进入仓库。";
             case GameDataConfig.ItemType.Coin: return "撤离后计入金币余额，可在商店购买物品。";
             case GameDataConfig.ItemType.FastGrowthGrassSeed: return "在脚下种下一片草丛。";
+            case GameDataConfig.ItemType.ObstacleStone: return "放在相邻格，阻挡怪物移动。";
             case GameDataConfig.ItemType.TreasureChest: return "成功撤离后，宝箱和箱内物品分别入库。";
             case GameDataConfig.ItemType.Shovel: return "用于探测和挖掘地下的宝箱。";
             default: return "暂无物品说明";

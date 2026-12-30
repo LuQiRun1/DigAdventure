@@ -254,6 +254,7 @@ MonoBehaviour:
   clickHandPrefab: {fileID: 1000, guid: 95fd929748344013929f9ad89f726ce5, type: 3}
   attentionArrowPrefab: {fileID: 1000, guid: a432d633565d4e048ec892dc1b83b5bf, type: 3}
   targetSprite: {fileID: -116519034, guid: 6775c14f4d71bb14bac29ebe27ccfa45, type: 3}
+  targetBorderInsetPixels: 27
   arrowSprite: {fileID: 33620051, guid: 6775c14f4d71bb14bac29ebe27ccfa45, type: 3}
   shovelSprite: {fileID: -36415056, guid: 6775c14f4d71bb14bac29ebe27ccfa45, type: 3}
   actionRingSprite: {fileID: 841503569, guid: 6775c14f4d71bb14bac29ebe27ccfa45, type: 3}

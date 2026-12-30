@@ -19,12 +19,14 @@ public class fightHub : MonoBehaviour
     internal DigAdventureGameManager Game { get; private set; }
     private DigAdventureGameBoard board;
     private ChestCatalog itemCatalog;
-    private MonsterPatrolView[] introductionMonsters;
+    private List<MonsterPatrolView> introductionMonsters;
+    private SurvivalChallengeManager survival;
+    private int survivalLevel;
     private readonly RunSettlement settlement = new RunSettlement();
     internal bool CanLeave => isActiveAndEnabled && !panels.HasPopup && Adventurer &&
-        board.IsExitCell(Adventurer.CurrentCell) && itemCatalog &&
+        board.IsExitCell(Adventurer.CurrentCell) && (board.IsSurvival ? survival != null && survival.ExitOpen : itemCatalog &&
         panels.GetPanel(ViewManager.Backpack, loadIfMissing: false)?.ContainsItem(
-            itemCatalog.GetItem(GameDataConfig.ItemType.Key)) == true;
+            itemCatalog.GetItem(GameDataConfig.ItemType.Key)) == true);
     private int lastDigRevision, lastScanRevision;
     private RectTransform bottomBar, levelInfo, canvasRect;
     private ForestPad pad;
@@ -84,26 +86,34 @@ public class fightHub : MonoBehaviour
 
     internal void BeginFight(DigAdventureGameBoard current, int level)
     {
-        introductionMonsters = current.GetComponentsInChildren<MonsterPatrolView>();
+        introductionMonsters = new List<MonsterPatrolView>(current.GetComponentsInChildren<MonsterPatrolView>());
         board = current;
         settlement.Clear();
         board.Panels = panels;
         var backpack = panels.GetPanel(ViewManager.Backpack);
-        backpack.EquipPrepared(Adventurer);
+        backpack.EquipPrepared(Adventurer, board.IsSurvival);
         quickItems.Bind(backpack);
         lastDigRevision = 0;
         lastScanRevision = 0;
-        levelInfo.Find("LevelText").GetComponent<Text>().text = Langs.Level(level);
+        levelInfo.Find("LevelText").GetComponent<Text>().text = board.IsSurvival ? $"生存 {level}" : Langs.Level(level);
         gameObject.SetActive(true);
-        if (level == 1)
+        if (board.IsSurvival)
+        {
+            survivalLevel = level;
+            survival = new SurvivalChallengeManager(board, board.SurvivalConfig, backpack, itemCatalog);
+        }
+        if (!board.IsSurvival && level == 1)
         {
             var guide = panels.GetPanel(ViewManager.TreasureGuide);
             if (guide) guide.Begin(Adventurer);
         }
     }
 
-    internal void RecordConsumable(ChestCatalog.Item item) =>
-        Warehouse.CountSettlementItem(settlement.Consumed, Warehouse.Identify(itemCatalog, item), 1);
+    internal void RecordConsumable(ChestCatalog.Item item)
+    {
+        if (survival == null)
+            Warehouse.CountSettlementItem(settlement.Consumed, Warehouse.Identify(itemCatalog, item), 1);
+    }
 
     internal void RecordAcquired(ChestCatalog.Item item, int quantity)
     {
@@ -126,7 +136,8 @@ public class fightHub : MonoBehaviour
         if (completed && board)
         {
             consumed.AddRange(settlement.Consumed);
-            panels.GetPanel(ViewManager.Backpack, loadIfMissing: false)?.DepositOnEscape(itemCatalog, gained, consumed);
+            panels.GetPanel(ViewManager.Backpack, loadIfMissing: false)?.DepositOnEscape(itemCatalog, gained, consumed,
+                board.IsSurvival);
         }
         quickItems.Unbind();
         // 恢复教程临时提升的摇杆层级后，再停用战斗界面。
@@ -134,6 +145,7 @@ public class fightHub : MonoBehaviour
         gameObject.SetActive(false);
         panels.Release(ViewManager.Backpack);
         board = null;
+        survival = null;
     }
 
     private Button FindButton(string path)
@@ -178,6 +190,7 @@ public class fightHub : MonoBehaviour
 
     public void OnTaskClick()
     {
+        if (survival != null) { Game.ShowToast(survival.ExitOpen ? "出口已开启" : "坚持到倒计时结束，前往出口撤离"); return; }
         if (!panels.HasPopup) panels.ShowPanel(ViewManager.Task);
     }
 
@@ -204,8 +217,19 @@ public class fightHub : MonoBehaviour
         }
     }
 
+    internal void RegisterMonster(MonsterPatrolView monster)
+    {
+        if (monster && introductionMonsters != null) introductionMonsters.Add(monster);
+    }
+
     private void Update()
     {
+        if (survival != null && !panels.HasPopup)
+        {
+            survival.Tick(Time.deltaTime);
+            int seconds = Mathf.CeilToInt(survival.SecondsRemaining);
+            levelInfo.Find("LevelText").GetComponent<Text>().text = $"生存 {survivalLevel} · {seconds / 60:00}:{seconds % 60:00}";
+        }
         var player = Adventurer;
         if (player && lastScanRevision != player.ScanRevision)
         {
@@ -231,7 +255,7 @@ public class fightHub : MonoBehaviour
         {
             foreach (var pickup in WorldPickup.Active)
             {
-                if (!CanReach(pickup) || !pickup.HasActions) continue;
+                if (pickup.Automatic || !CanReach(pickup) || !pickup.HasActions) continue;
                 target = pickup;
                 break;
             }

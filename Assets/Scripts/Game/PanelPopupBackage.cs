@@ -10,8 +10,15 @@ public sealed class PanelPopupBackage : PanelInventoryBase
     private int startingTestCoins = 100;
 
     internal void DepositOnEscape(ChestCatalog catalog, System.Collections.Generic.List<Warehouse.Entry> gained,
-        System.Collections.Generic.List<Warehouse.Entry> consumed) =>
-        Warehouse.Load().Deposit(pieces, catalog, gained, consumed);
+        System.Collections.Generic.List<Warehouse.Entry> consumed, bool survival = false)
+    {
+        if (!survival) { Warehouse.Load().Deposit(pieces, catalog, gained, consumed); return; }
+        var coins = new System.Collections.Generic.List<BackpackPiece>();
+        var coin = catalog.GetItem(GameDataConfig.ItemType.Coin);
+        foreach (var piece in pieces)
+            if (piece.Item == coin) coins.Add(piece);
+        Warehouse.Load().Deposit(coins, catalog, gained, consumed);
+    }
 
     protected override void OnInit()
     {
@@ -77,8 +84,26 @@ public sealed class PanelPopupBackage : PanelInventoryBase
         return true;
     }
 
-    internal bool PrepareRun(Warehouse inventory)
+    internal bool PrepareRun(Warehouse inventory, SurvivalChallengeConfig survival = null)
     {
+        if (survival)
+        {
+            EnableAllSlots();
+            foreach (var supply in survival.StartingItems)
+            {
+                if (supply.quantity < 1 || supply.item == GameDataConfig.ItemType.Coin) continue;
+                var item = Catalog.GetItem(supply.item);
+                int remaining = supply.quantity;
+                while (remaining > 0)
+                {
+                    int count = Mathf.Min(item.StackLimit, remaining);
+                    if (!TryAdd(item, new ChestCatalog.Loot { type = supply.item }.Label(Catalog), count,
+                            startingItems: true)) break;
+                    remaining -= count;
+                }
+            }
+            return true;
+        }
         RestorePrepared(inventory);
         if (pieces.Exists(piece => piece.Item is ChestCatalog.Shovel)) return true;
         bool hasShovel = false;
@@ -101,10 +126,11 @@ public sealed class PanelPopupBackage : PanelInventoryBase
         return false;
     }
 
-    internal void EquipPrepared(AdventurerView adventurer)
+    internal void EquipPrepared(AdventurerView adventurer, bool survival = false)
     {
         // 整理和自动选铲结束，关卡内拾取仍使用完整背包。
         EnableAllSlots();
+        if (survival) return;
         var tool = pieces.Find(piece => piece.Item is ChestCatalog.Shovel);
         if (!tool || !adventurer || !adventurer.TryEquipShovel((ChestCatalog.Shovel)tool.Item))
             throw new System.InvalidOperationException("无法装备探险铲子。");

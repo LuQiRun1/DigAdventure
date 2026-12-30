@@ -38,6 +38,18 @@ public sealed class PanelHomeUI : PanelBase
         select = body.Find("SelectLevelButton").GetComponent<Button>();
         select.transform.Find("Label").GetComponent<Text>().text = Langs.Select;
         select.onClick.AddListener(Game.ShowLevels);
+        foreach (int id in Game.EntertainmentLevels)
+        {
+            var survival = Instantiate(select, body, false);
+            survival.name = $"SurvivalButton_{id}";
+            var rect = (RectTransform)survival.transform;
+            rect.anchoredPosition += Vector2.up * ((rect.rect.height + 16f) * id);
+            var levelLabel = survival.transform.Find("LevelText");
+            if (levelLabel) levelLabel.gameObject.SetActive(false);
+            survival.transform.Find("Label").GetComponent<Text>().text = $"生存挑战 {id}";
+            survival.onClick.RemoveAllListeners();
+            survival.onClick.AddListener(() => Game.StartSurvival(id));
+        }
         BindEntry("ShopButton", Langs.Shop, ViewManager.Shop);
         BindEntry("WarehouseButton", Langs.Warehouse, ViewManager.Warehouse);
         BindEntry("BackpackButton", "背包", ViewManager.HomeBackpack);

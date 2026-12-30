@@ -11,6 +11,8 @@ public sealed class LevelEditor : EditorWindow
 {
     private const string LegacyLevelFolder = "Assets/Res/Level";
     private const string LevelFolder = "Assets/Resources/Levels";
+    private const string EntertainmentLevelFolder = "Assets/Resources/Entertainment/Maps";
+    private const string SurvivalConfigFolder = "Assets/Resources/Entertainment/Survival";
     private const string LevelPrefix = "Level_";
     private const string BoardPrefab = "Assets/Res/Prefabs/MainScenes.prefab";
     private const float BaseCellSize = 24f;
@@ -28,6 +30,9 @@ public sealed class LevelEditor : EditorWindow
     private const float PaletteScrollGutter = 30f;
     [SerializeField] private LevelData selectedLevel;
     [SerializeField] private string selectedLevelName;
+    [SerializeField] private bool entertainmentMode;
+    [SerializeField] private bool survivalConfigExpanded = true;
+    private string CurrentLevelFolder => entertainmentMode ? EntertainmentLevelFolder : LevelFolder;
     [SerializeField] private bool gridEditingExpanded = true;
     [SerializeField] private bool levelListExpanded = true;
     [SerializeField] private bool monstersExpanded;
@@ -413,8 +418,8 @@ public sealed class LevelEditor : EditorWindow
         foreach (var level in levels)
             previous.Add(level.name, level);
         levels.Clear();
-        if (Directory.Exists(LevelFolder))
-            foreach (string path in Directory.GetFiles(LevelFolder, LevelPrefix + "*.json"))
+        if (Directory.Exists(CurrentLevelFolder))
+            foreach (string path in Directory.GetFiles(CurrentLevelFolder, LevelPrefix + "*.json"))
             {
                 string name = Path.GetFileNameWithoutExtension(path);
                 try
@@ -446,7 +451,7 @@ public sealed class LevelEditor : EditorWindow
                 }
             }
 
-        if (AssetDatabase.IsValidFolder(LegacyLevelFolder))
+        if (!entertainmentMode && AssetDatabase.IsValidFolder(LegacyLevelFolder))
         {
             foreach (string guid in AssetDatabase.FindAssets("t:LevelData", new[] { LegacyLevelFolder }))
             {
@@ -483,6 +488,26 @@ public sealed class LevelEditor : EditorWindow
             SelectLevel(levels.Find(level => level.name == selectedLevelName));
     }
 
+    private void SwitchLevelMode(bool entertainment)
+    {
+        if (entertainment == entertainmentMode) return;
+        if (hasUnsavedChanges) SaveChanges();
+        if (hasUnsavedChanges) return;
+        FinishElementMove();
+        FinishGridStroke();
+        foreach (var level in levels) DestroyImmediate(level);
+        levels.Clear();
+        levelSnapshots.Clear();
+        loadedJson.Clear();
+        dirtyCache.Clear();
+        selectedLevel = null;
+        selectedLevelName = null;
+        entertainmentMode = entertainment;
+        ReloadLevels();
+        RefreshUnsavedState();
+        Repaint();
+    }
+
     private void BakeMissingOccupancy(LevelData level)
     {
         for (int i = 0; i < level.SceneElements.Count; i++)
@@ -497,7 +522,7 @@ public sealed class LevelEditor : EditorWindow
         }
     }
 
-    private static string GetLevelPath(string name) => $"{LevelFolder}/{name}.json";
+    private string GetLevelPath(string name) => $"{CurrentLevelFolder}/{name}.json";
 
     private readonly Dictionary<LevelData, bool> dirtyCache = new Dictionary<LevelData, bool>();
     private bool IsLevelDirty(LevelData level)
@@ -543,8 +568,21 @@ public sealed class LevelEditor : EditorWindow
         string json = JsonUtility.ToJson(level, true);
         try
         {
-            EnsureFolder(LevelFolder);
+            EnsureFolder(CurrentLevelFolder);
             File.WriteAllText(path, json);
+            if (entertainmentMode)
+            {
+                EnsureFolder(SurvivalConfigFolder);
+                string configPath = $"{SurvivalConfigFolder}/{level.name}.asset";
+                if (!AssetDatabase.LoadAssetAtPath<SurvivalChallengeConfig>(configPath))
+                {
+                    var first = AssetDatabase.LoadAssetAtPath<SurvivalChallengeConfig>(
+                        $"{SurvivalConfigFolder}/Level_1.asset");
+                    var config = first ? Instantiate(first) : CreateInstance<SurvivalChallengeConfig>();
+                    config.name = level.name;
+                    AssetDatabase.CreateAsset(config, configPath);
+                }
+            }
             levelSnapshots[level.name] = json;
             loadedJson[level.name] = json;
             AssetDatabase.ImportAsset(path);
@@ -625,7 +663,12 @@ public sealed class LevelEditor : EditorWindow
         var paths = new List<string>();
         string jsonPath = GetLevelPath(name);
         if (File.Exists(jsonPath)) paths.Add(jsonPath);
-        if (AssetDatabase.IsValidFolder(LegacyLevelFolder))
+        if (entertainmentMode)
+        {
+            string configPath = $"{SurvivalConfigFolder}/{name}.asset";
+            if (File.Exists(configPath)) paths.Add(configPath);
+        }
+        if (!entertainmentMode && AssetDatabase.IsValidFolder(LegacyLevelFolder))
             foreach (string guid in AssetDatabase.FindAssets("t:LevelData", new[] { LegacyLevelFolder }))
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
@@ -726,6 +769,13 @@ public sealed class LevelEditor : EditorWindow
                 GUILayout.ExpandHeight(true), GUILayout.ExpandWidth(true)))
             {
                 sidebarScroll = sidebarView.scrollPosition;
+                bool selectedMode = GUILayout.Toolbar(entertainmentMode ? 1 : 0,
+                    new[] { "普通关卡", "娱乐关卡" }) == 1;
+                if (selectedMode != entertainmentMode)
+                {
+                    SwitchLevelMode(selectedMode);
+                    GUIUtility.ExitGUI();
+                }
                 bool expanded = EditorGUILayout.Foldout(levelListExpanded, "关卡列表", true);
                 if (expanded != levelListExpanded)
                 {
@@ -777,6 +827,27 @@ public sealed class LevelEditor : EditorWindow
 
                 if (selectedLevel != null)
                 {
+                    if (entertainmentMode)
+                    {
+                        survivalConfigExpanded = EditorGUILayout.Foldout(survivalConfigExpanded,
+                            "生存挑战参数", true);
+                        if (survivalConfigExpanded)
+                        {
+                            var config = AssetDatabase.LoadAssetAtPath<SurvivalChallengeConfig>(
+                                $"{SurvivalConfigFolder}/{selectedLevel.name}.asset");
+                            if (!config) EditorGUILayout.HelpBox("保存关卡后自动生成玩法参数。", MessageType.Info);
+                            else
+                            {
+                                var data = new SerializedObject(config);
+                                foreach (string field in new[] { "durationSeconds", "preparationSeconds",
+                                    "monsterIntervalSeconds", "monsterTypes", "startingItems", "dropItems",
+                                    "itemIntervalSeconds", "itemLifetimeSeconds", "coinIntervalSeconds",
+                                    "minCoins", "maxCoins" })
+                                    EditorGUILayout.PropertyField(data.FindProperty(field), true);
+                                if (data.ApplyModifiedProperties()) AssetDatabase.SaveAssets();
+                            }
+                        }
+                    }
                     DrawBackgroundSettings();
                     EditorGUILayout.Space();
                     using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))

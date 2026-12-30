@@ -1,0 +1,36 @@
+{
+    "backgroundKey": "",
+    "width": 20,
+    "height": 20,
+    "missingCellBits": [],
+    "sceneElements": [],
+    "manualOccupancy": [],
+    "blockedEdges": [],
+    "sightEdges": [],
+    "slimeCount": 0,
+    "wolfCount": 0,
+    "chestCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+    ],
+    "chestPlacements": [],
+    "keyOnGround": false,
+    "boarCount": 0,
+    "entrance": {
+        "x": 9,
+        "y": 0
+    },
+    "exit": {
+        "x": 9,
+        "y": 19
+    },
+    "entranceDoor": 51,
+    "exitDoor": 51,
+    "entranceScale": 1.399999976158142,
+    "exitScale": 1.399999976158142,
+    "seamMinimum": 0,
+    "seamMaximum": 2
+}

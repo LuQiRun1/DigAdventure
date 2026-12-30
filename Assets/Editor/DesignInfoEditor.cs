@@ -98,6 +98,7 @@ public sealed class DesignInfoEditor : EditorWindow
         AddEntry("物品", nameof(GameDataConfig.ItemType.SpeedPotion), "急速药水", null);
         AddEntry("物品", nameof(GameDataConfig.ItemType.FastGrowthGrassSeed), "急速生长草丛种子", null);
         AddEntry("物品", nameof(GameDataConfig.ItemType.BaitMeat), Langs.BaitMeat, null);
+        AddEntry("物品", nameof(GameDataConfig.ItemType.ObstacleStone), "障碍石块", null);
         entries["摇杆"].Add(new KeyValuePair<string, string>(PadKey, "操作设置"));
         foreach (string guid in AssetDatabase.FindAssets("t:MonsterData", new[] { "Assets" }))
         {

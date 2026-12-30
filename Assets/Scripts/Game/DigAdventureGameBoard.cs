@@ -22,6 +22,10 @@ public class DigAdventureGameBoard : MonoBehaviour
         { Vector2Int.left, Vector2Int.right, Vector2Int.up, Vector2Int.down };
 
     private LevelData level;
+    internal LevelData Level => level;
+    internal SurvivalChallengeConfig SurvivalConfig { get; private set; }
+    internal bool IsSurvival => SurvivalConfig != null;
+    private SpriteRenderer exitRenderer;
     [SerializeField, Range(0f, 1f), Tooltip("地图中心的水平屏幕比例，从左向右。")]
     private float screenX = 0.5f;
     [SerializeField, Range(0f, 1f), Tooltip("地图中心的垂直屏幕比例，从下向上。")]
@@ -40,6 +44,7 @@ public class DigAdventureGameBoard : MonoBehaviour
     private float mapWidthRatio = 0.6f;
     [SerializeField, Range(0.01f, 1f), Tooltip("整张地图占背景高度的比例。背景至少覆盖镜头可见范围。")]
     private float mapHeightRatio = 0.6f;
+    private Sprite levelBackground;
     private Transform backgroundTransform;
     private Vector2 backgroundSize;
     private Rect backgroundGridRect;
@@ -113,9 +118,10 @@ public class DigAdventureGameBoard : MonoBehaviour
             element.color = color;
         }
     }
-    internal bool TryStartLevel(TextAsset json)
+    internal bool TryStartLevel(TextAsset json, SurvivalChallengeConfig survival = null)
     {
         if (!json || level) return false;
+        SurvivalConfig = survival;
         level = LevelData.FromJson(json.text, json.name);
         var camera = Camera.main;
         if (camera == null || level == null)
@@ -125,6 +131,7 @@ public class DigAdventureGameBoard : MonoBehaviour
         }
 
         hasBackgroundLayout = false;
+        levelBackground = fightBackground;
         if (!string.IsNullOrEmpty(level.BackgroundKey))
         {
             var layouts = Resources.Load<BackgroundLayoutCatalog>("BackgroundLayoutCatalog");
@@ -134,7 +141,7 @@ public class DigAdventureGameBoard : MonoBehaviour
                 Debug.LogError("关卡背景轮廓无效，无法在背景中放置网格。", this);
                 return false;
             }
-            fightBackground = entry.sprite;
+            levelBackground = entry.sprite;
             hasBackgroundLayout = true;
         }
         if (!FitGrid(camera)) return false;
@@ -192,7 +199,7 @@ public class DigAdventureGameBoard : MonoBehaviour
         SpawnCharacters(gridCenter);
         UpdateCamera();
         var catalog = Resources.Load<ChestCatalog>("ChestCatalog");
-        if (catalog)
+        if (catalog && !IsSurvival)
         {
             level.ApplyLootSources(catalog);
             if (level.KeyOnGround) DropItem(catalog.GetItem(GameDataConfig.ItemType.Key), "钥匙", level.Entrance);
@@ -212,6 +219,16 @@ public class DigAdventureGameBoard : MonoBehaviour
         obj.transform.localScale = Vector3.one * scale;
         obj.transform.localPosition -= sprite.bounds.center * scale;
         RegisterScenery(renderer, cell);
+        if (label == "出口" && IsSurvival)
+        {
+            exitRenderer = renderer;
+            exitRenderer.color = new Color(0.45f, 0.45f, 0.45f, 1f);
+        }
+    }
+
+    internal void OpenSurvivalExit()
+    {
+        if (exitRenderer) exitRenderer.color = Color.white;
     }
 
     private (SpriteRenderer tile, GameObject mask) GetOrCreateGeologyTile(Vector2Int cell)
@@ -279,6 +296,48 @@ public class DigAdventureGameBoard : MonoBehaviour
         foreach (var mask in activeScanMasks)
             if (mask) mask.SetActive(false);
         activeScanMasks.Clear();
+    }
+
+    // 仅释放本局生成的内容，保留场景中的 GameBoard 和三个预设容器。
+    internal void EndLevel()
+    {
+        gameObject.SetActive(false);
+        StopAllCoroutines();
+        ClearChildren(monsterRoot);
+        ClearChildren(sceneryRoot);
+        ClearChildren(geologyRoot);
+        if (corners) Destroy(corners.gameObject);
+        if (backgroundTransform) Destroy(backgroundTransform.gameObject);
+        corners = null;
+        backgroundTransform = null;
+        levelBackground = null;
+        backgroundSize = Vector2.zero;
+        hasBackgroundLayout = false;
+        SurvivalConfig = null;
+        exitRenderer = null;
+        levelCamera = null;
+        Adventurer = null;
+        Panels = null;
+        actors.Clear();
+        scenery.Clear();
+        activeActors.Clear();
+        digMarks.Clear();
+        geologyTiles.Clear();
+        activeScanMasks.Clear();
+        detailsByCell.Clear();
+        if (level) Destroy(level);
+        level = null;
+    }
+
+    private static void ClearChildren(Transform root)
+    {
+        if (!root) return;
+        for (int i = root.childCount - 1; i >= 0; i--)
+        {
+            var child = root.GetChild(i).gameObject;
+            child.SetActive(false);
+            Destroy(child);
+        }
     }
 
     private void OnDestroy()
@@ -375,11 +434,11 @@ public class DigAdventureGameBoard : MonoBehaviour
     #region 战斗场景背景
     private void CreateFightBackground()
     {
-        if (!fightBackground) return;
+        if (!levelBackground) return;
         var renderer = new GameObject("FightBackground").AddComponent<SpriteRenderer>();
         backgroundTransform = renderer.transform;
         backgroundTransform.SetParent(transform, false);
-        renderer.sprite = fightBackground;
+        renderer.sprite = levelBackground;
         renderer.sortingOrder = GeologySortingOrder - 3;
     }
 
@@ -391,7 +450,7 @@ public class DigAdventureGameBoard : MonoBehaviour
             // 轮廓和网格使用同一坐标变换，镜头变化不会改变它们的相对位置。
             float w = level.Width / backgroundGridRect.width;
             float h = level.Height / backgroundGridRect.height;
-            var imageBounds = fightBackground.bounds;
+            var imageBounds = levelBackground.bounds;
             var imageScale = new Vector3(w / imageBounds.size.x, h / imageBounds.size.y, 1f);
             backgroundTransform.localScale = imageScale;
             backgroundTransform.localPosition = new Vector3(
@@ -405,7 +464,7 @@ public class DigAdventureGameBoard : MonoBehaviour
         var size = new Vector2(width, height);
         if (backgroundSize == size) return;
         backgroundSize = size;
-        var bounds = fightBackground.bounds;
+        var bounds = levelBackground.bounds;
         var scale = new Vector3(width / bounds.size.x, height / bounds.size.y, 1f);
         backgroundTransform.localScale = scale;
         backgroundTransform.localPosition = -Vector3.Scale(bounds.center, scale);
@@ -544,7 +603,7 @@ public class DigAdventureGameBoard : MonoBehaviour
     {
         int count = level.CellCount;
         Vector2Int adventurerCell = level.Entrance;
-        long requested = (long)level.SlimeCount + level.WolfCount + level.BoarCount;
+        long requested = IsSurvival ? 0 : (long)level.SlimeCount + level.WolfCount + level.BoarCount;
         int needed = (int)System.Math.Min(count - 1, requested);
         var spawnCells = new List<Vector2Int>();
         if (needed > 0)
@@ -616,10 +675,61 @@ public class DigAdventureGameBoard : MonoBehaviour
         return true;
     }
 
+    internal bool TryPlaceStone(Vector2Int from, Vector2Int facing, Sprite sprite)
+    {
+        if (!IsSurvival || facing == Vector2Int.zero || !level.HasPassage(from, from + facing)) return false;
+        Vector2Int target = from + facing;
+        var occupied = new HashSet<Vector2Int>();
+        if (Adventurer) occupied.Add(Adventurer.StepTarget);
+        foreach (var monster in monsterRoot.GetComponentsInChildren<MonsterPatrolView>())
+        {
+            occupied.Add(monster.CurrentCell);
+            occupied.Add(monster.TargetCell);
+        }
+        foreach (var pickup in WorldPickup.Active)
+            if (pickup && pickup.isActiveAndEnabled && Adventurer)
+                occupied.Add(Adventurer.WorldCell(pickup.Center));
+        if (SurvivalObstacleRules.Check(level, target, from, occupied) != SurvivalObstacleRules.Result.Allowed)
+            return false;
+        if (!level.SetCellType(target, LevelData.CellType.BlockBoth)) return false;
+        ClearCellDetail(target);
+        if (!sprite && elementSprites.Length > (int)GameDataConfig.SceneElement.MossyBoulder)
+            sprite = elementSprites[(int)GameDataConfig.SceneElement.MossyBoulder];
+        if (sprite)
+        {
+            var renderer = new GameObject("障碍石块", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
+            renderer.transform.SetParent(sceneryRoot, false);
+            renderer.sprite = sprite;
+            float scale = 0.9f / Mathf.Max(sprite.bounds.size.x, sprite.bounds.size.y);
+            renderer.transform.localScale = Vector3.one * scale;
+            renderer.transform.localPosition = new Vector3(target.x - gridCenter.x, gridCenter.y - target.y) - sprite.bounds.center * scale;
+            RegisterScenery(renderer, target);
+        }
+        return true;
+    }
+
+    internal MonsterPatrolView SpawnSurvivalMonster(GameDataConfig.MonsterType type, Vector2Int cell)
+    {
+        if (!IsSurvival || !level.IsCellWalkable(cell)) return null;
+        MonsterPatrolView prefab = type == GameDataConfig.MonsterType.Wolf ? wolfPrefab :
+            type == GameDataConfig.MonsterType.Boar ? (MonsterPatrolView)boarPrefab : slimePrefab;
+        if (!prefab) return null;
+        var monster = Instantiate(prefab, SpawnPosition(cell, gridCenter), monsterRoot.rotation, monsterRoot);
+        var origin = monsterRoot.TransformPoint(new Vector3(-gridCenter.x, gridCenter.y));
+        monster.Initialize(level, origin, monsterRoot.lossyScale.x, Adventurer);
+        actors.Add(monster.GetComponent<SpriteRenderer>());
+        Panels?.Hub.RegisterMonster(monster);
+        return monster;
+    }
+
     public bool DropItem(ChestCatalog.Item item, string label, Vector2Int cell,
         bool startingItems = false, bool alreadyCollected = false)
+        => CreatePickup(item, label, cell, startingItems, alreadyCollected) != null;
+
+    internal WorldPickup CreatePickup(ChestCatalog.Item item, string label, Vector2Int cell,
+        bool startingItems = false, bool alreadyCollected = false)
     {
-        if (item == null || !level || !level.ContainsCell(cell)) return false;
+        if (item == null || !level || !level.ContainsCell(cell)) return null;
         var prefab = item.WorldPrefab;
         if (item is ChestCatalog.Chest && chestPrefabs != null && (int)item.Quality < chestPrefabs.Length)
             prefab = chestPrefabs[(int)item.Quality];
@@ -659,7 +769,7 @@ public class DigAdventureGameBoard : MonoBehaviour
         pickup.SetDroppedItem(item, label, startingItems, alreadyCollected);
         if (item is ChestCatalog.Bait bait) pickup.PlaceBait(level, cell, bait, renderer);
         renderer.sortingOrder = RowOrder(cell.y);
-        return true;
+        return pickup;
     }
 
     public void SortPickup(SpriteRenderer pickup)

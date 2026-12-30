@@ -57,6 +57,8 @@ public class AdventurerView : MonoBehaviour
     private float cellSize = 1f;
     private bool movingToStep;
     public Vector2Int CurrentCell => WorldToCell(transform.position);
+    internal Vector2Int StepTarget => movingToStep ? stepCell : cell;
+    internal Vector2Int WorldCell(Vector3 position) => WorldToCell(position);
     internal float GuideCellSize => cellSize;
     internal Vector3 GuideCellCenter(Vector2Int position) => CellCenter(position);
     private bool guideMovementLocked;
@@ -258,6 +260,8 @@ public class AdventurerView : MonoBehaviour
 
     public bool UseConsumable(ChestCatalog.Consumable item)
     {
+        if (board && item == catalog.GetItem(GameDataConfig.ItemType.ObstacleStone))
+            return board.TryPlaceStone(CurrentCell, facing, item.PreviewSprite);
         if (item is ChestCatalog.Bait) return DropItem(item, Langs.BaitMeat);
         if (item is ChestCatalog.SpeedBoost potion)
         {
@@ -425,7 +429,8 @@ public class AdventurerView : MonoBehaviour
         return true;
     }
 
-    private bool CanUseShovel() => HasShovel && !movingToStep && path.Count == 0;
+    private bool CanUseShovel() => HasShovel && !(board && board.IsSurvival) &&
+        !movingToStep && path.Count == 0;
 
     public void CancelShovelAction()
     {
@@ -471,6 +476,7 @@ public class AdventurerView : MonoBehaviour
 
     private bool TryStartDig(bool continuous = false)
     {
+        if (board && board.IsSurvival) return false;
         if (board && board.Panels != null && board.Panels.BlockGuideDig()) return false;
         if (!shovelProgress.CanDig(cell))
             return false;
