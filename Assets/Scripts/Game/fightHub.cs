@@ -28,6 +28,12 @@ public class fightHub : MonoBehaviour
         panels.GetPanel(ViewManager.Backpack, loadIfMissing: false)?.ContainsItem(
             itemCatalog.GetItem(GameDataConfig.ItemType.Key)) == true);
     private int lastDigRevision, lastScanRevision;
+    private bool exitGuideEligible;
+    private readonly List<Vector2Int> exitGuidePath = new List<Vector2Int>();
+    private readonly List<Image> exitGuideArrows = new List<Image>();
+    private Vector2Int exitGuideLastCell = new Vector2Int(int.MinValue, int.MinValue);
+    private bool exitGuideHadKey;
+    private Sprite exitGuideSprite;
     private RectTransform bottomBar, levelInfo, canvasRect;
     private ForestPad pad;
     internal AdventurerView Adventurer => board ? board.Adventurer : null;
@@ -82,12 +88,17 @@ public class fightHub : MonoBehaviour
         CheckMonsterIntroductions();
         var player = Adventurer;
         if (pad) pad.SetDigProgress(player && !HasPopup ? player.PadDigProgress : 0f);
+        UpdateExitGuide(player);
     }
 
     internal void BeginFight(DigAdventureGameBoard current, int level)
     {
         introductionMonsters = new List<MonsterPatrolView>(current.GetComponentsInChildren<MonsterPatrolView>());
         board = current;
+        exitGuideEligible = !current.IsSurvival && level >= 1 && level <= 4;
+        exitGuideLastCell = new Vector2Int(int.MinValue, int.MinValue);
+        exitGuideHadKey = false;
+        exitGuidePath.Clear();
         settlement.Clear();
         board.Panels = panels;
         var backpack = panels.GetPanel(ViewManager.Backpack);
@@ -140,6 +151,7 @@ public class fightHub : MonoBehaviour
                 board.IsSurvival);
         }
         quickItems.Unbind();
+        HideExitGuide();
         // 恢复教程临时提升的摇杆层级后，再停用战斗界面。
         panels.CloseAll();
         gameObject.SetActive(false);
@@ -147,6 +159,81 @@ public class fightHub : MonoBehaviour
         board = null;
         survival = null;
     }
+
+    #region 前四关出口路引
+    private void HideExitGuide()
+    {
+        foreach (var image in exitGuideArrows)
+            if (image) image.gameObject.SetActive(false);
+    }
+
+    private void UpdateExitGuide(AdventurerView player)
+    {
+        var backpack = exitGuideEligible ? panels.GetPanel(ViewManager.Backpack, loadIfMissing: false) : null;
+        bool hasKey = player && board && itemCatalog && backpack &&
+            backpack.ContainsItem(itemCatalog.GetItem(GameDataConfig.ItemType.Key));
+        if (!hasKey)
+        {
+            if (exitGuideHadKey) { exitGuidePath.Clear(); exitGuideLastCell = new Vector2Int(int.MinValue, int.MinValue); }
+            exitGuideHadKey = false;
+            HideExitGuide();
+            return;
+        }
+        if (!exitGuideHadKey || exitGuideLastCell != player.CurrentCell)
+        {
+            exitGuideHadKey = true;
+            exitGuideLastCell = player.CurrentCell;
+            player.TryGuidePath(player.CurrentCell, board.Level.Exit, exitGuidePath);
+        }
+        var camera = Camera.main;
+        if (HasPopup || !camera || exitGuidePath.Count < 2)
+        {
+            HideExitGuide();
+            return;
+        }
+        if (!exitGuideSprite)
+        {
+            var template = Resources.Load<PanelPopupTreasureGuide>(ViewManager.TreasureGuide.Path);
+            if (template) exitGuideSprite = template.RouteArrowSprite;
+        }
+        if (!exitGuideSprite) { HideExitGuide(); return; }
+        int start = Mathf.Max(0, exitGuidePath.Count - 4);
+        int count = exitGuidePath.Count - 1 - start;
+        while (exitGuideArrows.Count < count)
+        {
+            var node = new GameObject("出口路引", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            node.layer = panelRoot.gameObject.layer;
+            var rect = (RectTransform)node.transform;
+            rect.SetParent(panelRoot, false);
+            rect.anchorMin = rect.anchorMax = panelRoot.pivot;
+            var image = node.GetComponent<Image>();
+            image.sprite = exitGuideSprite;
+            image.raycastTarget = false;
+            exitGuideArrows.Add(image);
+        }
+        var canvas = panelRoot.GetComponentInParent<Canvas>().rootCanvas;
+        var uiCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+        for (int i = 0; i < exitGuideArrows.Count; i++)
+        {
+            var image = exitGuideArrows[i];
+            image.gameObject.SetActive(i < count);
+            if (i >= count) continue;
+            int index = start + i;
+            Vector2Int direction = exitGuidePath[index + 1] - exitGuidePath[index];
+            Vector3 center = player.GuideCellCenter(exitGuidePath[index]);
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(panelRoot, camera.WorldToScreenPoint(center), uiCamera, out var point) ||
+                !RectTransformUtility.ScreenPointToLocalPointInRectangle(panelRoot, camera.WorldToScreenPoint(center + Vector3.right * player.GuideCellSize), uiCamera, out var edge)) continue;
+            float width = Mathf.Abs(edge.x - point.x);
+            float phase = Mathf.Repeat(Time.unscaledTime - i * .2f, 1.6f);
+            float pulse = phase < .4f ? Mathf.Sin(phase / .4f * Mathf.PI) : 0f;
+            var rect = image.rectTransform;
+            rect.anchoredPosition = point + new Vector2(direction.x, -direction.y) * (width * .12f * pulse);
+            rect.sizeDelta = Vector2.one * width * .45f * (1f + .3f * pulse);
+            rect.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(-direction.y, direction.x) * Mathf.Rad2Deg + 90f);
+            image.color = Color.Lerp(new Color(1f, .85f, .55f, .65f), Color.white, pulse);
+        }
+    }
+    #endregion
 
     private Button FindButton(string path)
     {
@@ -190,8 +277,7 @@ public class fightHub : MonoBehaviour
 
     public void OnTaskClick()
     {
-        if (survival != null) { Game.ShowToast(survival.ExitOpen ? "出口已开启" : "坚持到倒计时结束，前往出口撤离"); return; }
-        if (!panels.HasPopup) panels.ShowPanel(ViewManager.Task);
+        if (!panels.HasPopup) panels.ShowPanel(ViewManager.AdventureGuide);
     }
 
     private void CheckMonsterIntroductions()

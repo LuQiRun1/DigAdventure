@@ -13,27 +13,34 @@ public sealed class PanelPopupTreasureLegend : PanelBase
     private RectTransform backButton;
     private float tutorialShownAt;
     private bool tutorialGuidance;
+    private Transform legendPage;
+    private Transform[] pages;
+    private Text titleText;
     protected override void OnInit()
     {
         var window = transform.Find("Window");
+        legendPage = window.Find("探宝步数图例");
+        pages = new[] { window.Find("移动与探宝"), legendPage, window.Find("挖掘与深度"),
+            window.Find("背包与道具"), window.Find("寻宝与撤离") };
         backButton = (RectTransform)window.Find("Back");
-        window.Find("Title").GetComponent<Text>().text = Langs.GuideLegendTitle;
-        instruction = window.Find("Instruction").GetComponent<Text>();
+        titleText = window.Find("Title").GetComponent<Text>();
+        instruction = legendPage.Find("Instruction").GetComponent<Text>();
         instruction.text = Langs.GuideLegendInstruction;
-        window.Find("Limit").GetComponent<Text>().text = Langs.GuideLegendLimit;
+        legendPage.Find("Limit").GetComponent<Text>().text = Langs.GuideLegendLimit;
         backText = window.Find("Back/Text").GetComponent<Text>();
         for (int i = 0; i < 3; i++)
-            window.Find("Value" + i).GetComponent<Text>().text = Langs.GuideLegendKey(i + 1);
+            legendPage.Find("Value" + i).GetComponent<Text>().text = Langs.GuideLegendKey(i + 1);
         for (int i = 1; i <= 9; i++)
         {
-            window.Find("Distance" + i + "/Text").GetComponent<Text>().text = Langs.GuideLegendValue(i);
-            var item = window.Find("Distance" + i).GetComponent<Image>();
+            legendPage.Find("Distance" + i + "/Text").GetComponent<Text>().text = Langs.GuideLegendValue(i);
+            var item = legendPage.Find("Distance" + i).GetComponent<Image>();
             highlights[i - 1] = item.gameObject.AddComponent<Outline>();
             highlights[i - 1].effectColor = new Color(1f, .86f, .15f, 1f);
             highlights[i - 1].effectDistance = new Vector2(7f, -7f);
             highlights[i - 1].enabled = false;
         }
         transform.Find("Window/Back").GetComponent<Button>().onClick.AddListener(Back);
+        window.Find("关闭按钮").GetComponent<Button>().onClick.AddListener(Back);
     }
 
     internal void ShowFromTutorial(System.Action onReturn = null, int? distance = null, GameObject handPrefab = null,
@@ -42,6 +49,7 @@ public sealed class PanelPopupTreasureLegend : PanelBase
         if (isActiveAndEnabled) return;
         tutorialReturn = onReturn;
         tutorialGuidance = onReturn != null;
+        SelectPage(1);
         SetExample(distance, handPrefab, arrowPrefab);
         backText.text = Langs.GuideLegendBack;
         ShowPanel();
@@ -52,9 +60,33 @@ public sealed class PanelPopupTreasureLegend : PanelBase
         if (isActiveAndEnabled) return;
         tutorialReturn = null;
         tutorialGuidance = false;
+        SelectPage(1);
         SetExample(null, null, null);
         backText.text = Langs.GuideLegendBackToTask;
         ShowPanel();
+    }
+
+    internal void ShowFromGuide()
+    {
+        ShowPageFromGuide(1);
+    }
+
+    internal void ShowPageFromGuide(int page)
+    {
+        if (isActiveAndEnabled) return;
+        tutorialReturn = null;
+        tutorialGuidance = false;
+        SelectPage(page);
+        SetExample(null, null, null);
+        backText.text = Langs.GuideLegendBackToGuide;
+        ShowPanel();
+    }
+
+    private void SelectPage(int index)
+    {
+        if (index < 0 || index >= pages.Length) return;
+        for (int i = 0; i < pages.Length; i++) pages[i].gameObject.SetActive(i == index);
+        titleText.text = Langs.AdventureGuidePageTitles[index];
     }
 
     private void SetExample(int? distance, GameObject handPrefab, GameObject arrowPrefab)

@@ -80,8 +80,9 @@ public sealed class PanelPopupDigTips : PanelBase
 
     private void LateUpdate()
     {
-        if (!player || !player.isActiveAndEnabled || (!keepForGuide &&
-            (!player.IsOnCell(worldCenter) || Time.unscaledTime >= hideAt)))
+        if (!player || !player.isActiveAndEnabled ||
+            !player.IsOnCell(worldCenter) || (keepForGuide && player.IsMoving) ||
+            (!keepForGuide && Time.unscaledTime >= hideAt))
         {
             Close();
             return;

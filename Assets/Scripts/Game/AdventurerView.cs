@@ -130,7 +130,7 @@ public class AdventurerView : MonoBehaviour
         int best = int.MaxValue;
         foreach (var chest in level.ChestPlacements)
         {
-            if (chest.Depth <= 0 || chest.Depth > shovel.ScanDepth || !level.IsCellWalkable(chest.Cell)) continue;
+            if (chest.Depth < 2 || chest.Depth > shovel.ScanDepth || !level.IsCellWalkable(chest.Cell)) continue;
             foreach (var candidate in candidates)
             {
                 if (candidate == chest.Cell || !TryGuidePath(candidate, chest.Cell, pathToChest)) continue;
@@ -144,6 +144,9 @@ public class AdventurerView : MonoBehaviour
         }
         return best != int.MaxValue;
     }
+
+    internal int? GuideDistanceAt(Vector2Int position) =>
+        HasShovel ? shovelProgress.NearestBuriedChestDistance(position, true, shovel) : null;
 
     internal void SetGuideStopCell(Vector2Int? destination) => guideStopCell = destination;
 

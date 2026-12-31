@@ -1,50 +1,58 @@
 public static class Langs
 {
+    public static readonly string[] AdventureGuidePageTitles =
+        { "移动与探宝", "探宝步数图例", "挖掘与深度", "背包与道具", "寻宝与撤离" };
     public static readonly string[] GuideTitles = { "出发，去找宝箱", "试试挖掘", "跟着提示寻找宝箱", "找到宝箱了！" };
     public static readonly string[] GuideDescriptions = {
         "拖动摇杆移动，选择可以行走的地面",
-        "在地面上长按铲子，观察头顶的距离提示",
+        "在地面上长按铲子，观察头顶的探宝步数提示",
         "移动后继续挖掘，比较距离的变化。点击图例查看计算方式",
         "打开宝箱、收集物品，找到钥匙后前往出口撤离" };
     public const string GuideNeedShovel = "请先打开背包装备铲子，再开始寻宝";
-    public const string GuideManualDig = "连续轻点铲子挖掘，观察头顶的距离提示";
+    public const string GuideManualDig = "连续轻点铲子挖掘，观察头顶的探宝步数提示";
     public const string GuideMoveTarget = "拖动摇杆，走到发光的目标格";
     public const string GuideExploreTitle = "试试探宝";
     public const string GuideExplorePrompt = "轻点铲子探测，观察头顶的感叹号";
-    public const string GuideLegendLessonTitle = "看懂距离提示";
-    public const string GuideLegendLessonPrompt = "看角色头顶的感叹号，点击距离图例对照";
-    public static string GuideLegendCurrentDistance(int distance) => $"对照亮框：当前距离 {distance} 格";
+    public const string GuideLegendLessonTitle = "看懂探宝步数提示";
+    public const string GuideLegendLessonPrompt = "看角色头顶的感叹号，点击探宝步数图例对照";
+    public static string GuideLegendCurrentDistance(int distance) => $"对照亮框：当前探宝步数 {distance} 格";
     public const string GuideDigPrompt = "位置已确定，按住铲子挖出宝箱";
+    public const string GuideMovePast = "先向前走一格，再探测比较探宝步数";
+    public const string GuideScanPast = "轻点铲子探测，看看探宝步数的变化";
+    public const string GuideReturn = "探宝步数变大，说明走远了。返回上一格";
+    public const string GuideDeepDig = "宝箱还在地下，按住铲子向下挖，每挖一层就更接近宝箱";
+    public const string GuideFinished = "找到宝箱了！继续寻找场景中的其他宝箱";
     public const string GuideNoTarget = "本关没有适合当前铲子的引导宝箱，可继续自由探索";
     public static string GuideMoveWithResult(string result) =>
-        string.IsNullOrEmpty(result) ? GuideMoveTarget : result + "，再走到目标格";
+        string.IsNullOrEmpty(result) ? GuideMoveTarget : result + "，移动到下一个位置再次尝试";
     public static string GuideDigWithResult(string result) =>
         string.IsNullOrEmpty(result) ? GuideDigPrompt : result + "。按住铲子挖掘";
     public static string GuideScanResult(int? previous, int? current)
     {
         if (!current.HasValue || current > 9) return "探测范围内没有提示，换个位置再试";
-        if (!previous.HasValue || previous > 9) return $"发现提示，距离 {current} 格";
+        if (!previous.HasValue || previous > 9) return $"发现提示，探宝步数 {current} 格";
         int delta = current.Value - previous.Value;
-        return delta == 0 ? $"距离仍为 {current} 格" :
+        return delta == 0 ? $"探宝步数仍为 {current} 格" :
             $"上次 {previous} 格，这次 {current} 格，{(delta < 0 ? "近了" : "远了")} {System.Math.Abs(delta)} 格";
     }
     public static string GuideDepth(int depth) => $"当前深度  {depth} 层";
-    public const string GuideLegend = "距离图例";
+    public const string GuideLegend = "探宝步数图例";
     public const string GuideClose = "关闭";
-    public const string GuideLegendTitle = "探宝距离图例";
-    public const string GuideLegendInstruction = "把每个感叹号代表的格数相加";
+    public const string GuideLegendTitle = "探宝步数图例";
+    public const string GuideLegendInstruction = "探宝步数 = 地面横向格数 + 纵向格数 + 地下层数";
     public const string GuideLegendLimit = "超过 9 格，或超出铲子探测范围时，不显示感叹号";
     public const string GuideLegendBack = "返回教程";
     public const string GuideLegendBackToTask = "返回任务";
-    public const string TaskLegendDescription = "查看感叹号颜色和距离的对应关系";
+    public const string GuideLegendBackToGuide = "返回指南";
+    public const string TaskLegendDescription = "查看感叹号颜色和探宝步数的对应关系";
     public static string GuideLegendValue(int distance) => distance + " 格";
     public static string GuideLegendKey(int distance) => "= " + GuideLegendValue(distance);
     public static string GuideDistance(int? previous, int? current)
     {
         if (!current.HasValue || current > 9) return "没有提示时可换位置再挖，点击图例查看规则";
-        if (!previous.HasValue || previous > 9) return $"当前距离 {current} 格，移动后再挖并比较";
+        if (!previous.HasValue || previous > 9) return $"当前探宝步数 {current} 格，移动后再挖并比较";
         int change = current.Value - previous.Value;
-        return change == 0 ? $"当前距离 {current} 格，换个方向再试" :
+        return change == 0 ? $"当前探宝步数 {current} 格，换个方向再试" :
             $"上次 {previous} 格，本次 {current} 格，{(change < 0 ? "近了" : "远了")} {System.Math.Abs(change)} 格";
     }
     public const string BaitMeat = "诱饵肉";
